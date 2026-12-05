@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#07060f">
 <meta name="description" content="Logan Bellikka's arcade — four games, one leaderboard. Beat my score.">
-<meta property="og:title" content="Logan Bellikka — Arcade">
+<meta property="og:title" content="Time Killer Arcade">
 <meta property="og:description" content="Four games, one leaderboard. Beat my score.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307060f'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='900' font-size='18' text-anchor='middle' fill='%2322d3ee'%3ELB%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Logan Bellikka</title>
+<title>Time Killer Arcade</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800;900&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#07060f; --panel:#120f24; --line:#2a2450; --txt:#e8e6ff; --dim:#8c86b8;
@@ -26,7 +26,7 @@
                 linear-gradient(transparent 0 calc(100% - 1px), #ffffff08 0) 0 0/100% 40px,
                 linear-gradient(90deg, transparent 0 calc(100% - 1px), #ffffff08 0) 0 0/40px 100%; }
   .title { font-family:'Orbitron',sans-serif; font-weight:900; text-align:center; line-height:.95;
-    font-size:clamp(44px, 11vw, 112px); letter-spacing:.02em;
+    font-size:clamp(36px, 8vw, 84px); margin-bottom:30px; letter-spacing:.02em;
     background:linear-gradient(90deg, var(--cyan), var(--pink) 50%, var(--amber));
     -webkit-background-clip:text; background-clip:text; color:transparent;
     filter: drop-shadow(0 0 18px #f472b655); animation: hue 8s linear infinite; }
@@ -74,7 +74,7 @@
   /* phones */
   @media (max-width:600px) {
     #home { padding:28px 12px 40px; }
-    .title { font-size:clamp(38px, 15vw, 64px); }
+    .title { font-size:clamp(32px, 11vw, 52px); margin-bottom:20px; }
     .sub { margin:10px 0 22px; font-size:11px; }
     .grid { grid-template-columns:1fr 1fr; gap:10px; }
     .card { padding:14px 12px 12px; gap:7px; border-radius:12px; }
@@ -174,6 +174,35 @@
     #escMsg { flex-basis:100%; }
     .escp .poster { width:90px; } .escp .poster .pl { font-size:32px; width:56px; }
   }
+
+  /* escape v2: drawn rooms, inventory, UV */
+  .svgroom svg { width:100%; height:100%; display:block; }
+  .svgroom [data-hot] { cursor:pointer; }
+  .svgroom [data-hot]:hover { filter:drop-shadow(0 0 6px #fb923c) drop-shadow(0 0 2px #fb923c); }
+  .svgroom .uv { opacity:0; transition:opacity .4s; }
+  .svgroom.uvon .uv { opacity:1; }
+  .svgroom .uvtint { opacity:0; transition:opacity .4s; mix-blend-mode:multiply; }
+  .svgroom.uvon .uvtint { opacity:.55; }
+  .svgroom .glint { animation:glint 1.6s ease-in-out infinite; }
+  @keyframes glint { 50% { opacity:.15; } }
+  .svgroom.running .bike { animation:esc-shake .07s linear infinite; }
+  .escbar { flex-wrap:wrap; }
+  #escInv { flex-basis:100%; display:flex; gap:6px; overflow-x:auto; padding-top:6px; min-height:52px; }
+  #escInv .invempty { color:var(--dim); font-size:12px; align-self:center; }
+  #escInv .inv { flex:none; display:flex; flex-direction:column; align-items:center; gap:1px; width:74px; padding:5px 4px; border-radius:9px; border:1px solid var(--line); background:#120f24; color:var(--txt); }
+  #escInv .inv span { font-size:20px; line-height:1.1; }
+  #escInv .inv small { font-size:10px; line-height:1.15; color:var(--dim); text-align:center; }
+  #escInv .inv.sel { border-color:#fb923c; background:#fb923c22; box-shadow:0 0 12px -2px #fb923c; }
+  #escInv .inv.sel small { color:#fed7aa; }
+  .escp .uvnote { background:#1e0b3a; color:#f0abfc; border:1px solid #a855f7; border-radius:6px; padding:10px 12px; font-family:'Comic Sans MS','Marker Felt',cursive; text-shadow:0 0 8px #d946ef; line-height:1.6; margin:8px 0; }
+  .escp .plaques { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .escp .plaque { background:linear-gradient(#3b2a1a,#2a1d11); border:1px solid #a16207; border-radius:8px; padding:8px 4px; text-align:center; color:#fde68a; display:flex; flex-direction:column; gap:2px; }
+  .escp .plaque .cup { font-size:22px; } .escp .plaque b { font-size:13px; } .escp .plaque span { font-size:12px; color:#fbbf24; }
+  .escp table.invoice { width:100%; border-collapse:collapse; font-size:13px; margin:4px 0 8px; background:#f8fafc; color:#1f2937; border-radius:6px; overflow:hidden; }
+  .escp table.invoice th, .escp table.invoice td { padding:5px 8px; text-align:left; border-bottom:1px solid #e5e7eb; }
+  .escp table.invoice th { background:#e5e7eb; font-size:11px; text-transform:uppercase; }
+  .escp table.invoice td:nth-child(2), .escp table.invoice th:nth-child(2) { text-align:center; }
+  .escp .dial span { min-width:44px; }
   .stage { position:relative; flex:1; min-height:0; }
   #cv { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
   #overlay { z-index:10; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:#07060fb0; backdrop-filter:blur(2px); }
@@ -199,8 +228,7 @@
 <body>
 
 <div id="home">
-  <h1 class="title">LOGAN<br>BELLIKKA</h1>
-  <div class="sub o">ARCADE</div>
+  <h1 class="title">TIME KILLER<br>ARCADE</h1>
   <div class="grid" id="cards"></div>
   <section class="champ">
     <h2>🏆 ARCADE CHAMPION</h2>
@@ -224,7 +252,7 @@
       <div class="g"><button data-k="left">◀</button><button data-k="right">▶</button></div>
       <div class="g"><button data-k="thrust">▲</button><button data-k="fire">●</button></div>
     </div>
-    <div id="escape" class="hidden"><div id="escScene"></div><div class="escbar"><span id="escMsg"></span><span id="escInv"></span><button id="escHint">💡 Hint +30s</button></div><div id="escModal" class="hidden"></div></div>
+    <div id="escape" class="hidden"><div id="escScene"></div><div class="escbar"><span id="escMsg"></span><button id="escHint">💡 Hint +60s</button><div id="escInv"></div></div><div id="escModal" class="hidden"></div></div>
     <div id="overlay"><div class="panel" id="panel"></div></div>
   </div>
 </div>
@@ -242,8 +270,8 @@ var GAMES = [
     how:'Arrows / WASD to turn &amp; thrust, Space to fire. On phones use the on-screen buttons.' },
   { id:'stacker',   name:'STACKER',   color:'#fbbf24', desc:'Stack it high. Overhang gets chopped.',
     how:'Tap / Space to drop the block. Land it perfectly to keep its width — 3 perfects in a row grows it back.' },
-  { id:'escape',    name:'ESCAPE',    color:'#fb923c', desc:'Locked in the moto shop. Fastest escape wins.',
-    how:'Tap anything to look closer. Solve the puzzles, start the bike, ride out. Hints cost +30s. Codes change every run.' }
+  { id:'escape',    name:'ESCAPE',    color:'#fb923c', desc:'Locked in the moto shop. 2 rooms, real puzzles. Fastest escape wins.',
+    how:'Tap anything to look closer. Pick up items, tap one then another to combine, or tap an item then something in the room to use it. Some writing only shows under UV. Get the bike running and ride out. Hints +60s. Everything reshuffles every run.' }
 ];
 var LOWER_WINS = { escape:true };
 function fmtVal(id, v) {
@@ -794,246 +822,678 @@ var Stack = {
 };
 
 /* =========================================================
-   GAME 5: ESCAPE THE SHOP (dirt bike escape room)
+   GAME 5: ESCAPE THE SHOP — two rooms, hidden clues, logic, item combining
    ========================================================= */
 function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 var WIRE_COLORS = { Red:'#ef4444', Black:'#111827', Green:'#22c55e' };
+var RIDERS = ['Dusty', 'Kenny', 'Ruts', 'Whip'];
+
+/* ---------- puzzle generators ---------- */
+function allOrders() {
+  var out = [], go = function (pre, rest) { if (!rest.length) return out.push(pre); rest.forEach(function (x, i) { go(pre.concat([x]), rest.slice(0, i).concat(rest.slice(i + 1))); }); };
+  go([], [0, 1, 2, 3]); return out;
+}
+function clueTrue(c, o) {
+  var px = o.indexOf(c.x) + 1, py = c.y != null ? o.indexOf(c.y) + 1 : 0;
+  if (c.t === 'not') return px !== c.p;
+  if (c.t === 'ahead') return px < py;
+  if (c.t === 'behind') return px === py + 1;
+  return Math.abs(px - py) > 1; // apart
+}
+function countSolutions(clues, orders) { return orders.filter(function (o) { return clues.every(function (c) { return clueTrue(c, o); }); }).length; }
+// Race-results logic puzzle: unique answer overall, but NOT unique without the two UV-only clues
+function makeLogic(minClues) {
+  minClues = minClues || 5;
+  var orders = allOrders();
+  for (var tries = 0; tries < 3000; tries++) {
+    var sol = orders[ri(0, 23)], cands = [];
+    for (var x = 0; x < 4; x++) {
+      for (var p = 1; p <= 4; p++) if (sol.indexOf(x) + 1 !== p) cands.push({ t:'not', x:x, p:p });
+      for (var y = 0; y < 4; y++) if (x !== y) {
+        var c1 = { t:'ahead', x:x, y:y }, c2 = { t:'behind', x:x, y:y }, c3 = { t:'apart', x:x, y:y };
+        if (clueTrue(c1, sol)) cands.push(c1);
+        if (clueTrue(c2, sol)) cands.push(c2);
+        if (x < y && clueTrue(c3, sol)) cands.push(c3);
+      }
+    }
+    shuffle(cands);
+    var used = [];
+    var nots = 0; // keep it relational: at most one "didn't finish Nth" clue
+    for (var i = 0; i < cands.length && countSolutions(used, orders) > 1; i++) {
+      if (cands[i].t === 'not' && nots >= 1) continue;
+      if (countSolutions(used.concat([cands[i]]), orders) < countSolutions(used, orders)) { used.push(cands[i]); if (cands[i].t === 'not') nots++; }
+    }
+    if (countSolutions(used, orders) !== 1) continue;
+    for (var j = used.length - 1; j >= 0; j--) { var tmp = used.slice(0, j).concat(used.slice(j + 1)); if (countSolutions(tmp, orders) === 1) used = tmp; }
+    if (used.length < minClues || used.length > 7) continue;
+    shuffle(used);
+    var uv = used.slice(0, 2), vis = used.slice(2);
+    if (countSolutions(vis, orders) < 2) continue;                 // UV clues must matter
+    if (countSolutions(vis.concat([uv[0]]), orders) < 2) continue;  // ...both of them
+    if (countSolutions(vis.concat([uv[1]]), orders) < 2) continue;
+    return { sol:sol, vis:vis, uv:uv, code:[0, 1, 2, 3].map(function (r) { return sol.indexOf(r) + 1; }).join('') };
+  }
+  return null;
+}
+function clueText(c) {
+  var X = RIDERS[c.x], Y = c.y != null ? RIDERS[c.y] : '', place = ['', '1st', '2nd', '3rd', '4th'];
+  if (c.t === 'not') return c.p === 1 ? X + ' didn’t win.' : c.p === 4 ? X + ' wasn’t last.' : X + ' didn’t finish ' + place[c.p] + '.';
+  if (c.t === 'ahead') return X + ' finished somewhere ahead of ' + Y + '.';
+  if (c.t === 'behind') return X + ' crossed the line right behind ' + Y + '.';
+  return X + ' and ' + Y + ' didn’t finish next to each other.';
+}
+var PARTS = {
+  A:['Air filter', 'Axle nut', 'Axle spacer'], B:['Brake pads', 'Bar clamp', 'Bearing kit'], C:['Chain', 'Clutch cable', 'Carb jet'],
+  D:['Drain plug'], E:['Exhaust gasket', 'Engine oil'], F:['Fork seal', 'Fuel line', 'Footpeg'], G:['Grips', 'Gear lever'],
+  H:['Handguard', 'Hub seal', 'Hose clamp'], I:['Inner tube', 'Idle screw'], K:['Kickstart spring', 'Knobby tire'], L:['Lever set', 'Lube'],
+  M:['Master link', 'Mudguard'], N:['Nut set', 'Needle jet'], P:['Piston kit', 'Plug cap', 'Pivot bolt'], R:['Radiator cap', 'Rim lock', 'Rear sprocket'],
+  S:['Sprocket', 'Spoke wrench', 'Seat cover'], T:['Throttle cable', 'Tire lever', 'Top-end gasket'], V:['Valve shim', 'Valve spring', 'Vent hose'], W:['Wheel bearing']
+};
+function makeInvoice() {
+  var word = pick(['CHAIN', 'BRAKE', 'SHIFT', 'SPARK', 'VALVE', 'CLAMP', 'GRIPS']), taken = {}, lines = [];
+  word.split('').forEach(function (L) {
+    var opts = PARTS[L].filter(function (p) { return !taken[p]; }), part = pick(opts); taken[part] = 1;
+    lines.push({ part:part, qty:2 });
+  });
+  var letters = Object.keys(PARTS);
+  for (var d = 0; d < 4; d++) {
+    var p; do { p = pick(PARTS[pick(letters)]); } while (taken[p]);
+    taken[p] = 1; lines.splice(ri(0, lines.length), 0, { part:p, qty:pick([1, 1, 3, 4]) });
+  }
+  lines.forEach(function (l) { l.price = (ri(4, 89) + 0.99).toFixed(2); });
+  return { word:word, lines:lines };
+}
+function makeTrophies() {
+  var days = shuffle([3, 5, 8, 9, 12, 14, 16, 19, 21, 22, 26, 28]).slice(0, 4).sort(function (a, b) { return a - b; });
+  var places = shuffle([1, 1].concat(shuffle([2, 3, 4]).slice(0, 2)));
+  var t = days.map(function (d, i) { return { day:d, place:places[i] }; });
+  var code = t.filter(function (x) { return x.place === 1; }).map(function (x) { return (x.day < 10 ? '0' : '') + x.day; }).join('');
+  return { list:shuffle(t.slice()), code:code };
+}
+
+/* ---------- items ---------- */
+var ITEMS = {
+  flashlight:{ n:'Dead flashlight', i:'🔦', d:'A UV flashlight. No batteries.' },
+  batteries:{ n:'Batteries', i:'🔋', d:'Two AA batteries.' },
+  uvlight:{ n:'UV light', i:'🟣', d:'Select it to see things hidden in UV ink. Tap it again to switch it off.' },
+  magnet:{ n:'Magnet', i:'🧲', d:'A strong magnet from an old speaker.' },
+  broom:{ n:'Broom', i:'🧹', d:'Long handle. Good reach.' },
+  magnetstick:{ n:'Magnet on a stick', i:'🧲', d:'Magnet zip-tied to the broom handle.' },
+  brasskey:{ n:'Small brass key', i:'🔑', d:'Fished out of the floor drain.' },
+  socket:{ n:'Plug socket', i:'🔩', d:'A 16mm spark plug socket. Needs a handle.' },
+  ratchet:{ n:'Ratchet', i:'🔧', d:'A 3/8" ratchet handle.' },
+  plugwrench:{ n:'Plug wrench', i:'🛠️', d:'Socket + ratchet. Ready to install a spark plug.' },
+  sparkplug:{ n:'Spark plug', i:'⚡', d:'New spark plug.' },
+  diagramA:{ n:'Wiring sheet (top half)', i:'📄', d:'Torn. Only the top half.' },
+  diagramB:{ n:'Wiring sheet (bottom half)', i:'📄', d:'Torn. Only the bottom half.' },
+  diagram:{ n:'Wiring sheet', i:'🗺️', d:'Both halves taped together.' },
+  oil:{ n:'2-stroke oil', i:'🛢️', d:'Premix oil with a measuring cap marked in mL.' },
+  gasjug:{ n:'Gas jug', i:'⛽', d:'Fresh gas.' },
+  premix:{ n:'Premix', i:'🧪', d:'Gas and oil, mixed.' },
+  remote:{ n:'Door remote', i:'📟', d:'Opener for the roll-up door.' },
+  manual:{ n:'Bike manual', i:'📘', d:'Owner’s manual. Tap to read.' }
+};
+var COMBOS = {
+  'broom+magnet':'magnetstick', 'batteries+flashlight':'uvlight', 'ratchet+socket':'plugwrench', 'diagramA+diagramB':'diagram', 'gasjug+oil':'premix'
+};
 
 var Escape = {
   dom: true,
   init: function () {
     var s = this.s = {};
-    var ccs = shuffle([65, 250, 450]), plates = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3), cols = ['#ef4444', '#3b82f6', '#eab308'];
+    s.logic = makeLogic(5) || makeLogic(4);
+    s.trophies = makeTrophies();
+    s.invoice = makeInvoice();
+    var ccs = shuffle([65, 125, 250]), plates = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3), cols = ['#ef4444', '#3b82f6', '#eab308'];
     s.posters = ccs.map(function (cc, i) { return { cc:cc, plate:plates[i], color:cols[i] }; });
     s.toolCode = s.posters.slice().sort(function (a, b) { return a.cc - b.cc; }).map(function (p) { return p.plate; }).join('');
-    s.ratio = [20, 25, 40, 50][ri(0, 3)];
+    s.ratio = pick([20, 25, 40, 50]); s.liters = pick([1, 2, 3]); s.oilMl = s.liters * 1000 / s.ratio;
     var syms = shuffle(['★', '●', '▲']);
-    s.wireMap = { Red:syms[0], Black:syms[1], Green:syms[2] };
-    s.wireSet = { Red:'', Black:'', Green:'' };
-    var names = shuffle(['Dusty', 'Moto Mike', 'Ruts', 'Kenny K.', 'Whip']).slice(0, 4), used = {};
-    s.laps = names.map(function (n) {
-      var t; do { t = '1:' + ri(31, 59) + '.' + ri(0, 9); } while (used[t]);
-      used[t] = 1; return { name:n, t:t, v:parseFloat(t.slice(2)) };
-    });
-    var best = s.laps.reduce(function (a, b) { return a.v <= b.v ? a : b; });
-    s.doorCode = best.t.replace(/\D/g, '');
-    s.dial = [0, 0, 0]; s.kp = '';
+    s.wireMap = { Red:syms[0], Black:syms[1], Green:syms[2] }; s.wireSet = { Red:'', Black:'', Green:'' };
+    s.items = []; s.taken = {};
+    s.dial = [0, 0, 0]; s.letters = [0, 0, 0, 0, 0];
     s.kicksNeeded = ri(3, 5); s.kicks = 0;
-    s.toolOpen = s.hasPlug = s.plugIn = s.fueled = s.wired = s.choke = s.petcock = s.running = s.doorOpen = false;
-    this.t = 0; this.pen = 0; this.won = false;
-    this.panned = false; this.closeModal(); this.render(); this.inv();
+    s.choke = s.petcock = false; s.kill = 'STOP';
+    s.gotKey = s.drawerOpen = s.toolOpen = s.officeOpen = s.safeOpen = s.cabinetOpen = s.seatChecked = false;
+    s.plugIn = s.fueled = s.wired = s.running = s.doorOpen = s.sawUV = false;
+    this.t = 0; this.pen = 0; this.won = false; this.room = 'shop'; this.sel = null; this.hintLv = {}; this.panned = false;
+    this.closeModal(); this.render(); this.renderInv();
     $('#hudExtra').textContent = '';
-    this.msg('Locked in the shop after close. Get the bike running and ride out the back door.');
+    this.msg('Locked in the shop after close. Get the bike running and get out. Tap anything to look closer.');
   },
   update: function (dt) { if (this.won) return; this.t += dt; setScore((this.t + this.pen) * 10); },
   draw: function () {},
   msg: function (t) { $('#escMsg').textContent = t; },
-  err: function (t) { var e = $('#escErr'); if (e) e.textContent = t; },
-  inv: function () { $('#escInv').textContent = this.s.hasPlug && !this.s.plugIn ? '🔧 Holding: spark plug' : ''; },
+  err: function (t) { var e = $('#escErr'); if (e) e.textContent = t; else this.msg(t); },
 
-  /* ---------- scene (real photo room) ---------- */
-  PHOTO: 'https://images.pexels.com/photos/15860669/pexels-photo-15860669.jpeg?auto=compress&cs=tinysrgb&w=1600',
-  // Fit the photo room into the play area: contain on wide screens, full height (swipe) on upright phones
+  /* ---------- inventory ---------- */
+  has: function (id) { return this.s.items.indexOf(id) >= 0; },
+  give: function (id) { if (!this.has(id)) this.s.items.push(id); this.s.taken[id] = 1; this.renderInv(); },
+  take: function (id) { var i = this.s.items.indexOf(id); if (i >= 0) this.s.items.splice(i, 1); if (this.sel === id) this.select(null); this.renderInv(); },
+  select: function (id) {
+    this.sel = id;
+    var uv = id === 'uvlight';
+    if (uv !== !!this.uv) { this.uv = uv; this.render(); if (uv && this.room === 'shop') this.s.sawUV = true; }
+    this.renderInv();
+  },
+  renderInv: function () {
+    var self = this, box = $('#escInv'); box.innerHTML = '';
+    if (!this.s.items.length) { box.innerHTML = '<span class="invempty">Inventory empty</span>'; return; }
+    this.s.items.forEach(function (id) {
+      var b = el('button', 'inv' + (self.sel === id ? ' sel' : '')); b.title = ITEMS[id].n;
+      b.innerHTML = '<span>' + ITEMS[id].i + '</span><small>' + ITEMS[id].n + '</small>';
+      b.onclick = function () { self.tapItem(id); };
+      box.appendChild(b);
+    });
+  },
+  tapItem: function (id) {
+    if (state !== 'play' || this.won) return;
+    if (this.sel && this.sel !== id) {
+      var key = [this.sel, id].sort().join('+');
+      if (key === 'gasjug+oil') return this.mixPremix();
+      if (COMBOS[key]) {
+        var out = COMBOS[key], a = this.sel;
+        this.take(a); this.take(id); this.give(out); this.select(null);
+        this.msg({ magnetstick:'You zip-tie the magnet to the end of the broom.', uvlight:'Batteries in. The flashlight glows purple — it’s a UV light.',
+          plugwrench:'Socket snaps onto the ratchet.', diagram:'The two halves line up. Wiring sheet complete.' }[out] || 'Combined.');
+        if (out === 'diagram') this.open_diagram();
+        return;
+      }
+      this.msg('Those don’t go together.'); this.select(id); return;
+    }
+    if (this.sel === id) { this.select(null); return this.inspect(id); }
+    this.select(id);
+    this.msg(id === 'uvlight' ? 'UV light on. Look around for hidden writing.' : ITEMS[id].n + ' selected. Tap something to use it, or another item to combine.');
+  },
+  inspect: function (id) {
+    if (id === 'manual') return this.open_manual();
+    if (id === 'diagram' || id === 'diagramA' || id === 'diagramB') return this.open_diagram(id);
+    if (id === 'gasjug') return this.modal('Gas jug', '<p>Fresh gas. The jug is marked <b>' + this.s.liters + ' liter' + (this.s.liters > 1 ? 's' : '') + '</b>.</p>');
+    this.modal(ITEMS[id].n, '<p>' + ITEMS[id].d + '</p>');
+  },
+
+  /* ---------- scenes (hand-drawn SVG) ---------- */
   fit: function () {
     var box = $('#escScene'), room = box.querySelector('.room'); if (!room) return;
-    var bw = box.clientWidth, bh = box.clientHeight, ar = 1600 / 1067, w, h;
+    var bw = box.clientWidth, bh = box.clientHeight, ar = 1000 / 600, w, h;
     if (bw / bh > 1) { w = Math.min(bw, bh * ar); h = w / ar; } else { h = bh; w = h * ar; }
-    room.style.width = w + 'px'; room.style.height = h + 'px'; room.style.fontSize = (w / 100) + 'px';
-    box.classList.toggle('pan', w > bw + 2); $('#escape').classList.toggle('panning', w > bw + 2);
-    if (w > bw + 2 && !this.panned) { box.scrollLeft = (w - bw) * 0.45; this.panned = true; }
+    room.style.width = w + 'px'; room.style.height = h + 'px';
+    var pan = w > bw + 2; box.classList.toggle('pan', pan); $('#escape').classList.toggle('panning', pan);
+    if (pan && !this.panned) { box.scrollLeft = (w - bw) * 0.4; this.panned = true; }
   },
   render: function () {
-    var s = this.s, sl = $('#escScene').scrollLeft;
-    var pos = function (l, t, w, h) { return 'left:' + l + '%;top:' + t + '%;width:' + w + '%;height:' + h + '%'; };
-    var posters = s.posters.map(function (q, i) {
-      return '<div class="mposter" style="background:' + q.color + ';transform:rotate(' + [-3, 2, -1][i] + 'deg)">' +
-        '<b>' + q.plate + '</b><span>' + q.cc + 'cc</span></div>';
-    }).join('');
-    var laps = s.laps.map(function (l) { return '<div><span>' + l.name + '</span><span>' + l.t + '</span></div>'; }).join('');
-    $('#escScene').innerHTML =
-      '<div class="room' + (s.running ? ' running' : '') + (s.doorOpen ? ' open' : '') + '">' +
-      '<img src="' + this.PHOTO + '" alt="Garage with a dirt bike" draggable="false">' +
-      '<div class="vignette"></div>' +
-      (s.doorOpen ? '<div class="doorlight" style="' + pos(21.8, 0, 6.4, 73) + '"></div>' : '') +
-      '<div class="hot" data-hot="fuel" title="Shelf" style="' + pos(0.5, 10, 22, 26) + '"></div>' +
-      '<div class="hot" data-hot="door" title="Door" style="' + pos(22.3, 0, 5.6, 72) + '"></div>' +
-      '<div class="hot" data-hot="toolbox" title="Tarp" style="' + pos(87, 30, 13, 48) + '"></div>' +
-      '<div class="hot" data-hot="bike" title="Dirt bike" style="' + pos(44.7, 28.5, 42, 71.5) + '"></div>' +
-      '<div class="prop premix" data-hot="fuel" style="' + pos(8.5, 15.5, 7.5, 4.6) + '">PREMIX ' + s.ratio + ':1</div>' +
-      '<div class="prop wboard" data-hot="board" style="' + pos(6.5, 41, 14.5, 17) + '"><i>LAP TIMES</i>' + laps + '</div>' +
-      '<div class="prop posters" data-hot="posters" style="' + pos(39.5, 4, 18, 17) + '">' + posters + '</div>' +
-      '<div class="prop wiring" data-hot="diagram" style="' + pos(70, 7, 9, 13) + '"><i>WIRING</i><u style="background:#ef4444"></u><u style="background:#111"></u><u style="background:#22c55e"></u></div>' +
-      '<div class="prop keypad" data-hot="door" style="' + pos(33.6, 30, 3, 7.5) + '"><em class="' + (s.doorOpen ? 'g' : 'r') + '"></em><span></span></div>' +
-      (s.running ? '<div class="braap">BRAAAP!</div><div class="smoke"></div>' : '') +
-      '<div class="credit">Photo: Pexels</div>' +
-      '</div>';
-    var self = this, img = $('#escScene img');
-    if (img.complete) self.fit(); else img.onload = function () { self.fit(); };
-    this.fit();
-    if (this.panned) $('#escScene').scrollLeft = sl;
+    var box = $('#escScene'), sl = box.scrollLeft;
+    box.innerHTML = '<div class="room svgroom' + (this.uv ? ' uvon' : '') + (this.s.running ? ' running' : '') + '">' +
+      (this.room === 'shop' ? this.shopSVG() : this.officeSVG()) + '</div>';
+    this.fit(); if (this.panned) box.scrollLeft = sl;
   },
-  // Header strip for a close-up, cropped from the same photo (cx, cy = crop center as fractions; w = crop width fraction)
-  crop: function (cx, cy, w) {
-    var px = Math.max(0, Math.min(100, (cx - w / 2) / (1 - w) * 100)), py = Math.round(cy * 100);
-    return '<div class="crop" style="background-image:url(' + this.PHOTO + ');background-size:' + (100 / w) + '% auto;background-position:' + px + '% ' + py + '%"></div>';
+  defs: function () {
+    return '<defs>' +
+      '<filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".55"/></filter>' +
+      '<filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<linearGradient id="red" x1="0" x2="1"><stop offset="0" stop-color="#e03131"/><stop offset="1" stop-color="#8f1a1a"/></linearGradient>' +
+      '<linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".5" stop-color="#d7dde3"/><stop offset="1" stop-color="#7c8590"/></linearGradient>' +
+      '<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#5c3a1e"/></linearGradient>' +
+      '<linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#e2580b"/></linearGradient>' +
+      '<linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#b7791f"/><stop offset=".5" stop-color="#f6d365"/><stop offset="1" stop-color="#a16207"/></linearGradient>' +
+      '<radialGradient id="lamp" cx=".5" cy="0" r=".6"><stop offset="0" stop-color="#fff3c4" stop-opacity=".32"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>' +
+      '</defs>';
+  },
+  bikeSVG: function (x, y) {
+    var s = this.s, knobs = function (cx, cy) { return '<circle cx="' + cx + '" cy="' + cy + '" r="58" fill="none" stroke="#151515" stroke-width="16" stroke-dasharray="7 5"/>'; };
+    var wheel = function (cx, cy) {
+      var spokes = ''; for (var a = 0; a < 12; a++) { var r = a * Math.PI / 6; spokes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(r) * 42).toFixed(1) + '" y2="' + (cy + Math.sin(r) * 42).toFixed(1) + '" stroke="#9aa3ad" stroke-width="1.5"/>'; }
+      return knobs(cx, cy) + '<circle cx="' + cx + '" cy="' + cy + '" r="50" fill="#1b1b1f" stroke="#2a2a2e" stroke-width="12"/><circle cx="' + cx + '" cy="' + cy + '" r="44" fill="none" stroke="#c9ced4" stroke-width="3"/>' + spokes + '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#d7dde3"/>';
+    };
+    return '<g transform="translate(' + x + ',' + y + ')" class="bike">' +
+      '<ellipse cx="160" cy="176" rx="190" ry="14" fill="#000" opacity=".45"/>' +
+      wheel(40, 120) + wheel(290, 120) +
+      '<path d="M83 0 L40 120" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>' +            // forks
+      '<path d="M120 52 L200 52 L248 86 L290 120" stroke="#c9ced4" stroke-width="8" fill="none" stroke-linejoin="round"/>' + // frame
+      '<path d="M150 60 L235 60 L200 120 L160 120 Z" fill="#30333a"/>' +                                     // engine block
+      '<path d="M162 72 h60 M164 84 h54 M168 96 h44" stroke="#4b5059" stroke-width="5"/>' +                // fins
+      '<circle cx="205" cy="118" r="14" fill="#3c4048" stroke="#6b7280" stroke-width="3"/>' +
+      '<path d="M235 98 Q300 96 318 40" stroke="url(#steel)" stroke-width="12" fill="none" stroke-linecap="round"/>' + // pipe
+      '<path d="M98 30 Q140 6 200 18 L214 46 L118 52 Z" fill="url(#orange)"/>' +                                // tank/shroud
+      '<path d="M150 12 L300 4 L306 20 L172 30 Z" fill="#141414"/>' +                                           // seat
+      '<path d="M285 6 L350 -2 L300 52 Z" fill="url(#orange)"/>' +                                               // rear fender
+      '<path d="M-5 92 Q40 66 85 92" stroke="url(#orange)" stroke-width="10" fill="none" stroke-linecap="round"/>' + // front fender
+      '<path d="M62 -12 L118 -18" stroke="#111" stroke-width="8" stroke-linecap="round"/>' +                      // bars
+      '<g transform="rotate(-18 78 12)"><rect x="56" y="-4" width="46" height="34" rx="5" fill="#fafafa" stroke="#ddd"/><text x="79" y="21" text-anchor="middle" font-size="20" font-weight="900" fill="#111" font-family="Arial">27</text></g>' +
+      '<path d="M235 128 L252 172" stroke="#6b7280" stroke-width="6"/>' +
+      (s.running ? '<g class="exhaust"><circle cx="330" cy="30" r="12" fill="#9ca3af" opacity=".5"/><circle cx="350" cy="12" r="18" fill="#9ca3af" opacity=".3"/><circle cx="374" cy="-8" r="24" fill="#9ca3af" opacity=".18"/></g>' : '') +
+      '</g>';
+  },
+  shopSVG: function () {
+    var s = this.s, hot = function (id, inner) { return '<g data-hot="' + id + '">' + inner + '</g>'; };
+    var posters = s.posters.map(function (q, i) {
+      var x = 462 + i * 66;
+      return '<g transform="translate(' + x + ',36) rotate(' + [-3, 2, -1][i] + ' 28 44)" filter="url(#sh)"><rect width="56" height="88" rx="3" fill="' + q.color + '"/>' +
+        '<rect x="12" y="8" width="32" height="24" rx="3" fill="#fff"/><text x="28" y="27" text-anchor="middle" font-size="18" font-weight="900" fill="#111" font-family="Arial">' + q.plate + '</text>' +
+        '<circle cx="16" cy="60" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="40" cy="60" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M16 60 L26 48 L38 48 L40 60 M26 48 L31 42 L39 43" stroke="#fff" stroke-width="2.5" fill="none"/>' +
+        '<text x="28" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Arial">' + q.cc + 'cc</text></g>';
+    }).join('');
+    var trophies = s.trophies.list.map(function (t, i) {
+      var x = 52 + i * 30, h = t.place === 1 ? 40 : 32;
+      return '<g transform="translate(' + x + ',' + (118 - h) + ')"><path d="M2 0 H22 Q22 14 12 18 Q2 14 2 0 Z" fill="url(#gold)"/><rect x="10" y="18" width="4" height="' + (h - 26) + '" fill="url(#gold)"/><rect x="4" y="' + (h - 8) + '" width="16" height="8" fill="#3b2a1a"/></g>';
+    }).join('');
+    var wrap = function (t, n) { var w = t.split(' '), lines = [''], k = 0; w.forEach(function (x) { if ((lines[k] + ' ' + x).trim().length > n) { k++; lines[k] = ''; } lines[k] = (lines[k] + ' ' + x).trim(); }); return lines; };
+    var uvLines = []; s.logic.uv.forEach(function (c) { uvLines = uvLines.concat(wrap(clueText(c), 30)); });
+    var uvClues = '<rect x="212" y="94" width="188" height="80" rx="2" fill="#12061f" opacity=".92"/>' + uvLines.map(function (l, i) {
+      return '<text x="306" y="' + (110 + i * 17) + '" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Comic Sans MS, cursive" fill="#f5d0fe" filter="url(#glow)">' + l + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="overflow:hidden">' + this.defs() +
+      /* wall + corrugation + floor */
+      '<rect width="1000" height="410" fill="#2d2942"/>' +
+      (function () { var r = ''; for (var x = 0; x < 1000; x += 24) r += '<rect x="' + x + '" y="0" width="12" height="410" fill="#ffffff" opacity=".025"/>'; return r; })() +
+      '<rect y="395" width="1000" height="15" fill="#1f1c2e"/>' +
+      '<path d="M0 410 H1000 V600 H0 Z" fill="#26252e"/><path d="M0 410 L-200 600 M250 410 L180 600 M500 410 L500 600 M750 410 L820 600 M1000 410 L1200 600" stroke="#ffffff0a" stroke-width="2"/>' +
+      '<ellipse cx="610" cy="560" rx="120" ry="18" fill="#000" opacity=".25"/><ellipse cx="200" cy="500" rx="60" ry="10" fill="#000" opacity=".2"/>' +
+      '<rect x="380" y="4" width="240" height="10" rx="5" fill="#fff8dc"/><rect width="1000" height="600" fill="url(#lamp)" pointer-events="none"/>' +
+      /* trophy shelf */
+      hot('trophies', '<rect x="40" y="118" width="140" height="8" fill="url(#wood)" filter="url(#sh)"/>' + trophies) +
+      /* office door + keypad */
+      hot('officedoor', '<rect x="40" y="160" width="130" height="240" rx="4" fill="url(#wood)" filter="url(#sh)"/><rect x="56" y="178" width="98" height="70" rx="3" fill="#1a2433" stroke="#3b2a1a" stroke-width="4"/>' +
+        '<rect x="62" y="262" width="86" height="22" rx="3" fill="#e5e7eb"/><text x="105" y="278" text-anchor="middle" font-size="13" font-weight="900" fill="#111" font-family="Arial">OFFICE</text><circle cx="152" cy="300" r="6" fill="url(#gold)"/>' +
+        '<rect x="176" y="250" width="22" height="34" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2"/><rect x="180" y="254" width="14" height="6" fill="' + (s.officeOpen ? '#22c55e' : '#ef4444') + '"/>' +
+        '<path d="M181 266 h3 m3 0 h3 m3 0 h3 M181 272 h3 m3 0 h3 m3 0 h3 M181 278 h3 m3 0 h3 m3 0 h3" stroke="#94a3b8" stroke-width="2.5"/>') +
+      /* whiteboard with UV clues */
+      hot('whiteboard', '<rect x="206" y="60" width="200" height="120" rx="3" fill="#eef0f3" stroke="#9aa3ad" stroke-width="6" filter="url(#sh)"/>' +
+        '<text x="306" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c" font-family="Comic Sans MS, cursive">RACE 7 RESULTS</text>' +
+        '<path d="M220 100 q40 -8 80 0 t90 0 M222 118 q30 6 70 -2 t60 4" stroke="#9ca3af" stroke-width="7" opacity=".35" fill="none" stroke-linecap="round"/>' +
+        '<g class="uv">' + uvClues + '</g>') +
+      /* clipboard */
+      hot('clipboard', '<rect x="414" y="70" width="18" height="10" rx="2" fill="#6b7280"/><rect x="398" y="76" width="50" height="70" rx="3" fill="#a16207" filter="url(#sh)"/><rect x="403" y="86" width="40" height="54" fill="#f8fafc"/>' +
+        '<path d="M408 96 h28 M408 104 h24 M408 112 h28 M408 120 h20 M408 128 h26" stroke="#475569" stroke-width="2"/>') +
+      /* posters */
+      hot('posters', posters) +
+      /* pegboard + bench */
+      '<rect x="440" y="150" width="270" height="140" fill="#8a7454" filter="url(#sh)"/>' +
+      (function () { var r = ''; for (var yy = 160; yy < 290; yy += 12) for (var xx = 450; xx < 705; xx += 12) r += '<circle cx="' + xx + '" cy="' + yy + '" r="1.6" fill="#5c4a33"/>'; return r; })() +
+      '<path d="M470 170 v60 M466 230 h8 M520 168 l18 60 M560 170 v40 a10 10 0 0 0 20 0 v-40 M620 170 h40 v14 h-40 Z M670 175 v55" stroke="#2f3237" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+      hot('bench', '<rect x="430" y="292" width="290" height="16" fill="url(#wood)" filter="url(#sh)"/><rect x="442" y="308" width="12" height="96" fill="#3d2814"/><rect x="696" y="308" width="12" height="96" fill="#3d2814"/>' +
+        '<rect x="530" y="310" width="110" height="34" rx="3" fill="#6b4423" stroke="#3d2814" stroke-width="3"/><rect x="565" y="320" width="40" height="6" rx="3" fill="#c9ced4"/>' +
+        (s.drawerOpen ? '' : '<circle cx="585" cy="335" r="3" fill="#111"/><rect x="584" y="335" width="2" height="5" fill="#111"/>') +
+        '<rect x="664" y="270" width="40" height="22" fill="#4b5563"/><rect x="672" y="262" width="24" height="10" fill="#6b7280"/>') +
+      (s.taken.flashlight ? '' : hot('flashlight', '<g transform="rotate(-8 480 284)"><rect x="456" y="276" width="44" height="14" rx="5" fill="#7c3aed"/><rect x="498" y="273" width="12" height="20" rx="3" fill="#a78bfa"/></g>')) +
+      /* shelf with speaker, oil, jugs */
+      hot('shelf', '<rect x="728" y="100" width="6" height="300" fill="url(#steel)"/><rect x="818" y="100" width="6" height="300" fill="url(#steel)"/>' +
+        '<rect x="726" y="170" width="100" height="6" fill="url(#steel)"/><rect x="726" y="250" width="100" height="6" fill="url(#steel)"/><rect x="726" y="330" width="100" height="6" fill="url(#steel)"/>' +
+        '<rect x="744" y="122" width="56" height="48" rx="3" fill="#1f2937" filter="url(#sh)"/><circle cx="772" cy="146" r="17" fill="#0b0f15" stroke="#374151" stroke-width="3"/>' + (s.taken.magnet ? '<circle cx="772" cy="146" r="7" fill="#4b5563"/>' : '<circle cx="772" cy="146" r="7" fill="#9ca3af"/>') +
+        (s.taken.oil ? '' : '<rect x="742" y="210" width="26" height="40" rx="4" fill="#2563eb"/><rect x="749" y="200" width="12" height="12" fill="#1e3a8a"/><text x="755" y="236" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial">2T</text>') +
+        '<rect x="782" y="214" width="30" height="36" rx="4" fill="#facc15"/><rect x="740" y="290" width="34" height="40" rx="4" fill="#64748b"/><rect x="780" y="300" width="30" height="30" rx="3" fill="#475569"/>') +
+      /* broom */
+      (s.taken.broom ? '' : hot('broom', '<path d="M712 250 L736 402" stroke="#b7791f" stroke-width="6" stroke-linecap="round"/><path d="M724 392 L752 408 L738 418 L716 406 Z" fill="#d6b46a"/>')) +
+      /* gas jug on floor */
+      (s.taken.gasjug ? '' : hot('gasjug', '<g filter="url(#sh)"><path d="M770 412 V372 Q770 362 780 362 H812 V412 Z" fill="url(#red)"/><rect x="784" y="352" width="14" height="12" fill="#facc15"/><text x="791" y="396" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Arial">' + s.liters + 'L</text></g>')) +
+      /* toolbox */
+      hot('toolbox', '<g filter="url(#sh)"><rect x="232" y="246" width="150" height="20" rx="3" fill="#7f1d1d"/><rect x="232" y="262" width="150" height="146" rx="5" fill="url(#red)"/>' +
+        [0, 1, 2, 3].map(function (i) { var dx = i === 0 && s.toolOpen ? 14 : 0; return '<rect x="' + (240 + dx) + '" y="' + (272 + i * 33) + '" width="134" height="26" rx="3" fill="#991b1b" stroke="#6f1515" stroke-width="2"/><rect x="' + (290 + dx) + '" y="' + (281 + i * 33) + '" width="34" height="5" rx="2.5" fill="#d7dde3"/>'; }).join('') +
+        (s.toolOpen ? '' : '<rect x="360" y="276" width="14" height="18" rx="2" fill="#facc15"/>') +
+        '<rect x="246" y="250" width="40" height="12" fill="#fde68a"/><circle cx="246" cy="416" r="7" fill="#111"/><circle cx="368" cy="416" r="7" fill="#111"/></g>') +
+      /* floor drain */
+      hot('drain', '<ellipse cx="300" cy="500" rx="44" ry="13" fill="#141418" stroke="#4b5563" stroke-width="4"/><path d="M266 500 h68 M272 494 h56 M272 506 h56" stroke="#4b5563" stroke-width="3"/>' + (s.gotKey ? '' : '<circle class="glint" cx="312" cy="501" r="3" fill="#fde68a"/>')) +
+      /* roll-up door */
+      hot('rolldoor', (s.doorOpen
+        ? '<rect x="846" y="70" width="146" height="340" fill="#0b1238"/><circle cx="950" cy="120" r="14" fill="#f8fafc"/><path d="M846 410 Q900 330 960 370 Q980 350 992 360 V410 Z" fill="#5b3a1e"/><rect x="846" y="70" width="146" height="30" fill="#4b5563"/>'
+        : '<rect x="846" y="70" width="146" height="340" fill="#5b6470"/>' + (function () { var r = ''; for (var yy = 70; yy < 410; yy += 22) r += '<rect x="846" y="' + yy + '" width="146" height="3" fill="#3f4650"/>'; return r; })() + '<rect x="900" y="392" width="40" height="8" rx="3" fill="#9aa3ad"/>') +
+        '<rect x="840" y="62" width="158" height="12" fill="#374151"/><rect x="890" y="30" width="60" height="30" rx="4" fill="#1f2937"/><circle cx="938" cy="45" r="4" fill="' + (s.doorOpen ? '#22c55e' : '#ef4444') + '"/>') +
+      /* bike (foreground) */
+      hot('bike', '<rect x="420" y="420" width="400" height="170" fill="transparent"/>' + this.bikeSVG(450, 398)) +
+      (s.running ? '<text x="560" y="345" text-anchor="middle" font-size="40" font-weight="900" fill="#fb923c" font-family="Arial" transform="rotate(-6 560 345)" filter="url(#glow)">BRAAAP!</text>' : '') +
+      '<rect width="1000" height="600" fill="url(#vig)" pointer-events="none"/>' +
+      '<rect class="uvtint" width="1000" height="600" fill="#6d28d9" pointer-events="none"/>' +
+      '</svg>';
+  },
+  officeSVG: function () {
+    var s = this.s, hot = function (id, inner) { return '<g data-hot="' + id + '">' + inner + '</g>'; };
+    return '<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="overflow:hidden">' + this.defs() +
+      '<rect width="1000" height="420" fill="#3a3226"/>' +
+      (function () { var r = ''; for (var x = 0; x < 1000; x += 50) r += '<rect x="' + x + '" y="0" width="2" height="420" fill="#000" opacity=".18"/>'; return r; })() +
+      '<rect y="300" width="1000" height="120" fill="#2c261c"/><rect y="296" width="1000" height="6" fill="#5c4a33"/>' +
+      '<path d="M0 420 H1000 V600 H0 Z" fill="#2b3340"/><path d="M0 420 H1000" stroke="#1d232c" stroke-width="6"/>' +
+      '<rect x="420" y="4" width="160" height="10" rx="5" fill="#fff8dc"/><rect width="1000" height="600" fill="url(#lamp)" pointer-events="none"/>' +
+      /* window */
+      hot('window', '<rect x="60" y="70" width="210" height="170" fill="#0c1445" stroke="#5c4a33" stroke-width="10" filter="url(#sh)"/><circle cx="220" cy="110" r="16" fill="#f8fafc"/>' +
+        '<path d="M65 230 Q120 170 170 205 Q215 170 265 210 V235 H65 Z" fill="#1a1a2e"/><path d="M165 70 V240 M60 155 H270" stroke="#5c4a33" stroke-width="6"/>') +
+      /* calendar + UV */
+      hot('calendar', '<rect x="310" y="80" width="110" height="130" fill="#f8fafc" filter="url(#sh)"/><rect x="310" y="80" width="110" height="26" fill="#dc2626"/><text x="365" y="98" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Arial">MARCH</text>' +
+        (function () { var r = ''; for (var i = 0; i < 31; i++) { var cx = 318 + (i % 7) * 14, cy = 120 + Math.floor(i / 7) * 16; r += '<rect x="' + cx + '" y="' + cy + '" width="11" height="12" fill="#e5e7eb"/>'; } return r; })() +
+        '<rect x="372" y="186" width="44" height="30" fill="#fde68a" transform="rotate(6 394 200)"/>' +
+        '<g class="uv"><text x="365" y="232" text-anchor="middle" font-size="11" font-family="Comic Sans MS, cursive" fill="#f0abfc" filter="url(#glow)">2 digits each</text></g>') +
+      /* desk + lamp + invoice */
+      hot('desk', '<g filter="url(#sh)"><rect x="440" y="320" width="340" height="18" fill="url(#wood)"/><rect x="452" y="338" width="110" height="122" fill="#5c3a1e"/><rect x="460" y="350" width="94" height="40" fill="#6b4423" stroke="#3d2814" stroke-width="2"/><rect x="495" y="366" width="24" height="5" rx="2" fill="#c9ced4"/><rect x="756" y="338" width="14" height="122" fill="#3d2814"/></g>' +
+        '<rect x="600" y="300" width="70" height="20" fill="#f8fafc" transform="rotate(-4 635 310)"/><path d="M606 306 h50 M606 312 h40" stroke="#94a3b8" stroke-width="2" transform="rotate(-4 635 310)"/>' +
+        '<path d="M712 320 L724 250 L744 246" stroke="#1f2937" stroke-width="5" fill="none"/><path d="M732 236 L770 244 L760 264 Z" fill="#facc15"/><ellipse cx="712" cy="320" rx="20" ry="5" fill="#1f2937"/>' +
+        '<rect x="640" y="380" width="60" height="70" rx="6" fill="#1f2937"/><rect x="636" y="372" width="68" height="12" rx="6" fill="#374151"/>') +
+      /* filing cabinet */
+      hot('cabinet', '<g filter="url(#sh)"><rect x="800" y="220" width="110" height="240" rx="4" fill="url(#steel)"/>' +
+        [0, 1, 2, 3].map(function (i) { var dx = i === 0 && s.cabinetOpen ? 10 : 0; return '<rect x="' + (808 + dx) + '" y="' + (230 + i * 57) + '" width="94" height="50" rx="3" fill="#aeb6bf" stroke="#7c8590" stroke-width="2"/><rect x="' + (840 + dx) + '" y="' + (250 + i * 57) + '" width="30" height="6" rx="3" fill="#4b5563"/>'; }).join('') +
+        (s.cabinetOpen ? '' : '<rect x="830" y="208" width="50" height="14" rx="3" fill="#111827"/><text x="855" y="219" text-anchor="middle" font-size="9" fill="#facc15" font-family="monospace">ABCDE</text>') + '</g>') +
+      /* safe */
+      hot('safe', '<g filter="url(#sh)"><rect x="80" y="320" width="170" height="150" rx="8" fill="#2f3237"/><rect x="92" y="332" width="146" height="126" rx="5" fill="#3a3e45" stroke="#1f2125" stroke-width="3"/>' +
+        '<circle cx="190" cy="395" r="26" fill="#1f2125" stroke="#9aa3ad" stroke-width="4"/><circle cx="190" cy="395" r="4" fill="#9aa3ad"/><rect x="110" y="360" width="40" height="18" rx="2" fill="#0f172a"/><text x="130" y="373" text-anchor="middle" font-size="10" fill="' + (s.safeOpen ? '#22c55e' : '#ef4444') + '" font-family="monospace">' + (s.safeOpen ? 'OPEN' : '----') + '</text></g>') +
+      /* trash can */
+      hot('trash', '<path d="M290 400 L300 470 H340 L350 400 Z" fill="#4b5563" filter="url(#sh)"/><ellipse cx="320" cy="400" rx="30" ry="6" fill="#374151"/>' + (s.taken.diagramB ? '' : '<path d="M306 396 l10 -10 l14 8 l-6 6 Z" fill="#fef3c7"/>')) +
+      /* door back to shop */
+      hot('shopdoor', '<rect x="930" y="160" width="70" height="260" fill="url(#wood)" filter="url(#sh)"/><text x="965" y="200" text-anchor="middle" font-size="12" font-weight="900" fill="#fde68a" font-family="Arial">◀ SHOP</text>') +
+      '<rect width="1000" height="600" fill="url(#vig)" pointer-events="none"/>' +
+      '<rect class="uvtint" width="1000" height="600" fill="#6d28d9" pointer-events="none"/>' +
+      '</svg>';
   },
 
-  /* ---------- close-ups ---------- */
-  modal: function (title, html, bind, crop) {
+  /* ---------- modal ---------- */
+  modal: function (title, html, bind) {
     var m = $('#escModal'), self = this;
-    m.innerHTML = '<div class="escp"><button class="x" data-x="1" aria-label="Close">✕</button>' + (crop || '') + '<h3>' + title + '</h3>' + html + '</div>';
+    m.innerHTML = '<div class="escp' + (this.uv ? ' uvon' : '') + '"><button class="x" data-x="1" aria-label="Close">✕</button><h3>' + title + '</h3>' + html + '<p class="err" id="escErr"></p></div>';
+    m.style.bottom = $('#escape .escbar').offsetHeight + 'px'; // keep inventory usable under close-ups
     m.classList.remove('hidden');
     m.querySelector('[data-x]').onclick = function () { self.closeModal(); };
     if (bind) bind(m);
   },
   closeModal: function () { var m = $('#escModal'); m.classList.add('hidden'); m.innerHTML = ''; },
-  click: function (hot) { if (state !== 'play' || this.won) return; if (this['open_' + hot]) this['open_' + hot](); },
+  click: function (hot) {
+    if (state !== 'play' || this.won) return;
+    if (this.sel && this.sel !== 'uvlight') {
+      var used = this.useOn(this.sel, hot);
+      if (used !== false) { if (this.sel && this.sel !== 'uvlight') this.select(null); return; }
+      this.msg('The ' + ITEMS[this.sel].n.toLowerCase() + ' doesn’t do anything there.'); this.select(null); return;
+    }
+    if (this['open_' + hot]) this['open_' + hot]();
+  },
+  useOn: function (item, hot) {
+    var s = this.s;
+    if (item === 'magnetstick' && hot === 'drain') {
+      s.gotKey = true; this.take('magnetstick'); this.give('broom'); this.give('brasskey'); this.render();
+      this.msg('Click. The magnet grabs something — a small brass key.'); return true;
+    }
+    if (item === 'brasskey' && hot === 'bench') {
+      s.drawerOpen = true; this.take('brasskey'); this.render(); this.msg('The key turns. The drawer slides open.'); return this.open_bench();
+    }
+    if (item === 'remote' && hot === 'rolldoor') {
+      s.doorOpen = true; this.render(); this.msg('The motor whirs. The roll-up door rattles open — night air.'); return true;
+    }
+    if (hot === 'bike' && (item === 'premix' || item === 'plugwrench' || item === 'sparkplug' || item === 'diagram')) return this.bikeUse(item);
+    if (item === 'gasjug' && hot === 'bike') { this.msg('Straight gas would seize a 2-stroke. It needs premix.'); this.select(null); return true; }
+    return false;
+  },
+  bikeUse: function (item) {
+    var s = this.s;
+    if (item === 'premix') { s.fueled = true; this.take('premix'); this.msg('Tank filled with premix.'); }
+    else if (item === 'plugwrench') {
+      if (!this.has('sparkplug')) { this.msg('Wrench fits the plug hole, but there’s no spark plug to put in.'); this.select(null); return true; }
+      s.plugIn = true; this.take('sparkplug'); this.select(null); this.msg('Spark plug torqued in.');
+    }
+    else if (item === 'sparkplug') { this.msg('You can’t get it tight by hand. Need a plug wrench.'); this.select(null); return true; }
+    else if (item === 'diagram') { this.select(null); return this.open_bike(); }
+    this.select(null); return true;
+  },
+  mixPremix: function () {
+    var s = this.s, self = this; this.select(null);
+    this.modal('Mix premix', '<p>The jug holds <b>' + s.liters + ' L</b> of gas. How much 2-stroke oil?</p>' +
+      '<div class="row"><input id="mixIn" type="number" inputmode="decimal" placeholder="Oil"><span>mL</span></div><button class="b" id="mixGo">Pour &amp; shake</button>',
+      function (m) {
+        var go = function () {
+          var v = parseFloat(m.querySelector('#mixIn').value);
+          if (!s.ratioKnown) return self.err('You don’t know the ratio yet. Guessing could seize the engine.');
+          if (isFinite(v) && Math.abs(v - s.oilMl) < 0.01) { self.take('gasjug'); self.take('oil'); self.give('premix'); self.closeModal(); self.msg('Perfect premix.'); }
+          else self.err('That ratio’s wrong. You pour it back before it’s ruined.');
+        };
+        m.querySelector('#mixGo').onclick = go;
+        m.querySelector('#mixIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+      });
+  },
 
-  open_board: function () {
-    var rows = this.s.laps.map(function (l) { return '<div class="row"><span>' + l.name + '</span><b>' + l.t + '</b></div>'; }).join('');
-    this.modal('Whiteboard', rows + '<div class="note">Door code = best lap. Numbers only.</div>');
+  /* ---------- shop close-ups ---------- */
+  open_trophies: function () {
+    var place = ['', '1ST', '2ND', '3RD', '4TH'];
+    var h = '<div class="plaques">' + this.s.trophies.list.map(function (t) {
+      return '<div class="plaque"><div class="cup">🏆</div><b>MAR ' + (t.day < 10 ? '0' : '') + t.day + '</b><span>' + place[t.place] + '</span></div>';
+    }).join('') + '</div><p class="dim">Dusty trophies. Each plaque has the race date and the finish.</p>';
+    this.modal('Trophy shelf', h);
+  },
+  open_whiteboard: function () {
+    var s = this.s, txt = this.uv
+      ? '<div class="uvnote">' + s.logic.uv.map(function (c) { return '<div>' + clueText(c) + '</div>'; }).join('') + '</div><p class="dim">UV ink. Someone didn’t want these seen.</p>'
+      : '<p>“RACE 7 RESULTS” — the rest was wiped off. You can make out faint shiny streaks, like a special marker.</p>';
+    if (this.uv) s.sawUV = true;
+    this.modal('Whiteboard', txt);
+  },
+  open_clipboard: function () {
+    var s = this.s;
+    this.modal('Clipboard', '<div class="note">RACE 7 — who finished where?<br>' + s.logic.vis.map(function (c) { return '• ' + clueText(c); }).join('<br>') +
+      '<br><br><b>OFFICE CODE:</b> each rider’s finishing place, riders in A→Z order.</div><p class="dim">Riders: Dusty, Kenny, Ruts, Whip.</p>');
   },
   open_posters: function () {
     var h = '<div class="posters">' + this.s.posters.map(function (q) {
       return '<div class="poster" style="background:' + q.color + '"><div class="pl">' + q.plate + '</div><div class="cc">' + q.cc + 'cc</div></div>';
-    }).join('') + '</div><p class="dim">Race posters. Every bike runs a number plate.</p>';
+    }).join('') + '</div><p class="dim">My bikes over the years.</p>';
     this.modal('Posters', h);
   },
-  open_diagram: function () {
-    var s = this.s;
-    var h = ['Red', 'Black', 'Green'].map(function (c) {
-      return '<div class="row"><span><i class="wire" style="background:' + WIRE_COLORS[c] + '"></i>' + c + ' wire</span><b class="sym">→ ' + s.wireMap[c] + '</b></div>';
-    }).join('') + '<p class="dim">Kill-switch wiring sheet, taped to the wall.</p>';
-    this.modal('Wiring sheet', h);
-  },
-  open_fuel: function () {
+  open_officedoor: function () {
     var s = this.s, self = this;
-    if (s.fueled) return this.modal('Shelf', '<p>Tank is full of fresh premix.</p>', null, this.crop(0.11, 0.2, 0.3));
-    this.modal('Shelf',
-      '<div class="note">PREMIX <b>' + s.ratio + ':1</b><br>Gas jug: <b>1 liter</b><br>How much 2-stroke oil?</div>' +
-      '<div class="row"><input id="mixIn" type="number" inputmode="decimal" placeholder="Oil"><span>mL</span></div>' +
-      '<button class="b" id="mixGo">Mix &amp; fill tank</button><p class="err" id="escErr"></p>',
-      function (m) {
-        var go = function () {
-          var v = parseFloat(m.querySelector('#mixIn').value);
-          if (isFinite(v) && Math.abs(v - 1000 / s.ratio) < 0.01) {
-            s.fueled = true; self.render(); self.closeModal(); self.msg('Tank filled with premix.');
-          } else self.err('Wrong mix — that would seize the engine.');
-        };
-        m.querySelector('#mixGo').onclick = go;
-        m.querySelector('#mixIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-      }, this.crop(0.11, 0.2, 0.3));
+    if (s.officeOpen) { this.room = 'office'; this.panned = false; this.render(); this.msg('The back office.'); return; }
+    this.keypad('Office door keypad', 4, function (code) {
+      if (code === s.logic.code) { s.officeOpen = true; self.closeModal(); self.room = 'office'; self.panned = false; self.render(); self.msg('Green light. You step into the back office.'); return true; }
+      return false;
+    });
   },
-  open_toolbox: function () {
-    var s = this.s, self = this;
-    if (s.toolOpen) {
-      if (s.hasPlug || s.plugIn) return this.modal('Toolbox', '<p>Just some old zip ties left in here.</p>', null, this.crop(0.93, 0.55, 0.3));
-      return this.modal('Toolbox', '<p>Top drawer slides open: a <b>new spark plug</b> and a plug socket.</p><button class="b" id="takePlug">Take spark plug</button>',
-        function (m) { m.querySelector('#takePlug').onclick = function () { s.hasPlug = true; self.inv(); self.closeModal(); self.msg('Got the spark plug.'); }; }, this.crop(0.93, 0.55, 0.3));
-    }
-    this.modal('Under the tarp: toolbox',
-      '<div class="note">Combo = race plates,<br>smallest bike → biggest bike.</div><div class="dials">' +
-      [0, 1, 2].map(function (i) {
-        return '<div class="dial"><button data-d="' + i + '" data-s="1" aria-label="Up">▲</button><span id="dv' + i + '">' + s.dial[i] + '</span><button data-d="' + i + '" data-s="-1" aria-label="Down">▼</button></div>';
-      }).join('') + '</div><button class="b" id="tbGo">Try lock</button><p class="err" id="escErr"></p>',
-      function (m) {
-        m.querySelectorAll('[data-d]').forEach(function (b) {
-          b.onclick = function () {
-            var i = +b.getAttribute('data-d'); s.dial[i] = (s.dial[i] + (+b.getAttribute('data-s')) + 10) % 10;
-            m.querySelector('#dv' + i).textContent = s.dial[i]; self.err('');
-          };
-        });
-        m.querySelector('#tbGo').onclick = function () {
-          if (s.dial.join('') === s.toolCode) { s.toolOpen = true; self.render(); self.msg('Click — the toolbox lock pops.'); self.open_toolbox(); }
-          else self.err('Click. Still locked.');
-        };
-      }, this.crop(0.93, 0.55, 0.3));
-  },
-  open_door: function () {
-    var s = this.s, self = this;
-    if (s.doorOpen) {
-      if (s.running) return this.win();
-      return this.modal('Back door', '<p>Door is open. Now get that bike running.</p>', null, this.crop(0.25, 0.35, 0.3));
-    }
-    var disp = function () { return (s.kp + '____').slice(0, 4).split('').join(' '); };
-    this.modal('Door keypad',
-      '<div class="kdisp" id="kd">' + disp() + '</div><div class="keypad">' +
-      ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⏎'].map(function (k) { return '<button data-k="' + k + '">' + k + '</button>'; }).join('') +
-      '</div><p class="err" id="escErr"></p>',
+  open_shopdoor: function () { this.room = 'shop'; this.panned = false; this.render(); this.msg('Back in the shop.'); },
+  keypad: function (title, len, check) {
+    var self = this, kp = '', disp = function () { return (kp + '________').slice(0, len).split('').join(' '); };
+    this.modal(title, '<div class="kdisp" id="kd">' + disp() + '</div><div class="keypad">' +
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⏎'].map(function (k) { return '<button data-k="' + k + '">' + k + '</button>'; }).join('') + '</div>',
       function (m) {
         m.querySelectorAll('[data-k]').forEach(function (b) {
           b.onclick = function () {
             var k = b.getAttribute('data-k'); self.err('');
-            if (k === 'C') s.kp = '';
-            else if (k === '⏎') {
-              if (s.kp === s.doorCode) { s.doorOpen = true; s.kp = ''; self.render(); self.closeModal(); self.msg('Door rolls up. Fresh air.'); return; }
-              self.err('Beep-beep. Wrong code.'); s.kp = '';
-            } else if (s.kp.length < 4) s.kp += k;
-            m.querySelector('#kd').textContent = disp();
+            if (k === 'C') kp = '';
+            else if (k === '⏎') { if (kp.length === len && check(kp)) return; self.err('Beep-beep. Wrong code.'); kp = ''; }
+            else if (kp.length < len) kp += k;
+            var d = m.querySelector('#kd'); if (d) d.textContent = disp();
           };
         });
-      }, this.crop(0.25, 0.35, 0.3));
+      });
+  },
+  open_bench: function () {
+    var s = this.s, self = this;
+    if (!s.drawerOpen) return this.modal('Workbench', '<p>Bench drawer is locked. Tiny brass keyhole.</p>' + (s.taken.flashlight ? '' : '<p>A flashlight sits on the bench.</p>'));
+    var left = ['batteries', 'socket'].filter(function (id) { return !s.taken[id]; });
+    if (!left.length) return this.modal('Workbench drawer', '<p>Empty, apart from shop rags.</p>');
+    this.modal('Workbench drawer', '<p>Inside: ' + left.map(function (id) { return '<b>' + ITEMS[id].n.toLowerCase() + '</b>'; }).join(' and ') + '.</p><button class="b" id="takeAll">Take them</button>',
+      function (m) { m.querySelector('#takeAll').onclick = function () { left.forEach(function (id) { self.give(id); }); self.closeModal(); self.msg('Got ' + left.map(function (id) { return ITEMS[id].n.toLowerCase(); }).join(' and ') + '.'); }; });
+    return true;
+  },
+  open_flashlight: function () { this.give('flashlight'); this.render(); this.msg('Took the flashlight. It’s purple… and dead.'); },
+  open_broom: function () { this.give('broom'); this.render(); this.msg('Took the broom.'); },
+  open_gasjug: function () { this.give('gasjug'); this.render(); this.msg('Took the gas jug. It’s marked ' + this.s.liters + ' L.'); },
+  open_shelf: function () {
+    var s = this.s, self = this;
+    this.modal('Shelf', '<div class="row"><span>Busted speaker' + (s.taken.magnet ? ' (magnet removed)' : '') + '</span>' + (s.taken.magnet ? '' : '<button class="b" id="tMag">Pry out magnet</button>') + '</div>' +
+      '<div class="row"><span>2-stroke oil</span>' + (s.taken.oil ? '<span class="dim">Taken</span>' : '<button class="b" id="tOil">Take</button>') + '</div>' +
+      '<div class="row"><span>Chain lube, coolant</span><span class="dim">Not useful</span></div>',
+      function (m) {
+        if (m.querySelector('#tMag')) m.querySelector('#tMag').onclick = function () { self.give('magnet'); self.render(); self.open_shelf(); self.msg('Got a strong magnet.'); };
+        if (m.querySelector('#tOil')) m.querySelector('#tOil').onclick = function () { self.give('oil'); self.render(); self.open_shelf(); self.msg('Got the 2-stroke oil.'); };
+      });
+  },
+  open_drain: function () {
+    this.modal('Floor drain', this.s.gotKey ? '<p>Just dirty water now.</p>'
+      : '<p>Something small and shiny is down past the grate. Way too deep for fingers — and the grate is bolted down.</p>');
+  },
+  open_toolbox: function () {
+    var s = this.s, self = this;
+    if (s.toolOpen) {
+      if (s.taken.ratchet) return this.modal('Toolbox', '<p>Wrenches, mostly. Nothing else you need.</p>');
+      return this.modal('Toolbox', '<p>Top drawer: a <b>ratchet</b>.</p><button class="b" id="tR">Take ratchet</button>',
+        function (m) { m.querySelector('#tR').onclick = function () { self.give('ratchet'); self.closeModal(); self.msg('Got the ratchet.'); }; });
+    }
+    this.modal('Toolbox', '<div class="note">Combo: my plates,<br>smallest bike → biggest.</div><div class="dials">' +
+      [0, 1, 2].map(function (i) { return '<div class="dial"><button data-d="' + i + '" data-s="1">▲</button><span id="dv' + i + '">' + s.dial[i] + '</span><button data-d="' + i + '" data-s="-1">▼</button></div>'; }).join('') +
+      '</div><button class="b" id="tbGo">Try lock</button>',
+      function (m) {
+        m.querySelectorAll('[data-d]').forEach(function (b) {
+          b.onclick = function () { var i = +b.getAttribute('data-d'); s.dial[i] = (s.dial[i] + (+b.getAttribute('data-s')) + 10) % 10; m.querySelector('#dv' + i).textContent = s.dial[i]; self.err(''); };
+        });
+        m.querySelector('#tbGo').onclick = function () {
+          if (s.dial.join('') === s.toolCode) { s.toolOpen = true; self.render(); self.msg('Click — the toolbox opens.'); self.open_toolbox(); }
+          else self.err('Click. Still locked.');
+        };
+      });
+  },
+  open_rolldoor: function () {
+    var s = this.s;
+    if (s.doorOpen) { if (s.running) return this.ride(); return this.modal('Roll-up door', '<p>Wide open. Now get that bike running.</p>'); }
+    if (this.has('remote')) return this.useOn('remote', 'rolldoor');
+    this.modal('Roll-up door', '<p>Locked from the motor. The opener box above it has a red light. It needs its remote.</p>');
   },
   open_bike: function () {
     var s = this.s, self = this, ok = '<b class="ok">✓</b>';
-    var plug = s.plugIn ? ok + ' Installed' : s.hasPlug ? '<button class="b" id="plugIn">Install plug</button>' : '<span class="dim">Missing</span>';
-    var wires = s.wired ? ok + ' Connected'
-      : ['Red', 'Black', 'Green'].map(function (c) {
-          return '<label class="wsel"><i class="wire" style="background:' + WIRE_COLORS[c] + '"></i><select data-w="' + c + '"><option value="">–</option>' +
-            ['★', '●', '▲'].map(function (y) { return '<option' + (s.wireSet[c] === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>';
-        }).join('') + '<button class="b" id="wireGo">Connect</button>';
-    var tog = function (id, on) { return '<button class="tog' + (on ? ' on' : '') + '" id="' + id + '">' + (on ? 'ON' : 'OFF') + '</button>'; };
+    if (!s.seatChecked) {
+      return this.modal('Dirt bike', '<p>The seat looks like it’s sitting crooked.</p><button class="b" id="lift">Lift the seat</button>',
+        function (m) { m.querySelector('#lift').onclick = function () { s.seatChecked = true; self.give('diagramA'); self.msg('Under the seat: the top half of a torn wiring sheet.'); self.open_bike(); }; });
+    }
+    var wires = s.wired ? ok + ' Connected' : ['Red', 'Black', 'Green'].map(function (c) {
+      return '<label class="wsel"><i class="wire" style="background:' + WIRE_COLORS[c] + '"></i><select data-w="' + c + '"><option value="">–</option>' +
+        ['★', '●', '▲'].map(function (y) { return '<option' + (s.wireSet[c] === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>';
+    }).join('') + '<button class="b" id="wireGo">Connect</button>';
+    var tog = function (id, on, a, b) { return '<button class="tog' + (on ? ' on' : '') + '" id="' + id + '">' + (on ? a : b) + '</button>'; };
     this.modal('Dirt bike',
-      '<div class="row"><span>Spark plug</span><span>' + plug + '</span></div>' +
-      '<div class="row"><span>Fuel</span><span>' + (s.fueled ? ok + ' Full' : '<span class="dim">Empty</span>') + '</span></div>' +
+      '<div class="row"><span>Spark plug</span><span>' + (s.plugIn ? ok + ' Installed' : '<span class="dim">Missing — use a plug + wrench on the bike</span>') + '</span></div>' +
+      '<div class="row"><span>Fuel</span><span>' + (s.fueled ? ok + ' Premix' : '<span class="dim">Empty</span>') + '</span></div>' +
       '<div class="row wrow"><span>Kill-switch wires</span><span class="wires">' + wires + '</span></div>' +
-      '<div class="row"><span>Choke</span>' + tog('choke', s.choke) + '</div>' +
-      '<div class="row"><span>Fuel valve</span>' + tog('petcock', s.petcock) + '</div>' +
-      (s.running
-        ? '<button class="b big" id="ride">' + (s.doorOpen ? 'RIDE OUT 🏁' : 'Engine running — door still shut') + '</button>'
-        : '<button class="b big" id="kick">KICKSTART</button>') +
-      '<p class="err" id="escErr"></p>',
+      '<div class="row"><span>Fuel valve</span>' + tog('petcock', s.petcock, 'ON', 'OFF') + '</div>' +
+      '<div class="row"><span>Choke</span>' + tog('choke', s.choke, 'ON', 'OFF') + '</div>' +
+      '<div class="row"><span>Kill switch</span>' + tog('kill', s.kill === 'RUN', 'RUN', 'STOP') + '</div>' +
+      (s.running ? '<button class="b big" id="ride">RIDE OUT 🏁</button>' : '<button class="b big" id="kick">KICKSTART</button>'),
       function (m) {
         var q = function (sel) { return m.querySelector(sel); };
-        if (q('#plugIn')) q('#plugIn').onclick = function () { s.plugIn = true; s.hasPlug = false; self.inv(); self.msg('Spark plug installed.'); self.open_bike(); };
         m.querySelectorAll('select[data-w]').forEach(function (sel) { sel.onchange = function () { s.wireSet[sel.getAttribute('data-w')] = sel.value; }; });
         if (q('#wireGo')) q('#wireGo').onclick = function () {
-          var right = ['Red', 'Black', 'Green'].every(function (c) { return s.wireSet[c] === s.wireMap[c]; });
-          if (right) { s.wired = true; self.msg('Kill switch wired.'); self.open_bike(); }
-          else self.err('Spark, pop, nothing. Check the wiring sheet.');
+          if (['Red', 'Black', 'Green'].every(function (c) { return s.wireSet[c] === s.wireMap[c]; })) { s.wired = true; self.msg('Kill switch wired.'); self.open_bike(); }
+          else self.err('Spark, pop, nothing. That’s not how it’s wired.');
         };
-        q('#choke').onclick = function () { s.choke = !s.choke; self.open_bike(); };
         q('#petcock').onclick = function () { s.petcock = !s.petcock; self.open_bike(); };
+        q('#choke').onclick = function () { s.choke = !s.choke; self.open_bike(); };
+        q('#kill').onclick = function () { s.kill = s.kill === 'RUN' ? 'STOP' : 'RUN'; if (s.running && s.kill === 'STOP') { s.running = false; s.kicks = 0; self.render(); self.msg('Engine cut.'); } self.open_bike(); };
         if (q('#kick')) q('#kick').onclick = function () {
-          if (!(s.plugIn && s.fueled && s.wired)) return self.err('Kicks over… nothing. Something’s missing.');
-          if (!s.petcock) return self.err('Sputters. No fuel getting through.');
-          if (!s.choke) return self.err('Coughs once. Cold engine…');
+          if (!s.plugIn) return self.err('Kicks over easy — no compression feel, no spark. Something’s missing up top.');
+          if (!s.fueled) return self.err('Nothing. Tank’s bone dry.');
+          if (!s.wired) return self.err('No spark. The kill-switch wires are hanging loose.');
+          if (s.kill !== 'RUN') return self.err('No spark. Check the kill switch.');
+          if (!s.petcock) return self.err('Sputters once and dies. Fuel isn’t getting through.');
+          if (!s.choke && !s.warm) return self.err('Coughs. Cold engine…');
           s.kicks++;
-          if (s.kicks >= s.kicksNeeded) { s.running = true; self.render(); self.msg('BRAAAP! It’s alive.'); self.open_bike(); }
+          if (s.kicks >= (s.warm ? 1 : s.kicksNeeded)) { s.running = true; s.warm = true; self.render(); self.msg('BRAAAP! It’s alive.'); self.open_bike(); }
           else self.err('Almost caught! Kick again.');
         };
-        if (q('#ride')) q('#ride').onclick = function () { if (s.doorOpen) self.win(); };
-      }, this.crop(0.62, 0.62, 0.5));
+        if (q('#ride')) q('#ride').onclick = function () { self.ride(); };
+      });
+  },
+  ride: function () {
+    var s = this.s;
+    if (!s.doorOpen) return this.err('You rev it at a closed steel door. Not happening.');
+    if (s.choke) { s.running = false; s.kicks = 0; this.render(); this.closeModal(); this.msg('You twist the throttle — it bogs, coughs and stalls. Choke was still on.'); return; }
+    this.win();
+  },
+
+  /* ---------- office close-ups ---------- */
+  open_window: function () { this.modal('Window', '<p>Barred. Moonlight on the practice track out back. So close.</p>'); },
+  open_calendar: function () {
+    this.modal('Calendar', '<p>March. Race weekends are circled but the dates are smudged.</p><div class="note">SAFE = the days I <b>WON</b>, earliest first.</div>' +
+      (this.uv ? '<div class="uvnote"><div>2 digits each</div></div>' : ''));
+  },
+  open_desk: function () {
+    var inv = this.s.invoice;
+    var rows = inv.lines.map(function (l) { return '<tr><td>' + l.part + '</td><td>' + l.qty + '</td><td>$' + l.price + '</td></tr>'; }).join('');
+    this.modal('Desk', '<table class="invoice"><tr><th>Part</th><th>Qty</th><th>Each</th></tr>' + rows + '</table>' +
+      '<div class="note">Filing cabinet = the parts I ordered in <b>pairs</b>. Top to bottom. First letters.</div>');
+  },
+  open_trash: function () {
+    var self = this;
+    if (this.s.taken.diagramB) return this.modal('Trash can', '<p>Coffee cups and a burrito wrapper.</p>');
+    this.modal('Trash can', '<p>Under a coffee cup: the bottom half of a torn sheet.</p><button class="b" id="tB">Take it</button>',
+      function (m) { m.querySelector('#tB').onclick = function () { self.give('diagramB'); self.render(); self.closeModal(); self.msg('Got the bottom half of a wiring sheet.'); }; });
+  },
+  open_cabinet: function () {
+    var s = this.s, self = this, A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (s.cabinetOpen) {
+      var left = ['sparkplug', 'manual'].filter(function (id) { return !s.taken[id]; });
+      if (!left.length) return this.modal('Filing cabinet', '<p>Old invoices and registration papers.</p>');
+      return this.modal('Filing cabinet', '<p>Top drawer: ' + left.map(function (id) { return '<b>' + ITEMS[id].n.toLowerCase() + '</b>'; }).join(' and ') + '.</p><button class="b" id="tC">Take them</button>',
+        function (m) { m.querySelector('#tC').onclick = function () { left.forEach(function (id) { self.give(id); }); if (left.indexOf('manual') >= 0) s.ratioKnown = true; self.closeModal(); self.msg('Got ' + left.map(function (id) { return ITEMS[id].n.toLowerCase(); }).join(' and ') + '. Tap the manual to read it.'); }; });
+    }
+    this.modal('Filing cabinet lock', '<div class="dials">' + [0, 1, 2, 3, 4].map(function (i) {
+        return '<div class="dial"><button data-d="' + i + '" data-s="1">▲</button><span id="lv' + i + '">' + A[s.letters[i]] + '</span><button data-d="' + i + '" data-s="-1">▼</button></div>';
+      }).join('') + '</div><button class="b" id="cGo">Pull drawer</button>',
+      function (m) {
+        m.querySelectorAll('[data-d]').forEach(function (b) {
+          b.onclick = function () { var i = +b.getAttribute('data-d'); s.letters[i] = (s.letters[i] + (+b.getAttribute('data-s')) + 26) % 26; m.querySelector('#lv' + i).textContent = A[s.letters[i]]; self.err(''); };
+        });
+        m.querySelector('#cGo').onclick = function () {
+          if (s.letters.map(function (i) { return A[i]; }).join('') === s.invoice.word) { s.cabinetOpen = true; self.render(); self.msg('The lock clicks.'); self.open_cabinet(); }
+          else self.err('Locked tight.');
+        };
+      });
+  },
+  open_safe: function () {
+    var s = this.s, self = this;
+    if (s.safeOpen) {
+      if (s.taken.remote) return this.modal('Safe', '<p>Empty except for a title and some cash. Not yours.</p>');
+      return this.modal('Safe', '<p>Inside: the <b>roll-up door remote</b>.</p><button class="b" id="tRm">Take it</button>',
+        function (m) { m.querySelector('#tRm').onclick = function () { self.give('remote'); self.closeModal(); self.msg('Got the door remote.'); }; });
+    }
+    this.keypad('Safe', 4, function (code) {
+      if (code === s.trophies.code) { s.safeOpen = true; self.render(); self.msg('The bolts retract. The safe swings open.'); self.open_safe(); return true; }
+      return false;
+    });
+  },
+  open_manual: function () {
+    this.s.ratioKnown = true;
+    this.modal('Bike manual', '<div class="note"><b>Fuel:</b> premix ' + this.s.ratio + ':1 (gas : oil)<br><br><b>Cold start:</b><br>1. Fuel valve ON<br>2. Choke ON<br>3. Kill switch RUN<br>4. Kick until it fires<br>5. Choke OFF before you ride</div>');
+  },
+  open_diagram: function (id) {
+    var s = this.s, have = id || (this.has('diagram') ? 'diagram' : this.has('diagramA') ? 'diagramA' : 'diagramB');
+    var rows = { diagramA:['Red', 'Black'], diagramB:['Green'], diagram:['Red', 'Black', 'Green'] }[have];
+    var h = rows.map(function (c) { return '<div class="row"><span><i class="wire" style="background:' + WIRE_COLORS[c] + '"></i>' + c + ' wire</span><b class="sym">→ ' + s.wireMap[c] + '</b></div>'; }).join('');
+    this.modal(ITEMS[have].n, h + (have === 'diagram' ? '<p class="dim">Kill switch wiring. Match colors to symbols on the bike.</p>' : '<p class="dim">Torn — the rest is missing.</p>'));
+  },
+
+  /* ---------- hints (+60s, two levels per step) ---------- */
+  steps: function () {
+    var s = this.s, self = this, h = function (id) { return self.has(id) || s.taken[id]; };
+    return [
+      { done:function () { return s.gotKey || self.has('magnetstick'); }, h:['Something small is shining down the floor drain. You need a way to reach deep.', 'Pry the magnet out of the speaker on the shelf, take the broom, then combine them in your inventory.'] },
+      { done:function () { return s.gotKey; }, h:['Your magnet-on-a-stick can reach the drain.', 'Select the magnet stick, then tap the floor drain.'] },
+      { done:function () { return s.drawerOpen; }, h:['That little brass key fits something on the workbench.', 'Select the brass key, then tap the workbench.'] },
+      { done:function () { return h('uvlight'); }, h:['The flashlight on the bench is dead.', 'Combine the flashlight with the batteries from the drawer.'] },
+      { done:function () { return s.sawUV || s.officeOpen; }, h:['Some writing in this shop is invisible to the naked eye.', 'Select the UV light, then look at the whiteboard.'] },
+      { done:function () { return s.officeOpen; }, h:['The clipboard plus the two UV lines describe one race. Work out who finished 1st–4th.', 'Code = Dusty’s place, Kenny’s place, Ruts’s place, Whip’s place (e.g. 3 1 4 2).'] },
+      { done:function () { return s.cabinetOpen; }, h:['The invoice on the desk and the sticky note go together.', 'Use only the parts with quantity 2, top to bottom. Their first letters spell the 5-letter word.'] },
+      { done:function () { return s.ratioKnown; }, h:['There’s paperwork in the filing cabinet worth reading.', 'Take the manual and tap it in your inventory to read the ratio and start procedure.'] },
+      { done:function () { return s.safeOpen; }, h:['The calendar talks about wins. The trophies in the shop record every race.', 'Find the two trophies marked 1ST. Their dates, earliest first, two digits each (e.g. 0921).'] },
+      { done:function () { return s.toolOpen; }, h:['The toolbox note mentions plates. The posters show each bike.', 'Read the plate numbers in order of engine size, smallest cc to biggest.'] },
+      { done:function () { return s.plugIn; }, h:['You need a spark plug and something to tighten it.', 'Combine the socket and ratchet, then select the wrench and tap the bike while holding the spark plug.'] },
+      { done:function () { return s.wired; }, h:['Half a wiring sheet was under the seat. The other half was thrown away in the office.', 'Combine both halves, then open the bike and match each wire color to its symbol.'] },
+      { done:function () { return s.fueled; }, h:['The manual gives the premix ratio. The jug says how much gas.', 'Oil (mL) = liters × 1000 ÷ ratio. Combine the gas jug and oil, then use the premix on the bike.'] },
+      { done:function () { return s.doorOpen; }, h:['The roll-up door needs its opener.', 'The remote is in the office safe. Select it and tap the roll-up door.'] },
+      { done:function () { return s.running; }, h:['The manual has a cold-start procedure.', 'Fuel valve ON, choke ON, kill switch RUN, then keep kicking.'] },
+      { done:function () { return false; }, h:['Read step 5 of the manual.', 'Turn the choke OFF, then ride out.'] }
+    ];
   },
   hint: function () {
     if (state !== 'play' || this.won) return;
-    var s = this.s, h;
-    this.pen += 30; $('#hudExtra').textContent = 'Hints +' + this.pen + 's';
-    if (!s.toolOpen) h = 'Toolbox (under the tarp): the posters show engine sizes. Use their plate numbers, smallest engine to biggest.';
-    else if (!s.hasPlug && !s.plugIn) h = 'The toolbox drawer is open. Grab what’s inside.';
-    else if (!s.plugIn) h = 'Put the spark plug in the bike.';
-    else if (!s.fueled) h = 'Shelf: ' + s.ratio + ':1 means 1 mL of oil per ' + s.ratio + ' mL of gas. 1 liter = 1000 mL.';
-    else if (!s.wired) h = 'Match each wire color to its symbol on the wiring sheet on the wall.';
-    else if (!s.choke || !s.petcock) h = 'Cold engine: choke ON and fuel valve ON, then kick.';
-    else if (!s.running) h = 'Keep kicking.';
-    else if (!s.doorOpen) h = 'Whiteboard: the lowest lap time is the door code, digits only (1:38.2 → 1382).';
-    else h = 'Tap the open door to ride out.';
-    this.msg('Hint (+30s): ' + h);
+    var st = this.steps(), i = 0; while (i < st.length - 1 && st[i].done()) i++;
+    var lv = this.hintLv[i] || 0; this.hintLv[i] = lv + 1;
+    this.pen += 60; $('#hudExtra').textContent = 'Hints +' + this.pen + 's';
+    this.msg('Hint ' + (lv === 0 ? '' : '(more) ') + '+60s: ' + st[i].h[Math.min(lv, 1)]);
   },
   win: function () {
     if (this.won) return;
-    this.won = true; this.closeModal();
+    this.won = true; this.closeModal(); this.select(null);
     setScore((this.t + this.pen) * 10);
     this.msg('You escaped!');
     gameOver();
