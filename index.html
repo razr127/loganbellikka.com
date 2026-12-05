@@ -32,7 +32,7 @@
     filter: drop-shadow(0 0 18px #f472b655); animation: hue 8s linear infinite; }
   @keyframes hue { to { filter: drop-shadow(0 0 18px #22d3ee55) hue-rotate(360deg); } }
   .sub { margin:14px 0 34px; letter-spacing:.6em; color:var(--dim); font-size:13px; font-weight:800; padding-left:.6em; }
-  .grid { width:100%; max-width:1100px; display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:14px; }
+  .grid { width:100%; max-width:1100px; display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:14px; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 16px 14px;
     display:flex; flex-direction:column; gap:10px; position:relative; overflow:hidden; transition:transform .15s, border-color .15s; }
   .card:hover { transform:translateY(-3px); border-color:var(--c); }
@@ -90,9 +90,66 @@
     .panel .big { font-size:38px; }
     #touch button { width:62px; height:62px; }
   }
+
+  /* escape room */
+  #escape { position:absolute; inset:0; display:flex; flex-direction:column; background:#0b0a14; }
+  #escScene { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
+  #escScene svg { width:100%; height:100%; display:block; }
+  #escScene [data-hot] { cursor:pointer; transition:filter .15s; }
+  #escScene [data-hot]:hover { filter:drop-shadow(0 0 8px #fb923c); }
+  .esc-run { animation:esc-shake .08s linear infinite; }
+  @keyframes esc-shake { 50% { transform:translate(1px, -1px); } }
+  .escbar { display:flex; gap:10px; align-items:center; padding:8px 12px; border-top:1px solid var(--line); background:#0b0918; font-size:13px; }
+  #escMsg { flex:1; color:#fde68a; min-height:18px; }
+  #escInv { color:var(--dim); white-space:nowrap; }
+  #escHint { background:transparent; border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:7px 10px; white-space:nowrap; }
+  #escModal { position:absolute; inset:0; z-index:5; background:#07060fcc; display:flex; align-items:center; justify-content:center; padding:14px; }
+  .escp { width:100%; max-width:460px; max-height:100%; overflow:auto; background:var(--panel); border:1px solid #fb923c66; border-radius:14px; padding:18px; position:relative; box-shadow:0 0 40px -12px #fb923c; }
+  .escp h3 { font-family:'Orbitron',sans-serif; color:#fb923c; margin:0 30px 12px 0; letter-spacing:.06em; font-size:18px; }
+  .escp .x { position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--txt); }
+  .escp .row { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #ffffff10; font-size:15px; }
+  .escp .row input { flex:1; padding:10px; border-radius:8px; border:1px solid var(--line); background:#07060f; color:var(--txt); font-size:16px; }
+  .escp button.b { background:#fb923c; color:#07060f; border:0; border-radius:8px; padding:9px 14px; font-weight:800; margin-top:10px; }
+  .escp button.b.big { width:100%; padding:14px; font-family:'Orbitron',sans-serif; letter-spacing:.1em; font-size:16px; }
+  .escp .row button.b { margin-top:0; }
+  .escp .tog { min-width:64px; padding:8px; border-radius:8px; border:1px solid var(--line); background:#07060f; color:var(--dim); font-weight:800; }
+  .escp .tog.on { background:#22c55e; color:#07060f; border-color:#22c55e; }
+  .escp .note { background:#fef3c7; color:#422006; padding:10px 14px; border-radius:4px; font-family:'Comic Sans MS','Marker Felt',cursive; transform:rotate(-1deg); margin:10px 0; line-height:1.5; }
+  .escp .dim { color:var(--dim); font-size:13px; margin-top:10px; }
+  .escp .err { color:#f87171; font-size:14px; min-height:18px; margin-top:8px; }
+  .escp .ok { color:#22c55e; }
+  .escp .sym { font-size:22px; }
+  .escp .wire { display:inline-block; width:26px; height:8px; border-radius:4px; margin-right:8px; vertical-align:middle; border:1px solid #ffffff40; }
+  .escp .wrow { flex-wrap:wrap; }
+  .escp .wires { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:flex-end; }
+  .escp .wsel { display:inline-flex; align-items:center; }
+  .escp .wsel select { font-size:18px; padding:4px 6px; border-radius:6px; background:#07060f; color:var(--txt); border:1px solid var(--line); }
+  .escp .dials { display:flex; justify-content:center; margin:6px 0; }
+  .escp .dial { display:inline-flex; flex-direction:column; align-items:center; margin:0 6px; }
+  .escp .dial button { width:50px; height:36px; border-radius:8px; border:1px solid var(--line); background:#1f1b33; color:#fff; }
+  .escp .dial span { font-family:'Orbitron',sans-serif; font-size:30px; width:50px; text-align:center; background:#07060f; border-radius:6px; padding:4px 0; margin:4px 0; }
+  .escp .keypad { display:grid; grid-template-columns:repeat(3,64px); gap:8px; justify-content:center; }
+  .escp .keypad button { height:50px; font-size:20px; border-radius:10px; background:#1f1b33; color:#fff; border:1px solid var(--line); }
+  .escp .kdisp { font-family:'Orbitron',sans-serif; font-size:28px; text-align:center; letter-spacing:.2em; background:#07060f; border-radius:8px; padding:8px; margin-bottom:12px; color:#22c55e; }
+  .escp .posters { display:flex; gap:10px; justify-content:center; }
+  .escp .poster { width:110px; border-radius:8px; padding:10px 6px; text-align:center; color:#fff; font-weight:800; }
+  .escp .poster .pl { font-family:'Orbitron',sans-serif; font-size:40px; background:#fff; color:#111; border-radius:6px; margin:4px auto 8px; width:70px; }
+  /* portrait phones: full-height room you swipe through */
+  @media (max-aspect-ratio: 1/1) {
+    #escScene { overflow-x:auto; overflow-y:hidden; justify-content:flex-start; -webkit-overflow-scrolling:touch; position:relative; }
+    #escScene svg { height:100%; width:auto; aspect-ratio:1000/600; flex:none; }
+    #escape::before { content:'← swipe to look around →'; position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:2; font-size:12px; color:#ffffffaa; background:#00000080; padding:4px 10px; border-radius:20px; pointer-events:none; animation:fadehint 4s forwards; }
+    @keyframes fadehint { 0%,70% { opacity:1; } 100% { opacity:0; } }
+  }
+  @media (max-width:600px) {
+    .grid > .card:last-child:nth-child(odd) { grid-column:span 2; }
+    .escbar { flex-wrap:wrap; font-size:12px; }
+    #escMsg { flex-basis:100%; }
+    .escp .poster { width:90px; } .escp .poster .pl { font-size:32px; width:56px; }
+  }
   .stage { position:relative; flex:1; min-height:0; }
   #cv { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
-  #overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:#07060fb0; backdrop-filter:blur(2px); }
+  #overlay { z-index:10; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:#07060fb0; backdrop-filter:blur(2px); }
   .panel { width:100%; max-width:380px; max-height:100%; overflow:auto; background:var(--panel); border:1px solid var(--line);
     border-radius:16px; padding:22px; text-align:center; box-shadow:0 0 40px -10px var(--c); }
   .panel h2 { font-family:'Orbitron',sans-serif; font-size:26px; color:var(--c); letter-spacing:.08em; margin-bottom:8px; }
@@ -140,6 +197,7 @@
       <div class="g"><button data-k="left">◀</button><button data-k="right">▶</button></div>
       <div class="g"><button data-k="thrust">▲</button><button data-k="fire">●</button></div>
     </div>
+    <div id="escape" class="hidden"><div id="escScene"></div><div class="escbar"><span id="escMsg"></span><span id="escInv"></span><button id="escHint">💡 Hint +30s</button></div><div id="escModal" class="hidden"></div></div>
     <div id="overlay"><div class="panel" id="panel"></div></div>
   </div>
 </div>
@@ -156,8 +214,15 @@ var GAMES = [
   { id:'asteroids', name:'ASTEROIDS', color:'#f472b6', desc:'Classic rock blasting. 3 lives.',
     how:'Arrows / WASD to turn &amp; thrust, Space to fire. On phones use the on-screen buttons.' },
   { id:'stacker',   name:'STACKER',   color:'#fbbf24', desc:'Stack it high. Overhang gets chopped.',
-    how:'Tap / Space to drop the block. Land it perfectly to keep its width — 3 perfects in a row grows it back.' }
+    how:'Tap / Space to drop the block. Land it perfectly to keep its width — 3 perfects in a row grows it back.' },
+  { id:'escape',    name:'ESCAPE',    color:'#fb923c', desc:'Locked in the moto shop. Fastest escape wins.',
+    how:'Tap anything to look closer. Solve the puzzles, start the bike, ride out. Hints cost +30s. Codes change every run.' }
 ];
+var LOWER_WINS = { escape:true };
+function fmtVal(id, v) {
+  if (LOWER_WINS[id]) { var t = Math.max(0, v) / 10, m = Math.floor(t / 60), sec = (t - m * 60).toFixed(1); return m + ':' + (sec < 10 ? '0' : '') + sec; }
+  return Number(v).toLocaleString();
+}
 var GAME_IDS = GAMES.map(function(g){ return g.id; });
 
 function buildBoards(rows) {
@@ -167,10 +232,10 @@ function buildBoards(rows) {
     rows.forEach(function (r) {
       if (r.game !== g) return;
       var nm = String(r.name).replace(/^'/, ''), k = nm.toLowerCase();
-      if (!best[k] || r.score > best[k].score) best[k] = { name:nm, score:r.score };
+      if (!best[k] || (LOWER_WINS[g] ? r.score < best[k].score : r.score > best[k].score)) best[k] = { name:nm, score:r.score };
     });
     var list = Object.keys(best).map(function(k){ return best[k]; })
-      .sort(function(a,b){ return b.score - a.score; }).slice(0, 10);
+      .sort(function(a,b){ return LOWER_WINS[g] ? a.score - b.score : b.score - a.score; }).slice(0, 10);
     out.games[g] = list;
     list.forEach(function (e, i) {
       var k = e.name.toLowerCase();
@@ -220,8 +285,8 @@ var BOARDS = { games:{}, champ:[] };
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function fmt(n) { return Number(n).toLocaleString(); }
 
-function scoreRow(name, val, me) {
-  var li = el('li', me ? 'me' : ''); li.appendChild(el('span', '', name)); li.appendChild(el('span', '', fmt(val))); return li;
+function scoreRow(name, val, me, id) {
+  var li = el('li', me ? 'me' : ''); li.appendChild(el('span', '', name)); li.appendChild(el('span', '', fmtVal(id, val))); return li;
 }
 
 function renderHome() {
@@ -232,7 +297,7 @@ function renderHome() {
     c.appendChild(el('p', '', g.desc));
     var ul = el('ul', 'mini'), list = (BOARDS.games[g.id] || []).slice(0, 3);
     if (!list.length) ul.appendChild(el('li', 'empty', 'No scores yet — claim it.'));
-    list.forEach(function (e, i) { ul.appendChild(scoreRow(['🥇','🥈','🥉'][i] + ' ' + e.name, e.score)); });
+    list.forEach(function (e, i) { ul.appendChild(scoreRow(['🥇','🥈','🥉'][i] + ' ' + e.name, e.score, false, g.id)); });
     c.appendChild(ul);
     var b = el('button', 'play', 'PLAY'); b.onclick = function () { openGame(g.id); };
     c.appendChild(b);
@@ -298,7 +363,7 @@ function bgGrid(off) {
   ctx.stroke();
 }
 
-function setScore(v) { score = Math.max(0, Math.floor(v)); $('#score').textContent = fmt(score); }
+function setScore(v) { score = Math.max(0, Math.floor(v)); $('#score').textContent = fmtVal(curDef ? curDef.id : '', score); }
 
 function loop(t) {
   var dt = Math.min(0.033, (t - last) / 1000 || 0); last = t;
@@ -322,6 +387,7 @@ function openGame(id) {
   $('#gname').textContent = curDef.name; $('#hudExtra').textContent = '';
   var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   $('#touch').classList.toggle('hidden', !(id === 'asteroids' && coarse));
+  cv.classList.toggle('hidden', !!cur.dom); $('#escape').classList.toggle('hidden', !cur.dom);
   resize();
   parts = []; keys = {}; tb = {};
   cur.init(); setScore(0);
@@ -345,7 +411,7 @@ function showReady() {
   p.appendChild(el('h2', '', curDef.name));
   var how = el('p'); how.innerHTML = curDef.how; p.appendChild(how);
   var best = (BOARDS.games[curDef.id] || [])[0];
-  if (best) p.appendChild(el('p', '', 'Score to beat: ' + fmt(best.score) + ' by ' + best.name));
+  if (best) p.appendChild(el('p', '', 'Score to beat: ' + fmtVal(curDef.id, best.score) + ' by ' + best.name));
   var b = el('button', 'btn', 'START'); b.onclick = start; p.appendChild(b);
   $('#overlay').classList.remove('hidden');
 }
@@ -360,9 +426,9 @@ function showOver() {
   if (!cur) return;
   var p = $('#panel'); p.innerHTML = '';
   p.appendChild(el('h2', '', 'GAME OVER'));
-  p.appendChild(el('div', 'big', fmt(score)));
+  p.appendChild(el('div', 'big', fmtVal(curDef.id, score)));
   var list = BOARDS.games[curDef.id] || [];
-  var rank = list.filter(function (e) { return e.score > score; }).length + 1;
+  var rank = list.filter(function (e) { return LOWER_WINS[curDef.id] ? e.score < score : e.score > score; }).length + 1;
   var msg = score <= 0 ? 'No score this time.' : rank <= 10 ? 'That\'s #' + rank + ' on the board. Put your name on it.' : 'Not top 10 yet — submit anyway or try again.';
   p.appendChild(el('p', '', msg));
   var boardWrap = el('div');
@@ -396,7 +462,7 @@ function boardList(id, meName, meScore) {
   var ol = el('ol', 'board'), list = BOARDS.games[id] || [];
   if (!list.length) { var li = el('li'); li.appendChild(el('span', '', 'No scores yet')); ol.appendChild(li); }
   list.forEach(function (e) {
-    ol.appendChild(scoreRow(e.name, e.score, meName && e.name.toLowerCase() === meName.toLowerCase() && e.score === meScore));
+    ol.appendChild(scoreRow(e.name, e.score, meName && e.name.toLowerCase() === meName.toLowerCase() && e.score === meScore, id));
   });
   return ol;
 }
@@ -404,7 +470,7 @@ function boardList(id, meName, meScore) {
 /* ---------- input ---------- */
 var GAME_KEYS = { ArrowLeft:1, ArrowRight:1, ArrowUp:1, ArrowDown:1, ' ':1, Spacebar:1 };
 document.addEventListener('keydown', function (e) {
-  if (!cur || e.target.tagName === 'INPUT') return;
+  if (!cur || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (GAME_KEYS[e.key]) e.preventDefault();
   var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (!keys[k] && state === 'play' && cur.press) cur.press(k);
@@ -700,7 +766,302 @@ var Stack = {
   }
 };
 
-var GAME_OBJS = { dodge:Dodge, runner:Runner, asteroids:Ast, stacker:Stack };
+/* =========================================================
+   GAME 5: ESCAPE THE SHOP (dirt bike escape room)
+   ========================================================= */
+function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var WIRE_COLORS = { Red:'#ef4444', Black:'#111827', Green:'#22c55e' };
+
+var Escape = {
+  dom: true,
+  init: function () {
+    var s = this.s = {};
+    var ccs = shuffle([65, 250, 450]), plates = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3), cols = ['#ef4444', '#3b82f6', '#eab308'];
+    s.posters = ccs.map(function (cc, i) { return { cc:cc, plate:plates[i], color:cols[i] }; });
+    s.toolCode = s.posters.slice().sort(function (a, b) { return a.cc - b.cc; }).map(function (p) { return p.plate; }).join('');
+    s.ratio = [20, 25, 40, 50][ri(0, 3)];
+    var syms = shuffle(['★', '●', '▲']);
+    s.wireMap = { Red:syms[0], Black:syms[1], Green:syms[2] };
+    s.wireSet = { Red:'', Black:'', Green:'' };
+    var names = shuffle(['Dusty', 'Moto Mike', 'Ruts', 'Kenny K.', 'Whip']).slice(0, 4), used = {};
+    s.laps = names.map(function (n) {
+      var t; do { t = '1:' + ri(31, 59) + '.' + ri(0, 9); } while (used[t]);
+      used[t] = 1; return { name:n, t:t, v:parseFloat(t.slice(2)) };
+    });
+    var best = s.laps.reduce(function (a, b) { return a.v <= b.v ? a : b; });
+    s.doorCode = best.t.replace(/\D/g, '');
+    s.dial = [0, 0, 0]; s.kp = '';
+    s.kicksNeeded = ri(3, 5); s.kicks = 0;
+    s.toolOpen = s.hasPlug = s.plugIn = s.fueled = s.wired = s.choke = s.petcock = s.running = s.doorOpen = false;
+    this.t = 0; this.pen = 0; this.won = false;
+    this.closeModal(); this.render(); this.inv();
+    $('#hudExtra').textContent = '';
+    this.msg('Locked in the shop after close. Get the bike running and ride out.');
+  },
+  update: function (dt) { if (this.won) return; this.t += dt; setScore((this.t + this.pen) * 10); },
+  draw: function () {},
+  msg: function (t) { $('#escMsg').textContent = t; },
+  err: function (t) { var e = $('#escErr'); if (e) e.textContent = t; },
+  inv: function () { $('#escInv').textContent = this.s.hasPlug && !this.s.plugIn ? '🔧 Holding: spark plug' : ''; },
+
+  /* ---------- scene ---------- */
+  render: function () {
+    var s = this.s;
+    var poster = function (q, x) {
+      return '<g transform="translate(' + x + ',40)"><rect width="80" height="112" rx="4" fill="' + q.color + '"/>' +
+        '<rect x="6" y="6" width="68" height="100" rx="3" fill="#0b0a14" opacity=".55"/>' +
+        '<rect x="20" y="14" width="40" height="30" rx="4" fill="#fff"/>' +
+        '<text x="40" y="38" text-anchor="middle" font-size="24" font-weight="900" fill="#111" font-family="Arial">' + q.plate + '</text>' +
+        '<circle cx="22" cy="80" r="11" fill="none" stroke="#fff" stroke-width="3"/><circle cx="58" cy="80" r="11" fill="none" stroke="#fff" stroke-width="3"/>' +
+        '<path d="M22 80 L36 64 L52 64 L58 80 M36 64 L42 56 L54 58" stroke="#fff" stroke-width="3" fill="none"/>' +
+        '<text x="40" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Arial">' + q.cc + 'cc</text></g>';
+    };
+    var laps = s.laps.map(function (l, i) {
+      return '<text x="58" y="' + (88 + i * 22) + '" font-size="15" fill="#1f2937" font-family="Comic Sans MS, cursive">' + l.name + '</text>' +
+        '<text x="262" y="' + (88 + i * 22) + '" text-anchor="end" font-size="15" fill="#1d4ed8" font-family="Comic Sans MS, cursive">' + l.t + '</text>';
+    }).join('');
+    var door = s.doorOpen
+      ? '<rect x="770" y="80" width="220" height="350" fill="url(#sky)"/><path d="M770 430 Q840 360 900 395 Q950 370 990 400 L990 430 Z" fill="#78350f"/>' +
+        '<rect x="770" y="80" width="220" height="34" fill="#4b5563"/>'
+      : '<rect x="770" y="80" width="220" height="350" fill="#4b5563"/>' +
+        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return '<rect x="770" y="' + (80 + i * 35) + '" width="220" height="3" fill="#374151"/>'; }).join('') +
+        '<rect x="860" y="410" width="40" height="8" rx="3" fill="#9ca3af"/>';
+    var smoke = s.running
+      ? '<g class="esc-smoke"><circle cx="735" cy="410" r="10" fill="#9ca3af" opacity=".6"/><circle cx="755" cy="398" r="14" fill="#9ca3af" opacity=".4"/><circle cx="780" cy="385" r="18" fill="#9ca3af" opacity=".25"/></g>' +
+        '<text x="600" y="330" text-anchor="middle" font-size="30" font-weight="900" fill="#fb923c" font-family="Arial">BRAAAP!</text>'
+      : '';
+    var bike =
+      '<g data-hot="bike" class="' + (s.running ? 'esc-run' : '') + '">' +
+      '<rect x="465" y="330" width="290" height="240" fill="transparent"/>' +
+      '<circle cx="530" cy="505" r="50" fill="#111" stroke="#2d2d2d" stroke-width="12"/><circle cx="530" cy="505" r="12" fill="#6b7280"/>' +
+      '<circle cx="700" cy="505" r="50" fill="#111" stroke="#2d2d2d" stroke-width="12"/><circle cx="700" cy="505" r="12" fill="#6b7280"/>' +
+      '<path d="M565 370 L530 505" stroke="#d1d5db" stroke-width="8"/>' +
+      '<path d="M585 430 L655 430 L700 505" stroke="#9ca3af" stroke-width="7" fill="none"/>' +
+      '<rect x="605" y="440" width="52" height="38" rx="6" fill="#4b5563"/>' +
+      '<path d="M640 470 Q705 470 725 418" stroke="#9ca3af" stroke-width="7" fill="none"/>' +
+      '<path d="M565 400 Q605 382 655 400 L645 428 L578 428 Z" fill="#f97316"/>' +
+      '<path d="M610 398 L705 392 L710 404 L618 412 Z" fill="#111"/>' +
+      '<path d="M690 400 L748 392 L705 438 Z" fill="#f97316"/>' +
+      '<path d="M492 438 Q530 420 568 438" stroke="#f97316" stroke-width="8" fill="none"/>' +
+      '<path d="M545 362 L592 356" stroke="#111" stroke-width="7" stroke-linecap="round"/>' +
+      '<g transform="rotate(-18 566 384)"><rect x="548" y="372" width="36" height="26" rx="4" fill="#fff"/>' +
+      '<text x="566" y="391" text-anchor="middle" font-size="16" font-weight="900" fill="#111" font-family="Arial">27</text></g>' +
+      '<path d="M690 505 L700 545" stroke="#6b7280" stroke-width="5"/>' +
+      '</g>';
+    $('#escScene').innerHTML =
+      '<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" style="overflow:hidden">' +
+      '<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1830"/><stop offset="1" stop-color="#2a2444"/></linearGradient>' +
+      '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1445"/><stop offset="1" stop-color="#7c2d92"/></linearGradient>' +
+      '<radialGradient id="lamp" cx=".5" cy="0" r=".5"><stop offset="0" stop-color="#fde68a" stop-opacity=".22"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="1000" height="430" fill="url(#wall)"/>' +
+      '<rect y="430" width="1000" height="170" fill="#16141f"/>' +
+      '<path d="M0 470 H1000 M0 520 H1000 M0 575 H1000" stroke="#ffffff08" stroke-width="2"/>' +
+      '<ellipse cx="500" cy="0" rx="500" ry="430" fill="url(#lamp)" pointer-events="none"/>' +
+      '<line x1="500" y1="0" x2="500" y2="26" stroke="#555" stroke-width="2"/><circle cx="500" cy="32" r="8" fill="#fde68a"/>' +
+      /* whiteboard */
+      '<g data-hot="board"><rect x="40" y="36" width="240" height="160" rx="4" fill="#e5e7eb" stroke="#9ca3af" stroke-width="5"/>' +
+      '<text x="160" y="62" text-anchor="middle" font-size="16" font-weight="700" fill="#b91c1c" font-family="Comic Sans MS, cursive">LAP TIMES</text>' + laps + '</g>' +
+      /* posters */
+      '<g data-hot="posters"><rect x="305" y="34" width="270" height="124" fill="transparent"/>' + poster(s.posters[0], 310) + poster(s.posters[1], 400) + poster(s.posters[2], 490) + '</g>' +
+      /* wiring sheet */
+      '<g data-hot="diagram" transform="rotate(-4 660 100)"><rect x="605" y="50" width="115" height="90" fill="#fef3c7"/>' +
+      '<text x="662" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f" font-family="Arial">WIRING</text>' +
+      '<rect x="618" y="84" width="40" height="5" fill="#ef4444"/><rect x="618" y="100" width="40" height="5" fill="#111827"/><rect x="618" y="116" width="40" height="5" fill="#22c55e"/>' +
+      '<text x="690" y="92" font-size="13" fill="#78350f">→</text><text x="690" y="108" font-size="13" fill="#78350f">→</text><text x="690" y="124" font-size="13" fill="#78350f">→</text></g>' +
+      /* workbench + premix */
+      '<g data-hot="fuel"><rect x="248" y="196" width="216" height="236" fill="transparent"/><rect x="270" y="200" width="140" height="64" rx="3" fill="#fde68a"/>' +
+      '<text x="340" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f" font-family="Arial">PREMIX</text>' +
+      '<text x="340" y="250" text-anchor="middle" font-size="18" font-weight="900" fill="#78350f" font-family="Arial">' + s.ratio + ':1</text>' +
+      '<rect x="250" y="320" width="210" height="16" fill="#78350f"/><rect x="262" y="336" width="10" height="94" fill="#5b2a0c"/><rect x="438" y="336" width="10" height="94" fill="#5b2a0c"/>' +
+      '<path d="M285 320 V272 Q285 262 296 262 H335 V320 Z" fill="' + (s.fueled ? '#7f1d1d' : '#dc2626') + '"/><rect x="300" y="252" width="18" height="12" fill="#facc15"/>' +
+      '<rect x="370" y="282" width="26" height="38" rx="4" fill="#2563eb"/><rect x="377" y="272" width="12" height="12" fill="#1e3a8a"/>' +
+      '<text x="383" y="306" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Arial">2T</text></g>' +
+      /* toolbox */
+      '<g data-hot="toolbox"><rect x="40" y="268" width="180" height="20" rx="3" fill="#7f1d1d"/>' +
+      '<rect x="40" y="285" width="180" height="165" rx="6" fill="#b91c1c"/>' +
+      [0, 1, 2, 3].map(function (i) {
+        var dx = (i === 0 && s.toolOpen) ? 18 : 0;
+        return '<rect x="' + (50 + dx) + '" y="' + (296 + i * 36) + '" width="160" height="28" rx="3" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/>' +
+               '<rect x="' + (110 + dx) + '" y="' + (306 + i * 36) + '" width="40" height="6" rx="3" fill="#d1d5db"/>';
+      }).join('') +
+      (s.toolOpen ? '' : '<rect x="198" y="300" width="16" height="22" rx="3" fill="#fbbf24"/><circle cx="206" cy="311" r="3" fill="#78350f"/>') +
+      '<circle cx="60" cy="458" r="8" fill="#111"/><circle cx="200" cy="458" r="8" fill="#111"/></g>' +
+      /* garage door + keypad */
+      '<g data-hot="door">' + door + '<rect x="770" y="80" width="220" height="350" fill="transparent" stroke="#111" stroke-width="4"/>' +
+      '<rect x="726" y="222" width="30" height="46" rx="4" fill="#111827" stroke="#6b7280" stroke-width="2"/>' +
+      '<rect x="731" y="228" width="20" height="9" fill="' + (s.doorOpen ? '#22c55e' : '#ef4444') + '"/>' +
+      '<path d="M733 245 h4 m4 0 h4 m4 0 h4 M733 252 h4 m4 0 h4 m4 0 h4 M733 259 h4 m4 0 h4 m4 0 h4" stroke="#9ca3af" stroke-width="3"/></g>' +
+      bike + smoke +
+      '</svg>';
+  },
+
+  /* ---------- close-ups ---------- */
+  modal: function (title, html, bind) {
+    var m = $('#escModal'), self = this;
+    m.innerHTML = '<div class="escp"><button class="x" data-x="1" aria-label="Close">✕</button><h3>' + title + '</h3>' + html + '</div>';
+    m.classList.remove('hidden');
+    m.querySelector('[data-x]').onclick = function () { self.closeModal(); };
+    if (bind) bind(m);
+  },
+  closeModal: function () { var m = $('#escModal'); m.classList.add('hidden'); m.innerHTML = ''; },
+  click: function (hot) { if (state !== 'play' || this.won) return; if (this['open_' + hot]) this['open_' + hot](); },
+
+  open_board: function () {
+    var rows = this.s.laps.map(function (l) { return '<div class="row"><span>' + l.name + '</span><b>' + l.t + '</b></div>'; }).join('');
+    this.modal('Whiteboard', rows + '<div class="note">Door code = best lap. Numbers only.</div>');
+  },
+  open_posters: function () {
+    var h = '<div class="posters">' + this.s.posters.map(function (q) {
+      return '<div class="poster" style="background:' + q.color + '"><div class="pl">' + q.plate + '</div><div class="cc">' + q.cc + 'cc</div></div>';
+    }).join('') + '</div><p class="dim">Race posters. Every bike runs a number plate.</p>';
+    this.modal('Posters', h);
+  },
+  open_diagram: function () {
+    var s = this.s;
+    var h = ['Red', 'Black', 'Green'].map(function (c) {
+      return '<div class="row"><span><i class="wire" style="background:' + WIRE_COLORS[c] + '"></i>' + c + ' wire</span><b class="sym">→ ' + s.wireMap[c] + '</b></div>';
+    }).join('') + '<p class="dim">Kill-switch wiring sheet, taped to the wall.</p>';
+    this.modal('Wiring sheet', h);
+  },
+  open_fuel: function () {
+    var s = this.s, self = this;
+    if (s.fueled) return this.modal('Workbench', '<p>Tank is full of fresh premix.</p>');
+    this.modal('Workbench',
+      '<div class="note">PREMIX <b>' + s.ratio + ':1</b><br>Gas can: <b>1 liter</b><br>How much 2-stroke oil?</div>' +
+      '<div class="row"><input id="mixIn" type="number" inputmode="decimal" placeholder="Oil"><span>mL</span></div>' +
+      '<button class="b" id="mixGo">Mix &amp; fill tank</button><p class="err" id="escErr"></p>',
+      function (m) {
+        var go = function () {
+          var v = parseFloat(m.querySelector('#mixIn').value);
+          if (isFinite(v) && Math.abs(v - 1000 / s.ratio) < 0.01) {
+            s.fueled = true; self.render(); self.closeModal(); self.msg('Tank filled with premix.');
+          } else self.err('Wrong mix — that would seize the engine.');
+        };
+        m.querySelector('#mixGo').onclick = go;
+        m.querySelector('#mixIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+      });
+  },
+  open_toolbox: function () {
+    var s = this.s, self = this;
+    if (s.toolOpen) {
+      if (s.hasPlug || s.plugIn) return this.modal('Toolbox', '<p>Just some old zip ties left in here.</p>');
+      return this.modal('Toolbox', '<p>Top drawer slides open: a <b>new spark plug</b> and a plug socket.</p><button class="b" id="takePlug">Take spark plug</button>',
+        function (m) { m.querySelector('#takePlug').onclick = function () { s.hasPlug = true; self.inv(); self.closeModal(); self.msg('Got the spark plug.'); }; });
+    }
+    this.modal('Toolbox',
+      '<div class="note">Combo = race plates,<br>smallest bike → biggest bike.</div><div class="dials">' +
+      [0, 1, 2].map(function (i) {
+        return '<div class="dial"><button data-d="' + i + '" data-s="1" aria-label="Up">▲</button><span id="dv' + i + '">' + s.dial[i] + '</span><button data-d="' + i + '" data-s="-1" aria-label="Down">▼</button></div>';
+      }).join('') + '</div><button class="b" id="tbGo">Try lock</button><p class="err" id="escErr"></p>',
+      function (m) {
+        m.querySelectorAll('[data-d]').forEach(function (b) {
+          b.onclick = function () {
+            var i = +b.getAttribute('data-d'); s.dial[i] = (s.dial[i] + (+b.getAttribute('data-s')) + 10) % 10;
+            m.querySelector('#dv' + i).textContent = s.dial[i]; self.err('');
+          };
+        });
+        m.querySelector('#tbGo').onclick = function () {
+          if (s.dial.join('') === s.toolCode) { s.toolOpen = true; self.render(); self.msg('Click — the toolbox lock pops.'); self.open_toolbox(); }
+          else self.err('Click. Still locked.');
+        };
+      });
+  },
+  open_door: function () {
+    var s = this.s, self = this;
+    if (s.doorOpen) {
+      if (s.running) return this.win();
+      return this.modal('Garage door', '<p>Door is open. Now get that bike running.</p>');
+    }
+    var disp = function () { return (s.kp + '____').slice(0, 4).split('').join(' '); };
+    this.modal('Door keypad',
+      '<div class="kdisp" id="kd">' + disp() + '</div><div class="keypad">' +
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⏎'].map(function (k) { return '<button data-k="' + k + '">' + k + '</button>'; }).join('') +
+      '</div><p class="err" id="escErr"></p>',
+      function (m) {
+        m.querySelectorAll('[data-k]').forEach(function (b) {
+          b.onclick = function () {
+            var k = b.getAttribute('data-k'); self.err('');
+            if (k === 'C') s.kp = '';
+            else if (k === '⏎') {
+              if (s.kp === s.doorCode) { s.doorOpen = true; s.kp = ''; self.render(); self.closeModal(); self.msg('Door rolls up. Fresh air.'); return; }
+              self.err('Beep-beep. Wrong code.'); s.kp = '';
+            } else if (s.kp.length < 4) s.kp += k;
+            m.querySelector('#kd').textContent = disp();
+          };
+        });
+      });
+  },
+  open_bike: function () {
+    var s = this.s, self = this, ok = '<b class="ok">✓</b>';
+    var plug = s.plugIn ? ok + ' Installed' : s.hasPlug ? '<button class="b" id="plugIn">Install plug</button>' : '<span class="dim">Missing</span>';
+    var wires = s.wired ? ok + ' Connected'
+      : ['Red', 'Black', 'Green'].map(function (c) {
+          return '<label class="wsel"><i class="wire" style="background:' + WIRE_COLORS[c] + '"></i><select data-w="' + c + '"><option value="">–</option>' +
+            ['★', '●', '▲'].map(function (y) { return '<option' + (s.wireSet[c] === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>';
+        }).join('') + '<button class="b" id="wireGo">Connect</button>';
+    var tog = function (id, on) { return '<button class="tog' + (on ? ' on' : '') + '" id="' + id + '">' + (on ? 'ON' : 'OFF') + '</button>'; };
+    this.modal('Dirt bike',
+      '<div class="row"><span>Spark plug</span><span>' + plug + '</span></div>' +
+      '<div class="row"><span>Fuel</span><span>' + (s.fueled ? ok + ' Full' : '<span class="dim">Empty</span>') + '</span></div>' +
+      '<div class="row wrow"><span>Kill-switch wires</span><span class="wires">' + wires + '</span></div>' +
+      '<div class="row"><span>Choke</span>' + tog('choke', s.choke) + '</div>' +
+      '<div class="row"><span>Fuel valve</span>' + tog('petcock', s.petcock) + '</div>' +
+      (s.running
+        ? '<button class="b big" id="ride">' + (s.doorOpen ? 'RIDE OUT 🏁' : 'Engine running — door still shut') + '</button>'
+        : '<button class="b big" id="kick">KICKSTART</button>') +
+      '<p class="err" id="escErr"></p>',
+      function (m) {
+        var q = function (sel) { return m.querySelector(sel); };
+        if (q('#plugIn')) q('#plugIn').onclick = function () { s.plugIn = true; s.hasPlug = false; self.inv(); self.msg('Spark plug installed.'); self.open_bike(); };
+        m.querySelectorAll('select[data-w]').forEach(function (sel) { sel.onchange = function () { s.wireSet[sel.getAttribute('data-w')] = sel.value; }; });
+        if (q('#wireGo')) q('#wireGo').onclick = function () {
+          var right = ['Red', 'Black', 'Green'].every(function (c) { return s.wireSet[c] === s.wireMap[c]; });
+          if (right) { s.wired = true; self.msg('Kill switch wired.'); self.open_bike(); }
+          else self.err('Spark, pop, nothing. Check the wiring sheet.');
+        };
+        q('#choke').onclick = function () { s.choke = !s.choke; self.open_bike(); };
+        q('#petcock').onclick = function () { s.petcock = !s.petcock; self.open_bike(); };
+        if (q('#kick')) q('#kick').onclick = function () {
+          if (!(s.plugIn && s.fueled && s.wired)) return self.err('Kicks over… nothing. Something’s missing.');
+          if (!s.petcock) return self.err('Sputters. No fuel getting through.');
+          if (!s.choke) return self.err('Coughs once. Cold engine…');
+          s.kicks++;
+          if (s.kicks >= s.kicksNeeded) { s.running = true; self.render(); self.msg('BRAAAP! It’s alive.'); self.open_bike(); }
+          else self.err('Almost caught! Kick again.');
+        };
+        if (q('#ride')) q('#ride').onclick = function () { if (s.doorOpen) self.win(); };
+      });
+  },
+  hint: function () {
+    if (state !== 'play' || this.won) return;
+    var s = this.s, h;
+    this.pen += 30; $('#hudExtra').textContent = 'Hints +' + this.pen + 's';
+    if (!s.toolOpen) h = 'Toolbox: the posters show engine sizes. Use their plate numbers, smallest engine to biggest.';
+    else if (!s.hasPlug && !s.plugIn) h = 'The toolbox drawer is open. Grab what’s inside.';
+    else if (!s.plugIn) h = 'Put the spark plug in the bike.';
+    else if (!s.fueled) h = 'Workbench: ' + s.ratio + ':1 means 1 mL of oil per ' + s.ratio + ' mL of gas. 1 liter = 1000 mL.';
+    else if (!s.wired) h = 'Match each wire color to its symbol on the wiring sheet on the wall.';
+    else if (!s.choke || !s.petcock) h = 'Cold engine: choke ON and fuel valve ON, then kick.';
+    else if (!s.running) h = 'Keep kicking.';
+    else if (!s.doorOpen) h = 'Whiteboard: the lowest lap time is the door code, digits only (1:38.2 → 1382).';
+    else h = 'Tap the open door to ride out.';
+    this.msg('Hint (+30s): ' + h);
+  },
+  win: function () {
+    if (this.won) return;
+    this.won = true; this.closeModal();
+    setScore((this.t + this.pen) * 10);
+    this.msg('You escaped!');
+    gameOver();
+  }
+};
+
+$('#escScene').addEventListener('click', function (e) { var g = e.target.closest('[data-hot]'); if (g && cur === Escape) Escape.click(g.getAttribute('data-hot')); });
+$('#escModal').addEventListener('click', function (e) { if (e.target.id === 'escModal') Escape.closeModal(); });
+$('#escHint').onclick = function () { Escape.hint(); };
+
+var GAME_OBJS = { dodge:Dodge, runner:Runner, asteroids:Ast, stacker:Stack, escape:Escape };
 
 if (ADMIN_URL.indexOf('https://') === 0) $('#adminLink').href = ADMIN_URL; else $('#adminLink').classList.add('hidden');
 renderHome();
