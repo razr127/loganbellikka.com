@@ -196,6 +196,10 @@
   .svgroom.uvon .uv { opacity:1; }
   .svgroom .uvtint { opacity:0; transition:opacity .4s; mix-blend-mode:multiply; }
   .svgroom.uvon .uvtint { opacity:.55; }
+  .svgroom .lightning { opacity:0; animation:lightning 9s infinite; pointer-events:none; }
+  @keyframes lightning { 0%,91%,95%,100% { opacity:0; } 92% { opacity:.55; } 93% { opacity:.1; } 94% { opacity:.4; } }
+  .svgroom .sweep { transform-origin:500px 200px; animation:sweep 3s ease-in-out infinite alternate; }
+  @keyframes sweep { from { transform:scaleX(.25); } to { transform:scaleX(1); } }
   .svgroom .glint { animation:glint 1.6s ease-in-out infinite; }
   @keyframes glint { 50% { opacity:.15; } }
   .svgroom.running .bike { animation:esc-shake .07s linear infinite; }
@@ -284,9 +288,11 @@ var GAMES = [
   { id:'stacker',   name:'STACKER',   color:'#fbbf24', desc:'Stack it high. Overhang gets chopped.',
     how:'Tap / Space to drop the block. Land it perfectly to keep its width — 3 perfects in a row grows it back.' },
   { id:'escape',    name:'ESCAPE',    color:'#fb923c', desc:'Locked in the moto shop. 2 rooms, real puzzles. Fastest escape wins.',
-    how:'Tap anything to look closer. Pick up items, tap one then another to combine, or tap an item then something in the room to use it. Some writing only shows under UV. Get the bike running and ride out. Hints +60s. Everything reshuffles every run.' }
+    how:'Tap anything to look closer. Pick up items, tap one then another to combine, or tap an item then something in the room to use it. Some writing only shows under UV. Get the bike running and ride out. Hints +60s. Everything reshuffles every run.' },
+  { id:'lighthouse', name:'LIGHTHOUSE', color:'#38bdf8', desc:'Storm. Dark lamp. A ship headed for the reef. Fastest rescue wins.',
+    how:'Tap anything to look closer. Every clue is somewhere in the rooms. Pick up items, tap one then another to combine, or tap an item then something in the room to use it. Hints +60s. Everything reshuffles every run.' }
 ];
-var LOWER_WINS = { escape:true };
+var LOWER_WINS = { escape:true, lighthouse:true };
 function fmtVal(id, v) {
   if (LOWER_WINS[id]) { var t = Math.max(0, v) / 10, m = Math.floor(t / 60), sec = (t - m * 60).toFixed(1); return m + ':' + (sec < 10 ? '0' : '') + sec; }
   return Number(v).toLocaleString();
@@ -1049,8 +1055,8 @@ var Escape = {
     var self = this, box = $('#escInv'); box.innerHTML = '';
     if (!this.s.items.length) { box.innerHTML = '<span class="invempty">Inventory empty</span>'; return; }
     this.s.items.forEach(function (id) {
-      var b = el('button', 'inv' + (self.sel === id ? ' sel' : '')); b.title = ITEMS[id].n;
-      b.innerHTML = '<span>' + ITEMS[id].i + '</span><small>' + ITEMS[id].n + '</small>';
+      var IT = self.ITEMS[id]; var b = el('button', 'inv' + (self.sel === id ? ' sel' : '')); b.title = IT.n;
+      b.innerHTML = '<span>' + IT.i + '</span><small>' + IT.n + '</small>';
       b.onclick = function () { self.tapItem(id); };
       box.appendChild(b);
     });
@@ -1060,19 +1066,18 @@ var Escape = {
     if (this.sel && this.sel !== id) {
       var key = [this.sel, id].sort().join('+');
       if (key === 'gasjug+oil') return this.mixPremix();
-      if (COMBOS[key]) {
-        var out = COMBOS[key], a = this.sel;
+      if (this.COMBOS[key]) {
+        var out = this.COMBOS[key], a = this.sel;
         this.take(a); this.take(id); this.give(out); this.select(null);
-        this.msg({ magnetstick:'You zip-tie the magnet to the end of the broom.', uvlight:'Batteries in. The flashlight glows purple — it’s a UV light.',
-          plugwrench:'Socket snaps onto the ratchet.', diagram:'The torn edges line up. You tape it together.' }[out] || 'Combined.');
-        if (out === 'diagram') this.open_diagram();
+        this.msg(this.comboMsg[out] || 'Combined.');
+        if (this.afterCombo) this.afterCombo(out);
         return;
       }
       this.msg('Those don’t go together.'); this.select(id); return;
     }
     if (this.sel === id) { this.select(null); return this.inspect(id); }
     this.select(id);
-    this.msg(id === 'uvlight' ? 'UV light on. Look around for hidden writing.' : ITEMS[id].n + ' selected. Tap something to use it, or another item to combine.');
+    this.msg(id === 'uvlight' ? 'UV light on. Look around for hidden writing.' : this.ITEMS[id].n + ' selected. Tap something to use it, or another item to combine.');
   },
   inspect: function (id) {
     if (id === 'manual') return this.open_manual();
@@ -1080,6 +1085,11 @@ var Escape = {
     if (id === 'gasjug') return this.modal('Gas jug', '<p>Fresh gas. The jug is marked <b>' + this.s.liters + ' liter' + (this.s.liters > 1 ? 's' : '') + '</b>.</p>');
     this.modal(ITEMS[id].n, '<p>' + ITEMS[id].d + '</p>');
   },
+  ITEMS: ITEMS, COMBOS: COMBOS,
+  comboMsg: { magnetstick:'You zip-tie the magnet to the end of the broom.', uvlight:'Batteries in. The flashlight glows purple — it’s a UV light.',
+    plugwrench:'Socket snaps onto the ratchet.', diagram:'The torn edges line up. You tape it together.' },
+  afterCombo: function (out) { if (out === 'diagram') this.open_diagram(); },
+  sceneSVG: function () { return this.room === 'shop' ? this.shopSVG() : this.officeSVG(); },
 
   /* ---------- scenes (hand-drawn SVG) ---------- */
   fit: function () {
@@ -1093,7 +1103,7 @@ var Escape = {
   render: function () {
     var box = $('#escScene'), sl = box.scrollLeft;
     box.innerHTML = '<div class="room svgroom' + (this.uv ? ' uvon' : '') + (this.s.running ? ' running' : '') + '">' +
-      (this.room === 'shop' ? this.shopSVG() : this.officeSVG()) + '</div>';
+      this.sceneSVG() + '</div>';
     this.fit(); if (this.panned) box.scrollLeft = sl;
   },
   defs: function () {
@@ -1275,7 +1285,7 @@ var Escape = {
     if (this.sel && this.sel !== 'uvlight') {
       var used = this.useOn(this.sel, hot);
       if (used !== false) { if (this.sel && this.sel !== 'uvlight') this.select(null); return; }
-      this.msg('The ' + ITEMS[this.sel].n.toLowerCase() + ' doesn’t do anything there.'); this.select(null); return;
+      this.msg('The ' + this.ITEMS[this.sel].n.toLowerCase() + ' doesn’t do anything there.'); this.select(null); return;
     }
     if (this['open_' + hot]) this['open_' + hot]();
   },
@@ -1600,12 +1610,410 @@ var Escape = {
   }
 };
 
-$('#escScene').addEventListener('click', function (e) { var g = e.target.closest('[data-hot]'); if (g && cur === Escape) Escape.click(g.getAttribute('data-hot')); });
-$('#escModal').addEventListener('click', function (e) { if (e.target.id === 'escModal') Escape.closeModal(); });
-$('#escHint').onclick = function () { Escape.hint(); };
-window.addEventListener('resize', function () { if (cur === Escape) Escape.fit(); });
+/* =========================================================
+   GAME 6: LIGHTHOUSE — storm, two rooms, every clue is in the room
+   Reuses the Escape engine (inventory, modals, keypads) via Object.create.
+   ========================================================= */
+var LH_NAMES = ['GULL ROCK', 'HERON POINT', 'BLACK REEF', 'SEAL ISLE', 'CAPE SORROW', 'WIDOW HEAD', 'GANNET BAY', 'IRON KEY'];
+var LH_GIRLS = ['MARA', 'LILY', 'ROSE', 'NORA', 'EDIE', 'JUNE', 'RUBY', 'TESS', 'ELLA', 'CORA', 'IRIS', 'NELL'];
+var LH_COLORS = { W:'#f8fafc', R:'#ef4444', G:'#22c55e' }, LH_CNAME = { W:'White', R:'Red', G:'Green' };
+var LH_PERIODS = [5, 10, 15, 20];
+var SHIP_TYPES = {
+  sloop:{ masts:1, log:'Single-mast sloop' }, schooner:{ masts:2, log:'Two-masted schooner' },
+  barque:{ masts:3, log:'Three-masted barque' }, steamer:{ masts:0, log:'Steamer, black funnel' }
+};
+// ten signal flags; each draws into a w×h box at x,y
+var FLAGS = [
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#dc2626"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h / 2 + '" fill="#facc15"/><rect x="' + x + '" y="' + (y + h / 2) + '" width="' + w + '" height="' + h / 2 + '" fill="#1d4ed8"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#f8fafc"/><rect x="' + (x + w * .3) + '" y="' + (y + h * .25) + '" width="' + w * .4 + '" height="' + h * .5 + '" fill="#1d4ed8"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#1d4ed8"/><path d="M' + x + ' ' + y + ' L' + (x + w) + ' ' + (y + h) + ' M' + (x + w) + ' ' + y + ' L' + x + ' ' + (y + h) + '" stroke="#f8fafc" stroke-width="' + h * .18 + '"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w / 2 + '" height="' + h + '" fill="#f8fafc"/><rect x="' + (x + w / 2) + '" y="' + y + '" width="' + w / 2 + '" height="' + h + '" fill="#dc2626"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#facc15"/><path d="M' + x + ' ' + y + ' L' + (x + w) + ' ' + y + ' L' + x + ' ' + (y + h) + ' Z" fill="#111827"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#16a34a"/><circle cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" r="' + h * .28 + '" fill="#f8fafc"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#f8fafc"/><path d="M' + (x + w / 2) + ' ' + y + ' V' + (y + h) + ' M' + x + ' ' + (y + h / 2) + ' H' + (x + w) + '" stroke="#dc2626" stroke-width="' + h * .22 + '"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#1d4ed8"/><rect x="' + x + '" y="' + (y + h / 3) + '" width="' + w + '" height="' + h / 3 + '" fill="#facc15"/>'; },
+  function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#f8fafc"/><rect x="' + x + '" y="' + y + '" width="' + w / 2 + '" height="' + h / 2 + '" fill="#111827"/><rect x="' + (x + w / 2) + '" y="' + (y + h / 2) + '" width="' + w / 2 + '" height="' + h / 2 + '" fill="#111827"/>'; }
+];
+function flagSVG(i, x, y, w, h) { return '<g>' + FLAGS[i](x, y, w, h) + '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#0006" stroke-width="1"/></g>'; }
+function lhChar(c) { return 'Fl(' + c.n + ') ' + c.c + ' ' + c.p + 's'; }
 
-var GAME_OBJS = { dodge:Dodge, runner:Runner, asteroids:Ast, stacker:Stack, escape:Escape };
+function makeLighthouse() {
+  var L = {};
+  var names = shuffle(LH_NAMES.slice()).slice(0, 4), used = {};
+  L.chart = names.map(function (n) {
+    var c; do { c = { name:n, n:ri(1, 4), p:pick(LH_PERIODS), c:pick(['W', 'W', 'R', 'G']) }; } while (used[lhChar(c)]);
+    used[lhChar(c)] = 1; return c;
+  });
+  L.home = L.chart[ri(0, 3)];
+  L.hour = ri(1, 9); L.min = pick([5, 10, 15, 20, 25, 35, 40, 45, 50, 55]);
+  L.drawerCode = '' + L.hour + (L.min < 10 ? '0' : '') + L.min;
+  L.flagDigit = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);              // flag design i means digit flagDigit[i]
+  var types = shuffle(Object.keys(SHIP_TYPES)), flagsUsed = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
+  L.ships = types.map(function (t, i) { return { type:t, flag:flagsUsed[i] }; });           // left→right in the painting
+  var order = shuffle(L.ships.slice());
+  L.chestCode = order.map(function (sh) { return L.flagDigit[sh.flag]; }).join('');
+  var entries = order.map(function (sh) { return SHIP_TYPES[sh.type].log; });
+  entries.splice(ri(0, 4), 0, 'Fishing dory, running for home');
+  entries.splice(ri(1, 5), 0, 'Harbor tug, no lights');
+  var t = 17 * 60 + ri(0, 40);
+  L.log = entries.map(function (e) { t += ri(22, 48); return { t:(t / 60 | 0) + ':' + ('0' + t % 60).slice(-2), e:e }; });
+  L.girl = pick(LH_GIRLS);
+  return L;
+}
+
+var LITEMS = {
+  matches:{ n:'Matches', i:'🔥', d:'A box of storm matches. Still dry.' },
+  hanger:{ n:'Wire hanger', i:'🪝', d:'A wire coat hanger.' },
+  pliers:{ n:'Pliers', i:'🔧', d:'Needle-nose pliers.' },
+  hook:{ n:'Wire hook', i:'🪝', d:'A long wire with a tiny hook bent into the end.' },
+  flagcard:{ n:'Flag card', i:'🏳️', d:'' },
+  note:{ n:'Rolled note', i:'📜', d:'' },
+  chart:{ n:'Sea chart', i:'🗺️', d:'' },
+  crank:{ n:'Crank handle', i:'⚙️', d:'A brass crank handle with a square socket.' },
+  poker:{ n:'Fire poker', i:'🪄', d:'Iron fire poker.' },
+  gear:{ n:'Brass gear', i:'⚙️', d:'A small brass gear, blackened with soot.' },
+  kerosene:{ n:'Kerosene', i:'🛢️', d:'A heavy can of lamp oil.' },
+  logbook:{ n:'Logbook', i:'📒', d:'' }
+};
+var LCOMBOS = { 'hanger+pliers':'hook' };
+
+var Light = Object.create(Escape);
+(function (L) {
+  L.ITEMS = LITEMS; L.COMBOS = LCOMBOS;
+  L.comboMsg = { hook:'You straighten the hanger and bend a tiny hook into the end.' };
+  L.afterCombo = null;
+  L.init = function () {
+    var s = this.s = makeLighthouse();
+    s.items = []; s.taken = {}; s.drawerDial = [0, 0, 0]; s.chestDial = [0, 0, 0, 0]; s.hatchDial = [0, 0, 0, 0];
+    s.drawerOpen = s.chestOpen = s.hatchOpen = s.coatChecked = s.ashFound = false;
+    s.fuel = s.lit = s.gearIn = s.wound = false; s.set = { n:1, p:5, c:'W' };
+    this.t = 0; this.pen = 0; this.won = false; this.room = 'quarters'; this.sel = null; this.hintLv = {}; this.panned = false; this.uv = false;
+    this.closeModal(); this.render(); this.renderInv();
+    $('#hudExtra').textContent = '';
+    this.msg('The lamp went dark in the storm and a ship is out there. Get the light back on. Tap anything to look closer.');
+  };
+  L.sceneSVG = function () { return this.room === 'quarters' ? this.quartersSVG() : this.lampSVG(); };
+  L.defs = function () {
+    return Escape.defs.call(this).replace('</defs>',
+      '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#1e293b"/></linearGradient>' +
+      '<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a3a"/><stop offset="1" stop-color="#04121b"/></linearGradient>' +
+      '<linearGradient id="plank" x1="0" x2="1"><stop offset="0" stop-color="#5a3c22"/><stop offset=".5" stop-color="#6e4a2a"/><stop offset="1" stop-color="#553820"/></linearGradient>' +
+      '<radialGradient id="flame" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#fff7cc"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="beam" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe6" stop-opacity=".9"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient>' +
+      '</defs>');
+  };
+  L.storm = function (x, y, w, h) {
+    var r = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="url(#sky)"/>' +
+      '<rect x="' + x + '" y="' + (y + h * .62) + '" width="' + w + '" height="' + h * .38 + '" fill="url(#sea)"/>';
+    for (var i = 0; i < 6; i++) r += '<path d="M' + x + ' ' + (y + h * (.66 + i * .06)) + ' q' + w / 8 + ' -6 ' + w / 4 + ' 0 t' + w / 4 + ' 0 t' + w / 4 + ' 0 t' + w / 4 + ' 0" stroke="#93c5fd" stroke-opacity=".18" stroke-width="2" fill="none"/>';
+    for (var j = 0; j < 14; j++) { var rx = x + ((j * 53) % w), ry = y + ((j * 37) % (h * .6)); r += '<path d="M' + rx + ' ' + ry + ' l-6 16" stroke="#cbd5e1" stroke-opacity=".25" stroke-width="1.5"/>'; }
+    return r + '<rect class="lightning" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#e0f2fe"/>';
+  };
+  L.shipSVG = function (sh, x, y, k) {
+    var g = '<g transform="translate(' + x + ',' + y + ') scale(' + k + ')">', m = SHIP_TYPES[sh.type].masts, top;
+    if (sh.type === 'steamer') {
+      g += '<path d="M-60 0 H60 L50 16 H-52 Z" fill="#1f2937"/><rect x="-30" y="-14" width="56" height="14" fill="#e5e7eb"/><rect x="0" y="-34" width="12" height="22" fill="#111"/><rect x="0" y="-34" width="12" height="5" fill="#b91c1c"/>' +
+        '<path d="M-24 -14 V-52" stroke="#111" stroke-width="2"/><path d="M6 -40 q10 -14 26 -16" stroke="#9ca3af" stroke-width="6" stroke-opacity=".4" fill="none"/>';
+      top = [-24, -52];
+    } else {
+      g += '<path d="M-56 0 H56 Q50 18 30 18 H-40 Q-54 14 -56 0 Z" fill="#7c2d12"/><path d="M-56 0 H56" stroke="#fde68a" stroke-width="2"/>';
+      var xs = m === 1 ? [0] : m === 2 ? [-20, 18] : [-32, 0, 30], hs = m === 1 ? [70] : m === 2 ? [62, 72] : [58, 74, 60];
+      xs.forEach(function (mx, i) {
+        g += '<path d="M' + mx + ' 0 V-' + hs[i] + '" stroke="#3f2a1a" stroke-width="2.5"/>' +
+          '<path d="M' + (mx + 2) + ' -' + (hs[i] - 6) + ' Q' + (mx + 24) + ' -' + (hs[i] / 2) + ' ' + (mx + 2) + ' -8 Z" fill="#f5f0e1"/>';
+      });
+      var ti = hs.indexOf(Math.max.apply(null, hs)); top = [xs[ti], -hs[ti]];
+    }
+    g += flagSVG(sh.flag, top[0] + 1, top[1], 26, 17) + '</g>';
+    return g;
+  };
+  L.clockSVG = function (cx, cy, r) {
+    var s = this.s, ha = ((s.hour % 12) + s.min / 60) * 30 - 90, ma = s.min * 6 - 90, rad = Math.PI / 180, ticks = '';
+    for (var i = 0; i < 12; i++) { var a = i * 30 * rad; ticks += '<path d="M' + (cx + Math.cos(a) * r * .78) + ' ' + (cy + Math.sin(a) * r * .78) + ' L' + (cx + Math.cos(a) * r * .9) + ' ' + (cy + Math.sin(a) * r * .9) + '" stroke="#1f2937" stroke-width="' + (i % 3 ? 1.5 : 3) + '"/>'; }
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#f5ecd7" stroke="#7c5a2e" stroke-width="' + r * .12 + '"/>' + ticks +
+      '<path d="M' + cx + ' ' + cy + ' L' + (cx + Math.cos(ha * rad) * r * .48) + ' ' + (cy + Math.sin(ha * rad) * r * .48) + '" stroke="#111" stroke-width="' + r * .09 + '" stroke-linecap="round"/>' +
+      '<path d="M' + cx + ' ' + cy + ' L' + (cx + Math.cos(ma * rad) * r * .75) + ' ' + (cy + Math.sin(ma * rad) * r * .75) + '" stroke="#111" stroke-width="' + r * .05 + '" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * .06 + '" fill="#111"/>';
+  };
+  L.quartersSVG = function () {
+    var s = this.s, self = this, hot = function (id, inner) { return '<g data-hot="' + id + '">' + inner + '</g>'; };
+    var planks = ''; for (var x = 0; x < 1000; x += 40) planks += '<rect x="' + x + '" y="0" width="2" height="430" fill="#000" opacity=".25"/>';
+    return '<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="overflow:hidden">' + this.defs() +
+      '<rect width="1000" height="430" fill="url(#plank)"/>' + planks +
+      '<path d="M0 430 H1000 V600 H0 Z" fill="#3a2716"/><path d="M0 430 H1000" stroke="#22160b" stroke-width="8"/>' +
+      '<path d="M0 470 H1000 M0 520 H1000 M0 575 H1000" stroke="#000" stroke-opacity=".2" stroke-width="2"/>' +
+      '<rect x="0" y="0" width="1000" height="36" fill="#2a1b0e"/>' +
+      /* porthole window with storm */
+      hot('window', '<circle cx="520" cy="110" r="66" fill="#2a1b0e"/><clipPath id="pw"><circle cx="520" cy="110" r="54"/></clipPath><g clip-path="url(#pw)">' + this.storm(460, 50, 120, 120) + '</g><circle cx="520" cy="110" r="56" fill="none" stroke="url(#gold)" stroke-width="8"/>') +
+      /* door + plaque */
+      hot('door', '<rect x="30" y="150" width="130" height="280" rx="4" fill="#3d2814" stroke="#22160b" stroke-width="6" filter="url(#sh)"/><path d="M40 200 H150 M40 300 H150 M40 390 H150" stroke="#22160b" stroke-width="5"/><circle cx="140" cy="300" r="7" fill="url(#gold)"/>') +
+      hot('plaque', '<rect x="22" y="104" width="146" height="36" rx="4" fill="url(#gold)" filter="url(#sh)"/><text x="95" y="122" text-anchor="middle" font-size="12.5" font-weight="900" fill="#3b2a12" font-family="Georgia, serif">' + s.home.name + '</text><text x="95" y="134" text-anchor="middle" font-size="8" fill="#3b2a12" font-family="Georgia, serif">LIGHT · EST. 1887</text>') +
+      /* coat on hook */
+      (s.taken.hanger ? hot('coat', '<circle cx="210" cy="160" r="5" fill="#9aa3ad"/><path d="M190 400 q20 -30 46 0 Z" fill="#facc15" opacity=".9"/>')
+        : hot('coat', '<circle cx="210" cy="160" r="5" fill="#9aa3ad"/><path d="M210 164 l-26 20 h52 Z" stroke="#c9ced4" stroke-width="3" fill="none"/><path d="M184 184 L172 330 H248 L236 184 Z" fill="#facc15" filter="url(#sh)"/><path d="M210 186 V330" stroke="#ca8a04" stroke-width="3"/><rect x="186" y="262" width="20" height="16" fill="#eab308"/>')) +
+      /* painting of four ships */
+      hot('painting', '<rect x="276" y="56" width="180" height="120" fill="url(#gold)" filter="url(#sh)"/><rect x="286" y="66" width="160" height="100" fill="#cbd5e1"/><rect x="286" y="126" width="160" height="40" fill="#1e3a5f"/>' +
+        s.ships.map(function (sh, i) { return self.shipSVG(sh, 308 + i * 39, 128, .27); }).join('')) +
+      /* clock */
+      hot('clock', '<rect x="604" y="58" width="68" height="100" rx="6" fill="#5c3a1e" filter="url(#sh)"/>' + this.clockSVG(638, 96, 26) + '<rect x="626" y="128" width="24" height="22" fill="#2a1b0e"/>') +
+      /* shelf + ship in a bottle */
+      '<rect x="700" y="150" width="150" height="8" fill="url(#wood)" filter="url(#sh)"/>' +
+      hot('bottle', '<g transform="translate(712,118)"><path d="M0 8 Q0 0 10 0 H86 Q100 0 104 8 L116 10 V22 L104 24 Q100 32 86 32 H10 Q0 32 0 24 Z" fill="#9fd7e8" fill-opacity=".35" stroke="#e0f2fe" stroke-opacity=".7" stroke-width="2"/><rect x="116" y="11" width="8" height="10" fill="#a16207"/>' +
+        '<path d="M14 24 H78 L72 30 H20 Z" fill="#7c2d12"/><path d="M34 24 V6 M54 24 V8" stroke="#3f2a1a" stroke-width="1.5"/><path d="M35 8 Q46 15 35 22 Z M55 10 Q64 16 55 22 Z" fill="#f5f0e1"/>' +
+        (s.taken.note ? '' : '<rect x="80" y="20" width="16" height="6" rx="3" fill="#fef3c7"/>') + '</g>') +
+      /* desk, logbook, drawer */
+      hot('desk', '<g filter="url(#sh)"><rect x="300" y="300" width="300" height="18" fill="url(#wood)"/><rect x="312" y="318" width="14" height="112" fill="#3d2814"/><rect x="574" y="318" width="14" height="112" fill="#3d2814"/></g>' +
+        (s.taken.logbook ? '' : '<rect x="350" y="284" width="80" height="16" rx="2" fill="#7f1d1d" transform="rotate(-3 390 292)"/><rect x="354" y="282" width="72" height="4" fill="#f5ecd7" transform="rotate(-3 390 292)"/>') +
+        '<rect x="470" y="268" width="14" height="32" fill="#e5e7eb"/><path d="M477 268 q-6 -14 0 -22 q6 8 0 22" fill="url(#flame)" opacity=".85"/>') +
+      hot('drawer', '<rect x="440" y="318" width="110" height="36" rx="3" fill="#6b4423" stroke="#3d2814" stroke-width="3"/><rect x="475" y="330" width="40" height="6" rx="3" fill="#c9ced4"/>' +
+        (s.drawerOpen ? '' : '<rect x="486" y="340" width="18" height="10" rx="2" fill="#111827"/><circle cx="495" cy="345" r="3" fill="none" stroke="#facc15" stroke-width="1"/>')) +
+      /* stove + poker + kerosene */
+      hot('stove', '<g filter="url(#sh)"><rect x="700" y="300" width="110" height="130" rx="8" fill="#1f2125"/><rect x="745" y="40" width="20" height="260" fill="#2a2d33"/><rect x="718" y="340" width="74" height="50" rx="6" fill="#0b0b0d" stroke="#4b5059" stroke-width="4"/>' +
+        '<path d="M726 384 q20 -10 58 0" stroke="#4b5563" stroke-width="6" fill="none"/></g>') +
+      (s.taken.poker ? '' : hot('poker', '<path d="M822 300 L840 430" stroke="#4b5563" stroke-width="5" stroke-linecap="round"/><path d="M818 296 q-8 -8 0 -14" stroke="#4b5563" stroke-width="4" fill="none"/>')) +
+      (s.taken.kerosene ? '' : hot('kerosene', '<g filter="url(#sh)"><rect x="640" y="380" width="44" height="56" rx="4" fill="#991b1b"/><rect x="654" y="370" width="16" height="12" fill="#111"/><text x="662" y="414" text-anchor="middle" font-size="9" font-weight="800" fill="#fde68a" font-family="Arial">OIL</text></g>')) +
+      /* sea chest */
+      hot('chest', '<g filter="url(#sh)"><rect x="360" y="460" width="170" height="90" rx="6" fill="#4a2f17"/><path d="M360 485 Q445 450 530 485" fill="#5c3a1e"/><rect x="360" y="482" width="170" height="8" fill="#a16207"/><rect x="400" y="460" width="8" height="90" fill="#a16207"/><rect x="482" y="460" width="8" height="90" fill="#a16207"/>' +
+        (s.chestOpen ? '' : '<rect x="433" y="494" width="24" height="26" rx="3" fill="url(#gold)"/><path d="M440 499 V512 M440 499 l10 3 l-10 3" stroke="#3b2a12" stroke-width="1.5" fill="none"/>') + '</g>') +
+      /* ladder + hatch */
+      hot('hatch', '<rect x="880" y="0" width="100" height="30" fill="' + (s.hatchOpen ? '#0b0b10' : '#4a2f17') + '" stroke="#22160b" stroke-width="4"/>' + (s.hatchOpen ? '' : '<rect x="918" y="22" width="24" height="14" rx="2" fill="url(#gold)"/>') +
+        '<path d="M890 30 L880 430 M970 30 L980 430" stroke="#6b4423" stroke-width="10"/>' + (function () { var r = ''; for (var yy = 70; yy < 430; yy += 48) r += '<path d="M' + (888 - (yy - 30) / 40) + ' ' + yy + ' H' + (972 + (yy - 30) / 40) + '" stroke="#6b4423" stroke-width="7"/>'; return r; })()) +
+      '<rect width="1000" height="600" fill="url(#vig)" pointer-events="none"/>' +
+      '</svg>';
+  };
+  L.lampSVG = function () {
+    var s = this.s, hot = function (id, inner) { return '<g data-hot="' + id + '">' + inner + '</g>'; };
+    var panes = ''; for (var x = 0; x <= 1000; x += 125) panes += '<rect x="' + (x - 5) + '" y="40" width="10" height="330" fill="#1f2937"/>';
+    var beam = s.lit ? '<ellipse cx="500" cy="200" rx="' + (s.wound ? 480 : 120) + '" ry="60" fill="url(#beam)" class="' + (s.wound ? 'sweep' : '') + '"/>' : '';
+    return '<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="overflow:hidden">' + this.defs() +
+      this.storm(0, 40, 1000, 330) + panes +
+      hot('ship', '<g transform="translate(820,268)"><path d="M-30 0 H30 L24 8 H-26 Z" fill="#0b0b10"/><path d="M-6 0 V-30 M10 0 V-24" stroke="#0b0b10" stroke-width="2"/><circle cx="-6" cy="-31" r="2.5" fill="#fde68a"/><circle cx="26" cy="2" r="2" fill="#22c55e"/></g>' +
+        '<path d="M860 300 l40 6 l30 -4 l40 10" stroke="#e2e8f0" stroke-opacity=".5" stroke-width="3" fill="none"/>') +
+      '<rect x="0" y="0" width="1000" height="44" fill="#111827"/><rect x="0" y="366" width="1000" height="14" fill="#111827"/>' +
+      '<path d="M0 380 H1000 V600 H0 Z" fill="#20242b"/><path d="M0 380 H1000" stroke="#0b0d10" stroke-width="6"/>' +
+      beam +
+      /* lamp + lens */
+      hot('lamp', '<g filter="url(#sh)"><rect x="440" y="300" width="120" height="110" rx="6" fill="#2f343c"/><rect x="420" y="400" width="160" height="30" rx="4" fill="#3a3f48"/>' +
+        '<path d="M430 300 Q500 90 570 300 Z" fill="#a5f3fc" fill-opacity=".16" stroke="#cffafe" stroke-opacity=".5" stroke-width="2"/>' +
+        (function () { var r = ''; for (var i = 1; i < 4; i++) r += '<path d="M' + (436 + i * 3) + ' ' + (300 - i * 28) + ' H' + (564 - i * 3) + '" stroke="#e0f2fe" stroke-opacity=".35" stroke-width="2"/>'; return r; })() +
+        '<rect x="488" y="250" width="24" height="50" fill="#9aa3ad"/>' + (s.lit ? '<ellipse cx="500" cy="236" rx="18" ry="26" fill="url(#flame)"/>' : '') +
+        '<rect x="452" y="330" width="56" height="40" rx="4" fill="#7f1d1d"/><text x="480" y="355" text-anchor="middle" font-size="10" font-weight="800" fill="#fde68a" font-family="Arial">' + (s.fuel ? 'FULL' : 'EMPTY') + '</text></g>') +
+      /* clockwork box */
+      hot('clockwork', '<g filter="url(#sh)"><rect x="160" y="290" width="150" height="140" rx="6" fill="#3a3f48"/><circle cx="235" cy="350" r="34" fill="#1f2328" stroke="url(#gold)" stroke-width="4"/>' +
+        (s.gearIn ? '<circle cx="235" cy="350" r="18" fill="none" stroke="url(#gold)" stroke-width="8" stroke-dasharray="4 4"/>' : '<circle cx="235" cy="350" r="6" fill="#0b0b10"/>') +
+        '<rect x="284" y="400" width="14" height="14" fill="#0b0b10"/>' + (s.wound ? '<path d="M291 407 l26 -10 v-12" stroke="url(#gold)" stroke-width="5" fill="none"/>' : '') + '</g>') +
+      /* control panel */
+      hot('panel', '<g filter="url(#sh)"><rect x="680" y="300" width="170" height="120" rx="6" fill="#1f2937" stroke="#4b5563" stroke-width="3"/>' +
+        '<circle cx="720" cy="350" r="16" fill="#111" stroke="#9aa3ad" stroke-width="3"/><circle cx="765" cy="350" r="16" fill="#111" stroke="#9aa3ad" stroke-width="3"/><circle cx="810" cy="350" r="16" fill="' + LH_COLORS[s.set.c] + '" stroke="#9aa3ad" stroke-width="3"/>' +
+        '<rect x="700" y="388" width="130" height="18" rx="4" fill="#b91c1c"/><text x="765" y="401" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="Arial">SHUTTERS</text></g>') +
+      /* hatch down */
+      hot('down', '<rect x="40" y="470" width="150" height="90" fill="#0b0b10" stroke="#4a2f17" stroke-width="8"/><path d="M60 480 H170 M60 510 H170 M60 540 H170" stroke="#6b4423" stroke-width="7"/><text x="115" y="465" text-anchor="middle" font-size="12" font-weight="900" fill="#fde68a" font-family="Arial">▼ DOWN</text>') +
+      '<rect width="1000" height="600" fill="url(#vig)" pointer-events="none"/>' +
+      '</svg>';
+  };
+
+  /* ---------- items ---------- */
+  L.inspect = function (id) {
+    var s = this.s;
+    if (id === 'flagcard') return this.open_flagcard();
+    if (id === 'note') return this.open_note();
+    if (id === 'chart') return this.open_chart();
+    if (id === 'logbook') return this.open_logbook();
+    this.modal(this.ITEMS[id].n, '<p>' + this.ITEMS[id].d + '</p>');
+  };
+  L.useOn = function (item, hot) {
+    var s = this.s;
+    if (item === 'hook' && hot === 'bottle') {
+      if (s.taken.note) return this.msg('Nothing else in there but the little ship.'), true;
+      this.give('note'); this.render(); this.msg('Patience… the hook snags the rolled paper and it slides out the neck.'); return true;
+    }
+    if (item === 'poker' && hot === 'stove') {
+      if (s.ashFound) return this.msg('Just ash.'), true;
+      s.ashFound = true; this.give('gear'); this.msg('You rake the cold ash. Something clinks: a small brass gear.'); return true;
+    }
+    if (item === 'kerosene' && hot === 'lamp') { s.fuel = true; this.take('kerosene'); this.render(); this.msg('You fill the lamp’s reservoir. The smell of kerosene everywhere.'); return true; }
+    if (item === 'matches' && hot === 'lamp') {
+      if (!s.fuel) return this.msg('You strike a match. The wick is bone dry and won’t take.'), true;
+      if (s.lit) return this.msg('It’s already burning.'), true;
+      s.lit = true; this.render(); this.msg('The wick catches. A tall steady flame inside the lens.'); return true;
+    }
+    if (item === 'gear' && hot === 'clockwork') { s.gearIn = true; this.take('gear'); this.render(); this.msg('The gear drops onto an empty spindle. It meshes.'); return true; }
+    if (item === 'crank' && hot === 'clockwork') {
+      if (!s.gearIn) return this.msg('The crank spins freely. Nothing inside catches.'), true;
+      s.wound = true; this.take('crank'); this.render(); this.msg('You wind it tight. Weights rise in the tower. The lens begins to turn.'); return true;
+    }
+    if (item === 'matches' && hot === 'desk') return this.msg('The candle’s already lit.'), true;
+    return false;
+  };
+
+  /* ---------- close-ups: quarters ---------- */
+  L.open_window = function () { this.modal('Porthole', '<p>Black water and white spray. Out past the reef, the lights of a ship, closing in. Without the lamp they’ll never see the rocks.</p>'); };
+  L.open_door = function () { this.modal('Door', '<p>Waves are breaking over the stoop. Opening that door would be the last thing you ever did.</p>'); };
+  L.open_plaque = function () { this.modal('Brass plaque', '<p style="text-align:center;font-family:Georgia,serif;font-size:20px;letter-spacing:.08em"><b>' + this.s.home.name + ' LIGHT</b><br><small>EST. 1887</small></p>'); };
+  L.open_coat = function () {
+    var s = this.s, self = this, left = ['matches', 'hanger'].filter(function (id) { return !s.taken[id]; });
+    if (!left.length) return this.modal('Coat hook', '<p>The oilskin coat is in a heap on the floor.</p>');
+    this.modal('Oilskin coat', '<p>The keeper’s yellow oilskin, hung on a wire hanger.' + (s.taken.matches ? '' : ' Something rattles in the pocket.') + '</p>' +
+      left.map(function (id) { return '<button class="b" data-t="' + id + '">Take ' + self.ITEMS[id].n.toLowerCase() + '</button> '; }).join(''),
+      function (m) { m.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-t'); self.give(id); self.render(); self.msg('Got the ' + self.ITEMS[id].n.toLowerCase() + '.'); self.open_coat(); }; }); });
+  };
+  L.open_painting = function () {
+    var self = this, s = this.s;
+    this.modal('Painting', '<svg viewBox="0 0 420 220" width="100%" style="max-width:520px;display:block;margin:auto;border:8px solid #a16207;border-radius:2px"><rect width="420" height="220" fill="#cbd5e1"/><rect y="150" width="420" height="70" fill="#1e3a5f"/>' +
+      '<path d="M0 150 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#93c5fd" stroke-width="2" fill="none" opacity=".5"/>' +
+      s.ships.map(function (sh, i) { return self.shipSVG(sh, 60 + i * 100, 152, .8); }).join('') + '</svg><p class="dim">An oil painting of the harbor. Every ship flies a flag.</p>');
+  };
+  L.open_clock = function () {
+    this.modal('Wall clock', '<svg viewBox="0 0 200 200" width="190" style="display:block;margin:auto">' + this.clockSVG(100, 100, 90) + '</svg><p class="dim">Stopped. The pendulum hangs still.</p>');
+  };
+  L.open_bottle = function () {
+    var s = this.s;
+    this.modal('Ship in a bottle', s.taken.note ? '<p>A little two-master in a bottle. Nothing else inside.</p>'
+      : '<p>A little two-master in a bottle. Tucked beside its hull is a tiny rolled-up paper. The neck is far too narrow for fingers, and you’re not smashing the old man’s treasure.</p>');
+  };
+  L.open_desk = function () {
+    var s = this.s, self = this;
+    this.modal('Desk', (s.taken.logbook ? '' : '<p>The keeper’s logbook lies open next to a candle.</p><button class="b" id="tLog">Take logbook</button>') +
+      '<p class="dim">A drawer underneath' + (s.drawerOpen ? ' (open).' : ' has a small brass number lock.') + '</p>',
+      function (m) { var b = m.querySelector('#tLog'); if (b) b.onclick = function () { self.give('logbook'); self.render(); self.open_logbook(); }; });
+  };
+  L.open_logbook = function () {
+    var s = this.s;
+    this.modal('Logbook', '<div class="note" style="font-size:14px">WATCH — 14 NOV<br>' + s.log.map(function (l) { return l.t + ' &nbsp; ' + l.e; }).join('<br>') + '<br>' +
+      (+s.log[s.log.length - 1].t.split(':')[0] + 1) + ':10 &nbsp; Lamp gone dark. Can’t climb up in this.</div>');
+  };
+  L.dials = function (title, intro, arr, alpha, check, onOpen) {
+    var self = this, n = alpha.length;
+    this.modal(title, intro + '<div class="dials">' + arr.map(function (v, i) {
+      return '<div class="dial"><button data-d="' + i + '" data-s="1">▲</button><span id="dv' + i + '">' + alpha[v] + '</span><button data-d="' + i + '" data-s="-1">▼</button></div>';
+    }).join('') + '</div><button class="b" id="dGo">Try it</button>', function (m) {
+      m.querySelectorAll('[data-d]').forEach(function (b) {
+        b.onclick = function () { var i = +b.getAttribute('data-d'); arr[i] = (arr[i] + (+b.getAttribute('data-s')) + n) % n; m.querySelector('#dv' + i).textContent = alpha[arr[i]]; self.err(''); };
+      });
+      m.querySelector('#dGo').onclick = function () { if (check(arr.map(function (v) { return alpha[v]; }).join(''))) onOpen(); else self.err('Doesn’t budge.'); };
+    });
+  };
+  L.open_drawer = function () {
+    var s = this.s, self = this;
+    if (s.drawerOpen) {
+      var left = ['flagcard', 'pliers'].filter(function (id) { return !s.taken[id]; });
+      if (!left.length) return this.modal('Drawer', '<p>Pencils and a pipe.</p>');
+      return this.modal('Drawer', '<p>Inside: ' + left.map(function (id) { return '<b>' + self.ITEMS[id].n.toLowerCase() + '</b>'; }).join(' and ') + '.</p><button class="b" id="tA">Take</button>',
+        function (m) { m.querySelector('#tA').onclick = function () { left.forEach(function (id) { self.give(id); }); self.closeModal(); self.msg('Got ' + left.map(function (id) { return self.ITEMS[id].n.toLowerCase(); }).join(' and ') + '.'); }; });
+    }
+    this.dials('Desk drawer', '<p class="dim" style="text-align:center">A tiny clock face is engraved on the lock.</p>', s.drawerDial, '0123456789'.split(''),
+      function (c) { return c === s.drawerCode; }, function () { s.drawerOpen = true; self.render(); self.msg('Click. The drawer slides open.'); self.open_drawer(); });
+  };
+  L.open_flagcard = function () {
+    var s = this.s;
+    var cells = s.flagDigit.map(function (d, i) { return { d:d, i:i }; }).sort(function (a, b) { return a.d - b.d; }).map(function (o) {
+      return '<div style="text-align:center"><svg viewBox="0 0 30 20" width="44">' + flagSVG(o.i, 0, 0, 30, 20) + '</svg><div style="font-weight:800">' + o.d + '</div></div>';
+    }).join('');
+    this.modal('Flag card', '<p class="dim">“NUMERAL PENNANTS” printed across the top.</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#f5ecd7;color:#111;padding:10px;border-radius:6px">' + cells + '</div>');
+  };
+  L.open_chest = function () {
+    var s = this.s, self = this;
+    if (s.chestOpen) {
+      var left = ['chart', 'crank'].filter(function (id) { return !s.taken[id]; });
+      if (!left.length) return this.modal('Sea chest', '<p>Wool socks and a spare sweater.</p>');
+      return this.modal('Sea chest', '<p>Inside: ' + left.map(function (id) { return '<b>' + self.ITEMS[id].n.toLowerCase() + '</b>'; }).join(' and ') + '.</p><button class="b" id="tA">Take</button>',
+        function (m) { m.querySelector('#tA').onclick = function () { left.forEach(function (id) { self.give(id); }); self.closeModal(); self.msg('Got ' + left.map(function (id) { return self.ITEMS[id].n.toLowerCase(); }).join(' and ') + '.'); }; });
+    }
+    this.dials('Sea chest', '<p class="dim" style="text-align:center">Four number wheels. A little pennant ⚑ is stamped above them.</p>', s.chestDial, '0123456789'.split(''),
+      function (c) { return c === s.chestCode; }, function () { s.chestOpen = true; self.render(); self.msg('The hasp springs open.'); self.open_chest(); });
+  };
+  L.open_note = function () {
+    this.modal('Rolled note', '<div class="note" style="text-align:center;font-size:17px">Happy 7th birthday, my little ♥<br><b style="font-size:22px;letter-spacing:.12em">' + this.s.girl + '</b><br>Love, Papa</div>');
+  };
+  L.open_stove = function () { this.modal('Stove', '<p>Cold. The grate is full of old ash.' + (this.s.ashFound ? '' : ' You’re not sticking your hand in there.') + '</p>'); };
+  L.open_poker = function () { this.give('poker'); this.render(); this.msg('Took the fire poker.'); };
+  L.open_kerosene = function () { this.give('kerosene'); this.render(); this.msg('Took the can of lamp oil. Heavy.'); };
+  L.open_hatch = function () {
+    var s = this.s, self = this;
+    if (s.hatchOpen) { this.room = 'lamp'; this.panned = false; this.render(); this.msg('You climb into the lamp room. The wind howls against the glass.'); return; }
+    var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    this.dials('Ceiling hatch', '<p class="dim" style="text-align:center">A letter padlock. A small ♥ is scratched into the brass.</p>', s.hatchDial, A,
+      function (c) { return c === s.girl; }, function () { s.hatchOpen = true; self.closeModal(); self.room = 'lamp'; self.panned = false; self.render(); self.msg('The padlock drops. You push the hatch up into the lamp room.'); });
+  };
+  L.open_down = function () { this.room = 'quarters'; this.panned = false; this.render(); this.msg('Back down in the keeper’s quarters.'); };
+
+  /* ---------- close-ups: lamp room ---------- */
+  L.open_ship = function () { this.modal('The ship', '<p>Running lights, closer every minute. She’s heading straight for the reef. They need to know exactly which light this is.</p>'); };
+  L.open_chart = function () {
+    var s = this.s, pos = [[90, 70], [270, 50], [120, 170], [300, 160]];
+    var marks = s.chart.map(function (c, i) {
+      var p = pos[i];
+      return '<g><path d="M' + p[0] + ' ' + (p[1] - 14) + ' l5 14 h-10 Z" fill="#111"/><circle cx="' + p[0] + '" cy="' + (p[1] - 16) + '" r="3" fill="#f59e0b"/>' +
+        '<text x="' + (p[0] + 10) + '" y="' + (p[1] - 6) + '" font-size="11" font-weight="700" fill="#111" font-family="Georgia, serif">' + c.name + '</text>' +
+        '<text x="' + (p[0] + 10) + '" y="' + (p[1] + 7) + '" font-size="10.5" fill="#7c2d12" font-family="Georgia, serif" font-style="italic">' + lhChar(c) + '</text></g>';
+    }).join('');
+    this.modal('Sea chart', '<svg viewBox="0 0 420 220" width="100%" style="max-width:520px;display:block;margin:auto;background:#f1e7cf;border-radius:4px">' +
+      '<path d="M0 0 H140 Q120 60 160 90 Q200 120 150 220 H0 Z" fill="#d9c79c"/><path d="M420 0 V120 Q360 100 340 60 Q330 20 380 0 Z" fill="#d9c79c"/>' +
+      '<path d="M20 200 h40 M40 180 v40" stroke="#7c5a2e"/><text x="66" y="204" font-size="9" fill="#7c5a2e">N</text>' + marks + '</svg>');
+  };
+  L.open_lamp = function () {
+    var s = this.s;
+    this.modal('The lamp', '<div class="row"><span>Reservoir</span><span>' + (s.fuel ? '<b class="ok">✓</b> Full' : '<span class="dim">Dry</span>') + '</span></div>' +
+      '<div class="row"><span>Wick</span><span>' + (s.lit ? '<b class="ok">✓</b> Burning' : '<span class="dim">Cold</span>') + '</span></div>' +
+      '<div class="row"><span>Lens</span><span>' + (s.wound ? '<b class="ok">✓</b> Turning' : '<span class="dim">Still</span>') + '</span></div>');
+  };
+  L.open_clockwork = function () {
+    var s = this.s;
+    this.modal('Clockwork', '<p>The weight-driven clockwork that turns the lens.' + (s.gearIn ? ' All the gears are in place.' : ' One spindle is bare. A gear is missing.') +
+      (s.wound ? ' Wound tight.' : ' There’s a square socket for a crank.') + '</p>');
+  };
+  L.open_panel = function () {
+    var s = this.s, self = this, ok = s.fuel && s.lit && s.wound;
+    this.modal('Signal panel',
+      '<div class="row"><span>Flashes per turn</span><button class="tog on" id="pN">' + s.set.n + '</button></div>' +
+      '<div class="row"><span>Seconds per turn</span><button class="tog on" id="pP">' + s.set.p + 's</button></div>' +
+      '<div class="row"><span>Color filter</span><button class="tog on" id="pC" style="background:' + LH_COLORS[s.set.c] + ';color:#111">' + LH_CNAME[s.set.c] + '</button></div>' +
+      '<button class="b big" id="pGo">OPEN SHUTTERS</button>',
+      function (m) {
+        m.querySelector('#pN').onclick = function () { s.set.n = s.set.n % 4 + 1; self.render(); self.open_panel(); };
+        m.querySelector('#pP').onclick = function () { s.set.p = LH_PERIODS[(LH_PERIODS.indexOf(s.set.p) + 1) % 4]; self.render(); self.open_panel(); };
+        m.querySelector('#pC').onclick = function () { s.set.c = { W:'R', R:'G', G:'W' }[s.set.c]; self.render(); self.open_panel(); };
+        m.querySelector('#pGo').onclick = function () {
+          if (!s.fuel || !s.lit) return self.err('The shutters open on a dark lamp.');
+          if (!s.wound) return self.err('A fixed beam just glares at the sea. The lens has to turn.');
+          var h = s.home;
+          if (s.set.n === h.n && s.set.p === h.p && s.set.c === h.c) return self.win();
+          self.err('The light sweeps the water. The ship holds its course for the reef. They don’t recognize it.');
+        };
+      });
+  };
+
+  /* ---------- hints ---------- */
+  L.steps = function () {
+    var s = this.s, self = this, h = function (id) { return self.has(id) || s.taken[id]; };
+    return [
+      { done:function () { return s.drawerOpen; }, h:['Something in this room stopped at the moment things went wrong.', 'Look closely at the picture on the drawer’s lock.'] },
+      { done:function () { return s.chestOpen; }, h:['Every ship in the painting flies a flag, and the keeper wrote down every ship he saw.', 'Count masts. The card from the drawer turns flags into numbers.'] },
+      { done:function () { return h('hook'); }, h:['The paper in the bottle needs something long and thin.', 'The coat is hanging on more than a hook.'] },
+      { done:function () { return h('note'); }, h:['Now you can reach inside the bottle.', 'Use what you made on the bottle.'] },
+      { done:function () { return s.hatchOpen; }, h:['The hatch lock has a little symbol on it.', 'Who did the keeper love?'] },
+      { done:function () { return s.fuel; }, h:['A lamp needs something to burn.', 'It’s heavy and it’s downstairs.'] },
+      { done:function () { return s.lit; }, h:['Fuel alone won’t make a flame.', 'Check the coat pocket.'] },
+      { done:function () { return s.gearIn; }, h:['The clockwork is missing a piece. Someone tossed it somewhere warm.', 'The stove is cold. Don’t use your hands.'] },
+      { done:function () { return s.wound; }, h:['Clockwork needs winding.', 'The sea chest held more than paper.'] },
+      { done:function () { return false; }, h:['Ships tell lighthouses apart by their rhythm and color.', 'Find this light on the chart. Its name is by the front door.'] }
+    ];
+  };
+  L.win = function () {
+    if (this.won) return;
+    this.won = true; this.closeModal(); this.select(null);
+    setScore((this.t + this.pen) * 10);
+    this.msg('Three long blasts from the ship’s horn. She turns hard to port, clear of the reef.');
+    gameOver();
+  };
+})(Light);
+
+$('#escScene').addEventListener('click', function (e) { var g = e.target.closest('[data-hot]'); if (g && cur && cur.dom) cur.click(g.getAttribute('data-hot')); });
+$('#escModal').addEventListener('click', function (e) { if (e.target.id === 'escModal' && cur && cur.dom) cur.closeModal(); });
+$('#escHint').onclick = function () { if (cur && cur.dom) cur.hint(); };
+window.addEventListener('resize', function () { if (cur && cur.dom) cur.fit(); });
+
+var GAME_OBJS = { dodge:Dodge, runner:Runner, asteroids:Ast, stacker:Stack, escape:Escape, lighthouse:Light };
 
 if (ADMIN_URL.indexOf('https://') === 0) $('#adminLink').href = ADMIN_URL; else $('#adminLink').classList.add('hidden');
 renderHome();
