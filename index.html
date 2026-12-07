@@ -71,6 +71,9 @@
   #game { height:100vh; height:100dvh; }
   #adminLink { margin-top:18px; font-size:15px; color:#ffffff30; text-decoration:none; padding:4px 8px; }
   #adminLink:hover { color:var(--dim); }
+  .owner { display:flex; gap:10px; align-items:center; justify-content:center; }
+  #liftLink { margin-top:18px; font-size:15px; color:var(--dim); text-decoration:none; padding:10px 12px; border:1px solid #ffffff20; border-radius:8px; }
+  #liftLink:hover { color:#fff; border-color:#ffffff50; }
   /* phones */
   @media (max-width:600px) {
     #home { padding:28px 12px 40px; }
@@ -253,7 +256,7 @@
     <ol class="board" id="champ"></ol>
   </section>
   <div class="status" id="status"></div>
-  <a id="adminLink" target="_blank" rel="noopener" title="Admin (owner only)">⚙</a>
+  <div class="owner"><a id="liftLink" href="/lift/" title="Home Lifting (password)">🏋 Lifting</a><a id="adminLink" target="_blank" rel="noopener" title="Admin (owner only)">⚙</a></div>
 </div>
 
 <div id="game" class="hidden">
