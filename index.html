@@ -177,6 +177,12 @@
   .escp .blade { display:inline-block; min-width:30px; padding:2px 4px; border-radius:4px 4px 2px 2px; color:#111; font-style:normal; font-weight:800; font-size:12px; text-align:center; margin:0 2px; }
   .escp .blade.empty { background:#374151; color:#9ca3af; }
   .escp .spares { width:100%; text-align:right; font-size:12px; color:var(--dim); margin:6px 0; }
+  .escp .iacts { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .escp .iacts .b { width:100%; padding:13px; font-size:15px; text-align:left; }
+  .escp .typebox { display:flex; justify-content:center; margin:8px 0 10px; }
+  .escp input.kin { font-family:'Orbitron',sans-serif; font-size:22px; letter-spacing:.25em; text-align:center; text-transform:uppercase; background:#07060f; color:#22c55e; border:1px solid var(--line); border-radius:8px; padding:8px; width:100%; max-width:260px; box-sizing:border-box; }
+  .escp input.kin::placeholder { color:#4b5563; letter-spacing:.1em; font-size:14px; }
+  .escp input.kdisp { max-width:none; display:block; margin:0 auto 12px; }
   .escp .kdisp { font-family:'Orbitron',sans-serif; font-size:28px; text-align:center; letter-spacing:.2em; background:#07060f; border-radius:8px; padding:8px; margin-bottom:12px; color:#22c55e; }
   .escp .posters { display:flex; gap:10px; justify-content:center; }
   .escp .poster { width:110px; border-radius:8px; padding:10px 6px; text-align:center; color:#fff; font-weight:800; }
@@ -291,11 +297,13 @@ var GAMES = [
   { id:'stacker',   name:'STACKER',   color:'#fbbf24', desc:'Stack it high. Overhang gets chopped.',
     how:'Tap / Space to drop the block. Land it perfectly to keep its width — 3 perfects in a row grows it back.' },
   { id:'escape',    name:'ESCAPE',    color:'#fb923c', desc:'Locked in the moto shop. 2 rooms, real puzzles. Fastest escape wins.',
-    how:'Tap anything to look closer. Pick up items, tap one then another to combine, or tap an item then something in the room to use it. Some writing only shows under UV. Get the bike running and ride out. Hints +60s. Everything reshuffles every run.' },
+    how:'Tap anything to look closer. Tap an item in your bag to look at it, use it, or combine it. Some writing only shows under UV. Get the bike running and ride out. Hints +60s. Everything reshuffles every run.' },
   { id:'lighthouse', name:'LIGHTHOUSE', color:'#38bdf8', desc:'Storm. Dark lamp. A ship headed for the reef. Fastest rescue wins.',
-    how:'Tap anything to look closer. Every clue is somewhere in the rooms. Pick up items, tap one then another to combine, or tap an item then something in the room to use it. Hints +60s. Everything reshuffles every run.' }
+    how:'Tap anything to look closer. Every clue is somewhere in the rooms. Tap an item in your bag to look at it, use it, or combine it. Hints +60s. Everything reshuffles every run.' },
+  { id:'cabin', name:'ELK CAMP', color:'#84cc16', desc:'Snowed in. Your buddy hid the truck keys. Beat the plow out.',
+    how:'Tap anything to look closer. Every clue is somewhere in the cabin or the yard. Tap an item in your bag to look at it, use it, or combine it. Hints +60s. Everything reshuffles every run.' }
 ];
-var LOWER_WINS = { escape:true, lighthouse:true };
+var LOWER_WINS = { escape:true, lighthouse:true, cabin:true };
 function fmtVal(id, v) {
   if (LOWER_WINS[id]) { var t = Math.max(0, v) / 10, m = Math.floor(t / 60), sec = (t - m * 60).toFixed(1); return m + ':' + (sec < 10 ? '0' : '') + sec; }
   return Number(v).toLocaleString();
@@ -1070,27 +1078,76 @@ var Escape = {
     this.s.items.forEach(function (id) {
       var IT = self.ITEMS[id]; var b = el('button', 'inv' + (self.sel === id ? ' sel' : '')); b.title = IT.n;
       b.innerHTML = '<span>' + IT.i + '</span><small>' + IT.n + '</small>';
-      b.onclick = function () { self.tapItem(id); };
+      b.setAttribute('data-id', id); b.onclick = function () { self.tapItem(id); };
       box.appendChild(b);
     });
   },
   tapItem: function (id) {
     if (state !== 'play' || this.won) return;
-    if (this.sel && this.sel !== id) {
-      var key = [this.sel, id].sort().join('+');
-      if (key === 'gasjug+oil') return this.mixPremix();
-      if (this.COMBOS[key]) {
-        var out = this.COMBOS[key], a = this.sel;
-        this.take(a); this.take(id); this.give(out); this.select(null);
-        this.msg(this.comboMsg[out] || 'Combined.');
-        if (this.afterCombo) this.afterCombo(out);
-        return;
-      }
-      this.msg('Those don’t go together.'); this.select(id); return;
+    if (this.sel === id) { this.select(null); this.msg(this.ITEMS[id].n + ' put away.'); return; }
+    if (this.sel) return this.combine(this.sel, id);
+    this.itemMenu(id);
+  },
+  combine: function (a, b) {
+    var key = [a, b].sort().join('+');
+    this.closeModal();
+    if (key === 'gasjug+oil') return this.mixPremix();
+    if (this.COMBOS[key]) {
+      var out = this.COMBOS[key];
+      this.take(a); this.take(b); this.give(out); this.select(null);
+      this.msg(this.comboMsg[out] || 'Combined.');
+      if (this.afterCombo) this.afterCombo(out);
+      return;
     }
-    if (this.sel === id) { this.select(null); return this.inspect(id); }
-    this.select(id);
-    this.msg(id === 'uvlight' ? 'UV light on. Look around for hidden writing.' : this.ITEMS[id].n + ' selected. Tap something to use it, or another item to combine.');
+    this.select(null); this.msg('Those don’t go together.');
+  },
+  itemMenu: function (id) {
+    var self = this, IT = this.ITEMS[id], others = this.s.items.filter(function (x) { return x !== id; });
+    this.modal(IT.i + ' ' + IT.n, (IT.d ? '<p>' + IT.d + '</p>' : '') + '<div class="iacts">' +
+      '<button class="b" id="iaV">👁 Look closer</button><button class="b" id="iaU">✋ ' + (id === 'uvlight' ? 'Turn it on' : 'Use it on something') + '</button>' +
+      (others.length ? '<button class="b" id="iaC">🔗 Combine with…</button>' : '') + '</div>',
+      function (m) {
+        m.querySelector('#iaV').onclick = function () { self.inspect(id); };
+        m.querySelector('#iaU').onclick = function () {
+          self.closeModal(); self.select(id);
+          self.msg(id === 'uvlight' ? 'UV light on. Look around for hidden writing. Tap it again to turn it off.' : IT.n + ' in hand. Tap where to use it (tap it again to put it away).');
+        };
+        var c = m.querySelector('#iaC');
+        if (c) c.onclick = function () {
+          self.modal('Combine ' + IT.n + ' with…', '<div class="iacts">' + others.map(function (o) { return '<button class="b" data-o="' + o + '">' + self.ITEMS[o].i + ' ' + self.ITEMS[o].n + '</button>'; }).join('') + '</div>',
+            function (m2) { m2.querySelectorAll('[data-o]').forEach(function (b) { b.onclick = function () { self.combine(id, b.getAttribute('data-o')); }; }); });
+        };
+      });
+  },
+  // shared dial lock (arrows + a box you can type in)
+  dials: function (title, intro, arr, alpha, check, onOpen, goLabel) {
+    var self = this, n = alpha.length;
+    this.modal(title, intro + '<div class="dials">' + arr.map(function (v, i) {
+      return '<div class="dial"><button data-d="' + i + '" data-s="1">▲</button><span id="dv' + i + '">' + alpha[v] + '</span><button data-d="' + i + '" data-s="-1">▼</button></div>';
+    }).join('') + '</div>' + this.typeBox(arr.length, alpha) + '<button class="b" id="dGo">' + (goLabel || 'Try it') + '</button>', function (m) {
+      m.querySelectorAll('[data-d]').forEach(function (b) {
+        b.onclick = function () { var i = +b.getAttribute('data-d'); arr[i] = (arr[i] + (+b.getAttribute('data-s')) + n) % n; m.querySelector('#dv' + i).textContent = alpha[arr[i]]; self.err(''); m.querySelector('#dt').value = ''; };
+      });
+      var go = function () { if (check(arr.map(function (v) { return alpha[v]; }).join(''))) onOpen(); else self.err('Doesn’t budge.'); };
+      m.querySelector('#dGo').onclick = go;
+      self.bindType(m, arr, alpha, 'dv', go);
+    });
+  },
+  typeBox: function (len, alpha) {
+    var num = alpha[0] === '0';
+    return '<div class="typebox"><input id="dt" class="kin" maxlength="' + len + '" autocomplete="off" autocapitalize="characters" spellcheck="false"' +
+      (num ? ' inputmode="numeric"' : '') + ' placeholder="or type ' + (num ? 'numbers' : 'letters') + '"></div>';
+  },
+  bindType: function (m, arr, alpha, prefix, go) {
+    var self = this, t = m.querySelector('#dt'); if (!t) return;
+    t.addEventListener('input', function () {
+      var v = t.value.toUpperCase().split('').filter(function (c) { return alpha.indexOf(c) >= 0; }).slice(0, arr.length).join('');
+      if (t.value !== v) t.value = v;
+      v.split('').forEach(function (c, i) { arr[i] = alpha.indexOf(c); var sp = m.querySelector('#' + prefix + i); if (sp) sp.textContent = c; });
+      self.err('');
+    });
+    t.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    if (matchMedia('(hover:hover)').matches) setTimeout(function () { t.focus(); }, 30);
   },
   inspect: function (id) {
     if (id === 'manual') return this.open_manual();
@@ -1402,17 +1459,22 @@ var Escape = {
   },
   open_shopdoor: function () { this.room = 'shop'; this.panned = false; this.render(); this.msg('Back in the shop.'); },
   keypad: function (title, len, check, labels) {
-    var self = this, kp = '', disp = function () { return (kp + '________').slice(0, len).split('').join(' '); };
-    this.modal(title, (labels ? '<div class="klabels">' + labels.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>' : '') + '<div class="kdisp" id="kd">' + disp() + '</div><div class="keypad">' +
+    var self = this;
+    this.modal(title, (labels ? '<div class="klabels">' + labels.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div>' : '') +
+      '<input class="kdisp kin" id="kd" maxlength="' + len + '" inputmode="numeric" autocomplete="off" placeholder="' + '_ '.repeat(len).trim() + '"><div class="keypad">' +
       ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⏎'].map(function (k) { return '<button data-k="' + k + '">' + k + '</button>'; }).join('') + '</div>',
       function (m) {
+        var d = m.querySelector('#kd');
+        var enter = function () { if (d.value.length === len && check(d.value)) return; self.err('Beep-beep. Wrong code.'); d.value = ''; };
+        d.addEventListener('input', function () { d.value = d.value.replace(/\D/g, '').slice(0, len); self.err(''); });
+        d.addEventListener('keydown', function (e) { if (e.key === 'Enter') enter(); });
+        if (matchMedia('(hover:hover)').matches) setTimeout(function () { d.focus(); }, 30);
         m.querySelectorAll('[data-k]').forEach(function (b) {
           b.onclick = function () {
             var k = b.getAttribute('data-k'); self.err('');
-            if (k === 'C') kp = '';
-            else if (k === '⏎') { if (kp.length === len && check(kp)) return; self.err('Beep-beep. Wrong code.'); kp = ''; }
-            else if (kp.length < len) kp += k;
-            var d = m.querySelector('#kd'); if (d) d.textContent = disp();
+            if (k === 'C') d.value = '';
+            else if (k === '⏎') enter();
+            else if (d.value.length < len) d.value += k;
           };
         });
       });
@@ -1452,15 +1514,17 @@ var Escape = {
     }
     this.modal('Toolbox', '<p class="dim">Three-wheel combination lock.</p><div class="dials">' +
       [0, 1, 2].map(function (i) { return '<div class="dial"><button data-d="' + i + '" data-s="1">▲</button><span id="dv' + i + '">' + s.dial[i] + '</span><button data-d="' + i + '" data-s="-1">▼</button></div>'; }).join('') +
-      '</div><button class="b" id="tbGo">Try lock</button>',
+      '</div>' + this.typeBox(3, '0123456789'.split('')) + '<button class="b" id="tbGo">Try lock</button>',
       function (m) {
         m.querySelectorAll('[data-d]').forEach(function (b) {
           b.onclick = function () { var i = +b.getAttribute('data-d'); s.dial[i] = (s.dial[i] + (+b.getAttribute('data-s')) + 10) % 10; m.querySelector('#dv' + i).textContent = s.dial[i]; self.err(''); };
         });
-        m.querySelector('#tbGo').onclick = function () {
+        var go = function () {
           if (s.dial.join('') === s.toolCode) { s.toolOpen = true; self.render(); self.msg('Click — the toolbox opens.'); self.open_toolbox(); }
           else self.err('Click. Still locked.');
         };
+        m.querySelector('#tbGo').onclick = go;
+        self.bindType(m, s.dial, '0123456789'.split(''), 'dv', go);
       });
   },
   open_rolldoor: function () {
@@ -1552,15 +1616,17 @@ var Escape = {
     }
     this.modal('Filing cabinet lock', '<div class="dials">' + [0, 1, 2, 3, 4].map(function (i) {
         return '<div class="dial"><button data-d="' + i + '" data-s="1">▲</button><span id="lv' + i + '">' + A[s.letters[i]] + '</span><button data-d="' + i + '" data-s="-1">▼</button></div>';
-      }).join('') + '</div><button class="b" id="cGo">Pull drawer</button>',
+      }).join('') + '</div>' + this.typeBox(5, A.split('')) + '<button class="b" id="cGo">Pull drawer</button>',
       function (m) {
         m.querySelectorAll('[data-d]').forEach(function (b) {
           b.onclick = function () { var i = +b.getAttribute('data-d'); s.letters[i] = (s.letters[i] + (+b.getAttribute('data-s')) + 26) % 26; m.querySelector('#lv' + i).textContent = A[s.letters[i]]; self.err(''); };
         });
-        m.querySelector('#cGo').onclick = function () {
+        var go = function () {
           if (s.letters.map(function (i) { return A[i]; }).join('') === s.invoice.word) { s.cabinetOpen = true; self.render(); self.msg('The lock clicks.'); self.open_cabinet(); }
           else self.err('Locked tight.');
         };
+        m.querySelector('#cGo').onclick = go;
+        self.bindType(m, s.letters, A.split(''), 'lv', go);
       });
   },
   open_safe: function () {
@@ -1895,17 +1961,6 @@ var Light = Object.create(Escape);
     this.modal('Logbook', '<div class="note" style="font-size:14px">WATCH — 14 NOV<br>' + s.log.map(function (l) { return l.t + ' &nbsp; ' + l.e; }).join('<br>') + '<br>' +
       (+s.log[s.log.length - 1].t.split(':')[0] + 1) + ':10 &nbsp; Lamp gone dark. Can’t climb up in this.</div>');
   };
-  L.dials = function (title, intro, arr, alpha, check, onOpen) {
-    var self = this, n = alpha.length;
-    this.modal(title, intro + '<div class="dials">' + arr.map(function (v, i) {
-      return '<div class="dial"><button data-d="' + i + '" data-s="1">▲</button><span id="dv' + i + '">' + alpha[v] + '</span><button data-d="' + i + '" data-s="-1">▼</button></div>';
-    }).join('') + '</div><button class="b" id="dGo">Try it</button>', function (m) {
-      m.querySelectorAll('[data-d]').forEach(function (b) {
-        b.onclick = function () { var i = +b.getAttribute('data-d'); arr[i] = (arr[i] + (+b.getAttribute('data-s')) + n) % n; m.querySelector('#dv' + i).textContent = alpha[arr[i]]; self.err(''); };
-      });
-      m.querySelector('#dGo').onclick = function () { if (check(arr.map(function (v) { return alpha[v]; }).join(''))) onOpen(); else self.err('Doesn’t budge.'); };
-    });
-  };
   L.open_drawer = function () {
     var s = this.s, self = this;
     if (s.drawerOpen) {
@@ -2021,12 +2076,311 @@ var Light = Object.create(Escape);
   };
 })(Light);
 
+/* =========================================================
+   GAME 7: ELK CAMP — snowed in, buddy hid the truck keys. Two scenes.
+   Built on the Escape engine (inventory, item menu, keypads, dial locks).
+   ========================================================= */
+var CAB_COLORS = [['#dc2626', 'red'], ['#16a34a', 'green'], ['#2563eb', 'blue'], ['#eab308', 'yellow']];
+var CAB_SPECIES = ['Bull elk', 'Mule deer', 'Whitetail', 'Caribou'];
+var CAB_WORDS = ['BULL', 'HORN', 'TAGS', 'SNOW', 'PINE', 'BEAR', 'HIDE', 'MUSK', 'LOGS', 'DUCK', 'TRAP', 'HAWK', 'TINE', 'RACK'];
+var CAB_SPOTS = ['birdhouse', 'mailbox', 'propane', 'woodpile'];
+
+function makeCabin() {
+  var C = {}, cols = shuffle(CAB_COLORS.slice()), sp = shuffle(CAB_SPECIES.slice());
+  C.mounts = [0, 1, 2, 3].map(function (i) { return { col:cols[i][0], cname:cols[i][1], n:ri(2, 7), sp:sp[i] }; });
+  C.safeOrder = shuffle([0, 1, 2, 3]);                                   // keypad dot i = mount safeOrder[i]
+  C.safeCode = C.safeOrder.map(function (i) { return C.mounts[i].n; }).join('');
+  C.word = pick(CAB_WORDS);
+  do { C.rot = [ri(0, 3), ri(0, 3), ri(0, 3), ri(0, 3)]; } while (C.rot.filter(function (r) { return r; }).length < 3);
+  C.spot = pick(CAB_SPOTS);
+  var others = shuffle(['deer', 'elk', 'empty', 'coyote']).slice(0, 3);
+  C.photos = shuffle(others.concat(['buddy']));
+  var t = ri(20, 23) * 60 + ri(0, 59);
+  C.stamps = C.photos.map(function () { t += ri(40, 150); var h = Math.floor(t / 60) % 24, m = t % 60; return '12/06 ' + ((h + 11) % 12 + 1) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' AM' : ' PM'); });
+  return C;
+}
+
+var CITEMS = {
+  piece1:{ n:'Map scrap', i:'🧩', d:'A torn corner of a hand-drawn map.' },
+  piece2:{ n:'Map scrap ', i:'🧩', d:'A torn corner of a hand-drawn map.' },
+  piece3:{ n:'Map scrap  ', i:'🧩', d:'A torn corner of a hand-drawn map.' },
+  piece4:{ n:'Map scrap   ', i:'🧩', d:'A torn corner of a hand-drawn map.' },
+  headlamp:{ n:'Headlamp', i:'🔦', d:'A headlamp. The strap is busted but the batteries inside are good.' },
+  viewer:{ n:'Card viewer', i:'📟', d:'A handheld trail-cam card viewer. Dead. The battery door is empty.' },
+  viewerOn:{ n:'Card viewer (on)', i:'📟', d:'Batteries in. The screen says NO CARD.' },
+  viewerSD:{ n:'Card viewer', i:'📟', d:'Card loaded.' },
+  sdcard:{ n:'SD card', i:'💾', d:'A little SD card from the trail camera.' },
+  camkey:{ n:'Tiny key', i:'🗝️', d:'A small steel key, too small for any door.' },
+  shovel:{ n:'Shovel', i:'⛏️', d:'A grain scoop shovel.' },
+  chains:{ n:'Tire chains', i:'⛓️', d:'Heavy tire chains, tangled but whole.' },
+  keys:{ n:'Truck keys', i:'🔑', d:'Your truck keys. Finally.' }
+};
+var CCOMBOS = { 'headlamp+viewer':'viewerOn', 'sdcard+viewerOn':'viewerSD' };
+
+var Cabin = Object.create(Escape);
+(function (C) {
+  C.ITEMS = CITEMS; C.COMBOS = CCOMBOS;
+  C.comboMsg = { viewerOn:'You pop the batteries out of the headlamp and into the viewer. It beeps: NO CARD.', viewerSD:'Card in. The viewer loads four photos.' };
+  C.afterCombo = function (out) { if (out === 'viewerSD') this.open_photos(); };
+  C.init = function () {
+    var s = this.s = makeCabin();
+    s.items = []; s.taken = {}; s.pinned = 0; s.shedDial = [0, 0, 0, 0];
+    s.safeOpen = s.shedOpen = s.camOpen = s.sawPhoto = s.dug = s.chained = s.unlocked = false;
+    this.t = 0; this.pen = 0; this.won = false; this.room = 'cabin'; this.sel = null; this.hintLv = {}; this.panned = false; this.uv = false;
+    this.closeModal(); this.render(); this.renderInv();
+    $('#hudExtra').textContent = '';
+    this.msg('Snowed in at elk camp. Your buddy hid the truck keys as a joke and left on the snowmobile. The road closes soon. Tap anything to look closer.');
+  };
+  C.inspect = function (id) {
+    if (id === 'viewerSD') return this.open_photos();
+    if (/^piece/.test(id)) return this.modal('Map scrap', '<div style="text-align:center">' + this.tileSVG(+id.slice(5) - 1, 0, 150) + '</div><p class="dim">One corner of a hand-drawn map.</p>');
+    this.modal(this.ITEMS[id].n, '<p>' + this.ITEMS[id].d + '</p>');
+  };
+  C.sceneSVG = function () { return this.room === 'cabin' ? this.cabinSVG() : this.yardSVG(); };
+
+  /* ---------- drawing ---------- */
+  C.antlers = function (cx, cy, n, k) {
+    var g = '<g transform="translate(' + cx + ',' + cy + ') scale(' + k + ')" stroke="#e7d8b8" stroke-linecap="round" fill="none">';
+    [-1, 1].forEach(function (sd) {
+      g += '<path d="M' + (sd * 8) + ' 0 Q' + (sd * 60) + ' -20 ' + (sd * 62) + ' -100" stroke-width="7"/><circle cx="' + (sd * 62) + '" cy="-101" r="4" fill="#e7d8b8" stroke="none"/>';
+      for (var i = 0; i < n; i++) {
+        var t = 0.18 + i * (0.74 / Math.max(1, n - 1)), mt = 1 - t;
+        var px = mt * mt * sd * 8 + 2 * mt * t * sd * 60 + t * t * sd * 62, py = 2 * mt * t * -20 + t * t * -100;
+        g += '<path d="M' + px.toFixed(1) + ' ' + py.toFixed(1) + ' l' + (-sd * 20) + ' -22" stroke-width="4.5"/>';
+      }
+    });
+    return g + '</g>';
+  };
+  C.mountSVG = function (m, cx, cy, k) {
+    return '<g>' + this.antlers(cx, cy - 22 * k, m.n, k * .62) +
+      '<path d="M' + (cx - 34 * k) + ' ' + (cy + 40 * k) + ' L' + (cx + 34 * k) + ' ' + (cy + 40 * k) + ' L' + (cx + 26 * k) + ' ' + (cy + 70 * k) + ' L' + (cx - 26 * k) + ' ' + (cy + 70 * k) + ' Z" fill="' + m.col + '" stroke="#3b2a12" stroke-width="' + 2 * k + '"/>' +
+      '<path d="M' + (cx - 16 * k) + ' ' + (cy - 26 * k) + ' Q' + cx + ' ' + (cy - 36 * k) + ' ' + (cx + 16 * k) + ' ' + (cy - 26 * k) + ' L' + (cx + 22 * k) + ' ' + (cy + 40 * k) + ' L' + (cx - 22 * k) + ' ' + (cy + 40 * k) + ' Z" fill="#6b4423"/>' +
+      '<ellipse cx="' + cx + '" cy="' + (cy + 4 * k) + '" rx="' + 11 * k + '" ry="' + 24 * k + '" fill="#7c5230"/><circle cx="' + (cx - 9 * k) + '" cy="' + (cy - 12 * k) + '" r="' + 2.6 * k + '" fill="#111"/><circle cx="' + (cx + 9 * k) + '" cy="' + (cy - 12 * k) + '" r="' + 2.6 * k + '" fill="#111"/>' +
+      '<ellipse cx="' + cx + '" cy="' + (cy + 26 * k) + '" rx="' + 7 * k + '" ry="' + 5 * k + '" fill="#2a1b0e"/></g>';
+  };
+  // map tiles: 0 TL, 1 TR, 2 BR, 3 BL; path flag(TL) → TR → BR → BL ★
+  C.tileSVG = function (i, rot, size) {
+    var L = this.s.word[i], paths = [
+      'M0 60 C30 30 50 90 80 60 S110 60 120 60', 'M0 60 C40 60 30 30 60 40 S70 100 60 120',
+      'M60 0 C60 40 100 40 80 70 S20 60 0 60', 'M120 60 C90 60 100 90 70 80 S40 40 40 60'];
+    var deco = ['<path d="M80 20 l8 14 h-16 Z M96 96 l8 14 h-16 Z" fill="#166534"/><path d="M6 46 v28 M6 46 l14 6 l-14 6" stroke="#b91c1c" stroke-width="3" fill="#ef4444"/>',
+      '<path d="M90 20 q10 6 20 0 M84 90 q12 8 24 0" stroke="#7c5a2e" fill="none"/><path d="M20 96 l8 14 h-16 Z" fill="#166534"/>',
+      '<circle cx="30" cy="26" r="10" fill="#93c5fd" stroke="#1e3a5f"/><path d="M96 100 l8 14 h-16 Z" fill="#166534"/>',
+      '<path d="M40 60 l6 -12 l6 12 l-12 -7 h12 Z" fill="#b91c1c"/><path d="M90 20 l8 14 h-16 Z M20 96 l8 14 h-16 Z" fill="#166534"/>'];
+    var lp = [[60, 38], [44, 92], [82, 26], [86, 104]][i];
+    return '<svg viewBox="0 0 120 120" width="' + size + '" height="' + size + '" style="transform:rotate(' + rot * 90 + 'deg);background:#efe3c4;border:1px solid #c9b48a"><path d="M0 0 H120 V120 H0 Z" fill="none"/>' + deco[i] +
+      '<path d="' + paths[i] + '" stroke="#7f1d1d" stroke-width="4" stroke-dasharray="7 5" fill="none"/>' +
+      '<text x="' + lp[0] + '" y="' + lp[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="22" font-weight="900" fill="#1e293b" font-family="Georgia, serif">' + L + '</text></svg>';
+  };
+  C.cabinSVG = function () {
+    var s = this.s, self = this, hot = function (id, inner) { return '<g data-hot="' + id + '">' + inner + '</g>'; };
+    var logs = ''; for (var y = 0; y < 440; y += 34) logs += '<rect x="0" y="' + y + '" width="1000" height="32" rx="14" fill="' + (y % 68 ? '#7a4f2a' : '#6b4423') + '"/><path d="M0 ' + (y + 31) + ' H1000" stroke="#2a1b0e" stroke-width="2"/>';
+    return '<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="overflow:hidden">' + this.defs() +
+      '<rect width="1000" height="600" fill="#3a2716"/>' + logs +
+      '<path d="M0 440 H1000 V600 H0 Z" fill="#4a3220"/><path d="M0 440 H1000" stroke="#22160b" stroke-width="8"/><path d="M0 500 H1000 M0 560 H1000" stroke="#000" stroke-opacity=".2" stroke-width="2"/>' +
+      /* mounts */
+      s.mounts.map(function (m, i) { return hot('mount' + i, '<rect x="' + (300 + i * 120 - 55) + '" y="20" width="110" height="160" fill="transparent"/>' + self.mountSVG(m, 300 + i * 120, 108, .9)); }).join('') +
+      /* window */
+      hot('window', '<rect x="790" y="40" width="150" height="120" fill="#0f172a" stroke="#3d2814" stroke-width="10"/><path d="M865 40 V160 M790 100 H940" stroke="#3d2814" stroke-width="6"/>' +
+        '<path d="M795 150 q30 -14 70 -4 t70 -6 V155 H795 Z" fill="#e2e8f0"/>' + [[810, 60], [850, 80], [900, 55], [920, 120], [830, 125]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.5" fill="#fff"/>'; }).join('')) +
+      /* door + jacket */
+      hot('door', '<rect x="30" y="170" width="130" height="270" rx="4" fill="#4a2f17" stroke="#22160b" stroke-width="6" filter="url(#sh)"/><path d="M40 220 H150 M40 320 H150 M40 400 H150" stroke="#22160b" stroke-width="5"/><circle cx="140" cy="320" r="7" fill="#9aa3ad"/><text x="95" y="200" text-anchor="middle" font-size="12" font-weight="800" fill="#fde68a" font-family="Arial">OUTSIDE ▶</text>') +
+      hot('jacket', '<circle cx="200" cy="200" r="6" fill="#9aa3ad"/><path d="M200 206 L170 226 L160 360 H240 L230 226 Z" fill="#ea580c" filter="url(#sh)"/><path d="M200 210 V360" stroke="#9a3412" stroke-width="3"/><rect x="172" y="290" width="22" height="16" fill="#c2410c"/><path d="M164 250 h72" stroke="#111" stroke-width="10" stroke-opacity=".7"/>') +
+      /* bunk */
+      hot('bunk', '<g filter="url(#sh)"><rect x="40" y="440" width="230" height="16" fill="#6b4423"/><rect x="40" y="420" width="230" height="22" rx="6" fill="#475569"/><rect x="48" y="404" width="60" height="22" rx="8" fill="#e2e8f0"/><rect x="40" y="440" width="14" height="140" fill="#5c3a1e"/><rect x="256" y="440" width="14" height="140" fill="#5c3a1e"/></g>' +
+        (s.taken.headlamp ? '' : '<circle cx="262" cy="410" r="9" fill="#111"/><circle cx="262" cy="410" r="5" fill="#fde68a"/>')) +
+      /* map board */
+      hot('mapboard', '<rect x="290" y="210" width="140" height="120" fill="#c08a4b" stroke="#5c3a1e" stroke-width="6" filter="url(#sh)"/>' +
+        [0, 1, 2, 3].map(function (i) { var x = 300 + (i === 1 || i === 2 ? 60 : 0), y = 220 + (i >= 2 ? 50 : 0); return i < s.pinned ? '<rect x="' + x + '" y="' + y + '" width="58" height="48" fill="#efe3c4"/><circle cx="' + (x + 29) + '" cy="' + (y + 6) + '" r="3" fill="#dc2626"/>' : ''; }).join('') +
+        '<text x="360" y="346" text-anchor="middle" font-size="11" fill="#fde68a" font-family="Arial">HUNT PLAN</text>') +
+      /* table + cribbage + viewer */
+      hot('table', '<g filter="url(#sh)"><rect x="460" y="360" width="250" height="16" fill="#8b5a2b"/><rect x="474" y="376" width="14" height="120" fill="#5c3a1e"/><rect x="682" y="376" width="14" height="120" fill="#5c3a1e"/></g>' +
+        '<rect x="500" y="346" width="110" height="16" rx="3" fill="#a16207"/>' + (function () { var r = ''; for (var i = 0; i < 12; i++) r += '<circle cx="' + (506 + i * 9) + '" cy="354" r="1.6" fill="#3b2a12"/>'; return r; })() +
+        '<circle cx="533" cy="350" r="2.5" fill="#dc2626"/><circle cx="578" cy="358" r="2.5" fill="#2563eb"/>' +
+        (s.taken.viewer ? '' : '<rect x="636" y="336" width="34" height="24" rx="4" fill="#1f2937"/><rect x="641" y="340" width="20" height="14" fill="#111827"/>')) +
+      /* gun safe */
+      hot('safe', '<g filter="url(#sh)"><rect x="760" y="210" width="150" height="230" rx="6" fill="#1f2937"/><rect x="768" y="218" width="134" height="214" rx="4" fill="none" stroke="#374151" stroke-width="3"/>' +
+        '<rect x="810" y="280" width="50" height="40" rx="4" fill="#0b0d10"/>' + s.safeOrder.map(function (mi, k) { return '<circle cx="' + (816 + k * 13) + '" cy="272" r="4.5" fill="' + s.mounts[mi].col + '"/>'; }).join('') +
+        '<path d="M880 300 h14" stroke="#9aa3ad" stroke-width="6" stroke-linecap="round"/>' + (s.safeOpen ? '<rect x="768" y="218" width="134" height="214" fill="#000" opacity=".55"/>' : '') + '</g>') +
+      /* stove + cooler */
+      hot('cooler', '<g filter="url(#sh)"><rect x="740" y="470" width="120" height="70" rx="8" fill="#e5e7eb"/><rect x="740" y="470" width="120" height="18" rx="8" fill="#2563eb"/></g>') +
+      '<rect width="1000" height="600" fill="url(#vig)" pointer-events="none"/></svg>';
+  };
+  C.yardSVG = function () {
+    var s = this.s, hot = function (id, inner) { return '<g data-hot="' + id + '">' + inner + '</g>'; };
+    var pine = function (x, y, k) { return '<g transform="translate(' + x + ',' + y + ') scale(' + k + ')"><rect x="-6" y="0" width="12" height="30" fill="#3f2a1a"/><path d="M0 -120 L40 -40 H22 L50 10 H-50 L-22 -40 H-40 Z" fill="#14532d"/><path d="M0 -120 L18 -84 H-18 Z M-30 -40 h60 l-8 -10 h-44 Z" fill="#f1f5f9" opacity=".85"/></g>'; };
+    var flakes = ''; for (var i = 0; i < 40; i++) flakes += '<circle cx="' + ((i * 97) % 1000) + '" cy="' + ((i * 53) % 420) + '" r="' + (1.2 + (i % 3)) + '" fill="#fff" opacity=".8"/>';
+    return '<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="overflow:hidden">' + this.defs() +
+      '<rect width="1000" height="600" fill="#0b1424"/><rect y="330" width="1000" height="270" fill="#dbe5f0"/><path d="M0 330 q120 -20 250 0 t250 -6 t250 4 t250 -4 V340 H0 Z" fill="#eef3f8"/>' +
+      pine(90, 330, 1.3) + pine(470, 320, 1) + pine(980, 330, 1.4) +
+      /* cabin wall + door back */
+      hot('cabindoor', '<rect x="0" y="150" width="60" height="200" fill="#6b4423"/><rect x="10" y="200" width="44" height="140" fill="#4a2f17" stroke="#22160b" stroke-width="4"/><text x="32" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="#fde68a" font-family="Arial">◀ IN</text>') +
+      /* trail cam on tree */
+      '<rect x="160" y="120" width="30" height="300" fill="#3f2a1a"/>' +
+      hot('trailcam', '<rect x="148" y="230" width="54" height="64" rx="6" fill="#4d5d3a" stroke="#2f3a22" stroke-width="3"/><circle cx="175" cy="252" r="9" fill="#111"/><circle cx="175" cy="252" r="4" fill="#334155"/><circle cx="190" cy="278" r="3" fill="' + (s.camOpen ? '#475569' : '#ef4444') + '"/>' +
+        (s.camOpen ? '' : '<rect x="164" y="290" width="22" height="16" rx="3" fill="#9aa3ad"/>')) +
+      /* birdhouse */
+      hot('birdhouse', '<rect x="276" y="250" width="8" height="140" fill="#5c3a1e"/><path d="M256 252 L280 226 L304 252 Z" fill="#7f1d1d"/><rect x="260" y="252" width="40" height="40" fill="#a16207"/><circle cx="280" cy="268" r="6" fill="#2a1b0e"/><path d="M254 252 L280 222 L306 252" stroke="#fff" stroke-width="5" fill="none"/>') +
+      /* mailbox */
+      hot('mailbox', '<rect x="356" y="300" width="8" height="90" fill="#3f2a1a"/><path d="M330 300 h60 v-24 a30 22 0 0 0 -60 0 Z" fill="#334155"/><rect x="388" y="270" width="4" height="22" fill="#dc2626"/><path d="M330 278 a30 22 0 0 1 60 0" stroke="#fff" stroke-width="5" fill="none"/>') +
+      /* truck */
+      hot('truck', '<g filter="url(#sh)"><path d="M520 400 V340 H600 L630 300 H720 L740 340 H830 V400 Z" fill="#991b1b"/><path d="M638 308 H712 L728 340 H630 Z" fill="#93c5fd" opacity=".6"/><path d="M520 340 H600 M520 300 h70" stroke="#fff" stroke-width="6"/><circle cx="580" cy="404" r="26" fill="#111"/><circle cx="770" cy="404" r="26" fill="#111"/>' +
+        (s.chained ? '<circle cx="580" cy="404" r="26" fill="none" stroke="#9aa3ad" stroke-width="4" stroke-dasharray="4 4"/><circle cx="770" cy="404" r="26" fill="none" stroke="#9aa3ad" stroke-width="4" stroke-dasharray="4 4"/>' : '') + '</g>' +
+        (s.dug ? '' : '<path d="M500 432 q40 -50 110 -40 q60 6 100 -4 q60 -10 140 44 Z" fill="#f1f5f9"/>')) +
+      /* propane + woodpile + shed */
+      hot('propane', '<g filter="url(#sh)"><rect x="866" y="420" width="110" height="50" rx="25" fill="#f8fafc"/><rect x="910" y="408" width="22" height="14" fill="#9aa3ad"/><rect x="880" y="468" width="10" height="16" fill="#64748b"/><rect x="950" y="468" width="10" height="16" fill="#64748b"/></g>') +
+      hot('woodpile', '<g filter="url(#sh)">' + (function () { var r = ''; for (var row = 0; row < 4; row++) for (var c = 0; c < 6 - (row > 1 ? 1 : 0); c++) r += '<circle cx="' + (40 + c * 22 + row * 6) + '" cy="' + (520 - row * 20) + '" r="10" fill="#8b5a2b" stroke="#5c3a1e" stroke-width="3"/>'; return r; })() + '<path d="M22 446 q70 -20 140 0" stroke="#fff" stroke-width="8"/></g>') +
+      hot('shed', '<g filter="url(#sh)"><path d="M820 160 L900 110 L990 160 V330 H820 Z" fill="#57534e"/><path d="M812 162 L900 104 L998 162" stroke="#f1f5f9" stroke-width="10" fill="none"/><rect x="866" y="220" width="70" height="110" fill="#44403c" stroke="#292524" stroke-width="4"/>' +
+        (s.shedOpen ? '<rect x="866" y="220" width="70" height="110" fill="#0b0b10"/>' : '<rect x="920" y="268" width="14" height="18" rx="2" fill="url(#gold)"/>') + '</g>') +
+      flakes + '<rect width="1000" height="600" fill="url(#vig)" pointer-events="none"/></svg>';
+  };
+
+  /* ---------- using things ---------- */
+  C.useOn = function (item, hot) {
+    var s = this.s;
+    if (/^piece/.test(item) && hot === 'mapboard') { this.select(null); return this.open_mapboard(), true; }
+    if (item === 'camkey' && hot === 'trailcam') {
+      s.camOpen = true; this.take('camkey'); this.give('sdcard'); this.render(); this.msg('The lock box pops open. You pull the SD card out of the camera.'); return true;
+    }
+    if (item === 'shovel' && hot === 'truck') { s.dug = true; this.render(); this.msg('Ten minutes of shoveling. The tires are clear.'); return true; }
+    if (item === 'chains' && hot === 'truck') {
+      if (!s.dug) return this.msg('Can’t get chains on. The tires are buried.'), true;
+      s.chained = true; this.take('chains'); this.render(); this.msg('Chains on, both rear tires.'); return true;
+    }
+    if (item === 'keys' && hot === 'truck') { s.unlocked = true; this.select(null); this.open_truck(); return true; }
+    return false;
+  };
+
+  /* ---------- cabin close-ups ---------- */
+  C.mountModal = function (i) {
+    var m = this.s.mounts[i];
+    this.modal(m.sp + ' mount', '<svg viewBox="0 -24 300 310" width="100%" style="max-width:300px;display:block;margin:auto;background:#6b4423;border-radius:8px">' + this.mountSVG(m, 150, 150, 1.5) + '</svg>' +
+      '<p class="dim">A ' + m.sp.toLowerCase() + ' on a ' + m.cname + ' plaque.</p>');
+  };
+  C.open_mount0 = function () { this.mountModal(0); };
+  C.open_mount1 = function () { this.mountModal(1); };
+  C.open_mount2 = function () { this.mountModal(2); };
+  C.open_mount3 = function () { this.mountModal(3); };
+  C.open_window = function () { this.modal('Window', '<p>Snow up to the sill and still coming. Your truck is a white lump in the yard.</p>'); };
+  C.open_door = function () { this.room = 'yard'; this.panned = false; this.render(); this.msg('You step out into the snow.'); };
+  C.open_stove = function () { this.modal('Stove pipe', '<p>The wood stove is ticking as it cools. Nothing in it but coals.</p>'); };
+  C.open_cooler = function () { this.modal('Cooler', '<p>Beer, elk sticks and a frozen bag of Hawaiian rolls. Tempting, but no.</p>'); };
+  C.takeModal = function (title, text, ids, after) {
+    var self = this, s = this.s, left = ids.filter(function (id) { return !s.taken[id]; });
+    if (!left.length) return this.modal(title, '<p>' + after + '</p>');
+    this.modal(title, '<p>' + text + '</p><p>You find: ' + left.map(function (id) { return '<b>' + self.ITEMS[id].n.trim().toLowerCase() + '</b>'; }).join(' and ') + '.</p><button class="b" id="tk">Take</button>',
+      function (m) { m.querySelector('#tk').onclick = function () { left.forEach(function (id) { self.give(id); }); self.render(); self.closeModal(); self.msg('Got ' + left.map(function (id) { return self.ITEMS[id].n.trim().toLowerCase(); }).join(' and ') + '.'); }; });
+  };
+  C.open_jacket = function () { this.takeModal('Hunting jacket', 'Blaze orange, smells like smoke. You check every pocket.', ['piece2'], 'Empty pockets and a few shells.'); };
+  C.open_bunk = function () { this.takeModal('Bunk', 'You toss the sleeping bag and lift the pillow.', ['piece3', 'headlamp'], 'Just a sleeping bag.'); };
+  C.open_table = function () { this.takeModal('Table', 'A cribbage game, abandoned mid-hand. You lift the board.', ['piece1', 'viewer'], 'A cribbage board and some crumbs.'); };
+  C.open_safe = function () {
+    var s = this.s, self = this;
+    if (s.safeOpen) return this.takeModal('Gun safe', 'Rifles, ammo, and on the top shelf…', ['piece4', 'camkey'], 'Rifles and ammo. Nothing you need.');
+    this.keypad('Gun safe', 4, function (code) {
+      if (code !== s.safeCode) return false;
+      s.safeOpen = true; self.render(); self.msg('The bolts thunk back.'); self.open_safe(); return true;
+    }, s.safeOrder.map(function (mi) { return '<i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' + s.mounts[mi].col + '"></i>'; }));
+  };
+  C.open_mapboard = function () {
+    var s = this.s, self = this, carry = ['piece1', 'piece2', 'piece3', 'piece4'].filter(function (id) { return self.has(id); });
+    if (carry.length) { carry.forEach(function (id) { self.take(id); }); s.pinned += carry.length; this.render(); }
+    if (s.pinned < 4) return this.modal('Cork board', '<p>“HUNT PLAN” is written across the top. ' + (s.pinned ? 'You pinned up ' + s.pinned + ' of the map scraps. Still missing ' + (4 - s.pinned) + '.' : 'Push pins, but the map that hung here was torn to pieces.') + '</p>');
+    var grid = [0, 1, 3, 2];   // display order: TL TR / BL BR
+    this.modal('Hunt plan', '<div style="display:grid;grid-template-columns:repeat(2,130px);gap:0;justify-content:center;margin:6px auto">' +
+      grid.map(function (i) { return '<button data-t="' + i + '" style="padding:0;border:0;background:none;cursor:pointer;width:130px;height:130px">' + self.tileSVG(i, s.rot[i], 130) + '</button>'; }).join('') +
+      '</div><p class="dim">The scraps are pinned loosely. Tap one to turn it.</p>', function (m) {
+        m.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-t'); s.rot[i] = (s.rot[i] + 1) % 4; self.open_mapboard(); }; });
+      });
+  };
+
+  /* ---------- yard close-ups ---------- */
+  C.open_cabindoor = function () { this.room = 'cabin'; this.panned = false; this.render(); this.msg('Back inside. Warm.'); };
+  C.open_trailcam = function () {
+    this.modal('Trail camera', this.s.camOpen ? '<p>The lock box hangs open. The card slot is empty.</p>' : '<p>A trail camera strapped to the tree, aimed at the yard. It’s inside a steel lock box with a tiny keyhole.</p>');
+  };
+  C.searchSpot = function (spot, title, look) {
+    var s = this.s, self = this;
+    if (s.taken.keys) return this.modal(title, '<p>' + look + '</p>');
+    if (s.sawPhoto && s.spot === spot) {
+      return this.modal(title, '<p>' + look + ' Exactly where he was standing in the photo… there.</p><button class="b" id="tk">Grab the keys</button>',
+        function (m) { m.querySelector('#tk').onclick = function () { self.give('keys'); self.closeModal(); self.msg('Truck keys! That clown.'); }; });
+    }
+    this.modal(title, '<p>' + look + ' You poke around in the snow but there’s a lot of yard out here and no idea where to look.</p>');
+  };
+  C.open_birdhouse = function () { this.searchSpot('birdhouse', 'Birdhouse', 'A birdhouse on a post, capped with snow.'); };
+  C.open_mailbox = function () { this.searchSpot('mailbox', 'Mailbox', 'A rusty mailbox with a red flag.'); };
+  C.open_propane = function () { this.searchSpot('propane', 'Propane tank', 'The big white propane tank. The gauge lid is frosted over.'); };
+  C.open_woodpile = function () { this.searchSpot('woodpile', 'Woodpile', 'Split tamarack, stacked under a tarp.'); };
+  C.open_shed = function () {
+    var s = this.s, self = this;
+    if (s.shedOpen) return this.takeModal('Shed', 'Gas cans, a chainsaw, and on the wall…', ['shovel', 'chains'], 'Gas cans and a chainsaw.');
+    this.dials('Shed padlock', '<p class="dim" style="text-align:center">A four-letter word lock, crusted with ice.</p>', s.shedDial, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+      function (c) { return c === s.word; }, function () { s.shedOpen = true; self.render(); self.msg('The shackle pops.'); self.open_shed(); }, 'Pull');
+  };
+  C.open_truck = function () {
+    var s = this.s, self = this, ok = '<b class="ok">✓</b>';
+    if (!s.unlocked) return this.modal('Your truck', '<p>Locked, and buried to the bumper. Your buddy has the keys. Or hid them.</p>');
+    this.modal('Your truck', '<div class="row"><span>Snow at the tires</span><span>' + (s.dug ? ok + ' Dug out' : '<span class="dim">Buried</span>') + '</span></div>' +
+      '<div class="row"><span>Tire chains</span><span>' + (s.chained ? ok + ' On' : '<span class="dim">None</span>') + '</span></div>' +
+      '<button class="b big" id="drive">Start it and go</button>', function (m) {
+        m.querySelector('#drive').onclick = function () {
+          if (!s.dug) return self.err('The engine catches, but the wheels just spin in packed snow.');
+          if (!s.chained) return self.err('You dig in, back up and slide sideways on the ice. Not without chains.');
+          self.win();
+        };
+      });
+  };
+  C.photoSVG = function (kind, stamp) {
+    var obj = {
+      birdhouse:'<rect x="96" y="40" width="5" height="60" fill="#888"/><path d="M84 42 L98 28 L112 42 Z" fill="#aaa"/><rect x="86" y="42" width="24" height="22" fill="#999"/><circle cx="98" cy="52" r="4" fill="#333"/>',
+      mailbox:'<rect x="96" y="58" width="5" height="44" fill="#777"/><path d="M80 58 h36 v-14 a18 13 0 0 0 -36 0 Z" fill="#999"/><rect x="114" y="40" width="3" height="14" fill="#bbb"/>',
+      propane:'<rect x="70" y="62" width="70" height="32" rx="16" fill="#ccc"/><rect x="98" y="54" width="14" height="10" fill="#999"/>',
+      woodpile:(function () { var r = ''; for (var a = 0; a < 3; a++) for (var b = 0; b < 4; b++) r += '<circle cx="' + (78 + b * 14 + a * 4) + '" cy="' + (92 - a * 12) + '" r="6" fill="#999" stroke="#666" stroke-width="2"/>'; return r; })()
+    };
+    var body = { deer:'<ellipse cx="80" cy="70" rx="26" ry="12" fill="#ddd"/><path d="M58 64 l-10 -16 M64 80 v18 M96 80 v18" stroke="#ddd" stroke-width="4"/><circle cx="86" cy="66" r="2" fill="#fff"/>',
+      elk:'<ellipse cx="92" cy="66" rx="32" ry="14" fill="#ddd"/><path d="M62 58 l-12 -22 m6 10 l10 -8 M70 80 v20 M112 80 v20" stroke="#ddd" stroke-width="4"/>',
+      coyote:'<ellipse cx="90" cy="78" rx="20" ry="8" fill="#ccc"/><path d="M72 74 l-8 -8 M110 76 q12 -2 16 6 M80 84 v12 M100 84 v12" stroke="#ccc" stroke-width="3"/>',
+      empty:'',
+      buddy:obj[this.s.spot] + '<circle cx="62" cy="40" r="8" fill="#eee"/><path d="M62 48 V76 M62 56 L88 50 M62 56 L50 66 M62 76 L54 98 M62 76 L70 98" stroke="#eee" stroke-width="5" stroke-linecap="round"/><path d="M54 36 h16 v-6 h-16 Z" fill="#fff"/>' };
+    return '<svg viewBox="0 0 160 110" width="100%" style="background:#2b2b2b;border-radius:4px;display:block"><rect y="88" width="160" height="22" fill="#3d3d3d"/>' + body[kind] +
+      '<rect x="0" y="0" width="160" height="110" fill="#fff" opacity=".04"/><text x="4" y="106" font-size="8" fill="#fff" font-family="monospace">' + stamp + '  IR  -9°F</text></svg>';
+  };
+  C.open_photos = function () {
+    var s = this.s, self = this; s.sawPhoto = true;
+    this.modal('Card viewer', '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + s.photos.map(function (k, i) { return self.photoSVG(k, s.stamps[i]); }).join('') + '</div><p class="dim">Four night shots from the trail camera.</p>');
+  };
+
+  /* ---------- hints (vague on purpose) ---------- */
+  C.steps = function () {
+    var s = this.s, self = this, h = function (id) { return self.has(id) || s.taken[id]; };
+    return [
+      { done:function () { return s.pinned >= 4; }, h:['Torn paper is scattered around this cabin, and the cork board wants it back.', 'Check pockets, pillows, and under things. One piece is locked up.'] },
+      { done:function () { return s.safeOpen; }, h:['The safe’s dots match something on the walls.', 'Count the points on one side.'] },
+      { done:function () { return s.shedOpen; }, h:['A map is only useful the right way up.', 'Follow the trail from the flag and read as you go.'] },
+      { done:function () { return h('sdcard'); }, h:['Someone has been watching the yard.', 'The tiny key from the safe fits something outdoors.'] },
+      { done:function () { return h('viewerOn') || h('viewerSD'); }, h:['That viewer needs power.', 'Something on the bunk has batteries.'] },
+      { done:function () { return s.sawPhoto; }, h:['Put the card in the viewer.', 'Combine them.'] },
+      { done:function () { return h('keys'); }, h:['Your buddy got caught on camera.', 'Find what he’s standing next to.'] },
+      { done:function () { return s.dug && s.chained; }, h:['The truck isn’t going anywhere like this.', 'The shed had what you need.'] },
+      { done:function () { return false; }, h:['You have everything. Go.', 'Keys on the truck.'] }
+    ];
+  };
+  C.win = function () {
+    if (this.won) return;
+    this.won = true; this.closeModal(); this.select(null);
+    setScore((this.t + this.pen) * 10);
+    this.msg('Chains bite, the truck lurches out of the yard. You beat the plow.');
+    gameOver();
+  };
+})(Cabin);
+
 $('#escScene').addEventListener('click', function (e) { var g = e.target.closest('[data-hot]'); if (g && cur && cur.dom) cur.click(g.getAttribute('data-hot')); });
 $('#escModal').addEventListener('click', function (e) { if (e.target.id === 'escModal' && cur && cur.dom) cur.closeModal(); });
 $('#escHint').onclick = function () { if (cur && cur.dom) cur.hint(); };
 window.addEventListener('resize', function () { if (cur && cur.dom) cur.fit(); });
 
-var GAME_OBJS = { dodge:Dodge, runner:Runner, asteroids:Ast, stacker:Stack, escape:Escape, lighthouse:Light };
+var GAME_OBJS = { dodge:Dodge, runner:Runner, asteroids:Ast, stacker:Stack, escape:Escape, lighthouse:Light, cabin:Cabin };
 
 if (ADMIN_URL.indexOf('https://') === 0) $('#adminLink').href = ADMIN_URL; else $('#adminLink').classList.add('hidden');
 renderHome();
