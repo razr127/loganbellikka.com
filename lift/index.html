@@ -199,7 +199,11 @@ const MOV=[
 ['Weighted bodyweight',['Weighted Pull-up','Weighted Chin-up','Weighted Dip','Weighted Push-up'],'1RM'],
 ['Holds & skills',['Dead Hang','L-Sit','Handstand Hold','Plank','Hollow Hold'],'Time']];
 const KINDS={'1RM':'1-rep max','RM':'Reps at a weight','Reps':'Max unbroken reps','Time':'Hold time (sec)'};
-const movKind=n=>{for(const g of MOV)if(g[1].includes(n))return g[2];return'RM'};
+const catInfo=n=>{for(const g of MOV)if(g[1].includes(n))return{g:g[0],k:g[2]};return null};
+const GROUPS=MOV.map(g=>g[0]).concat(['Other']);
+function trackInfo(n){const t=E.find(x=>x.type==='track'&&x.ex===n);if(t){const [g,k]=String(t.day).split('|');return{g:g||'Other',k:k||'RM'}}return catInfo(n)||{g:'Other',k:'RM'}}
+const movKind=n=>trackInfo(n).k;
+function tracked(){const ns=new Set(E.filter(x=>x.type==='track').map(x=>x.ex));E.filter(x=>x.type==='max').forEach(x=>ns.add(x.ex));return[...ns].sort()}
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -218,7 +222,7 @@ function api(o){return fetch(API,{method:'POST',body:JSON.stringify(Object.assig
 
 /* ---------- data helpers ---------- */
 const exByName=n=>EX.find(e=>e.n===n);
-const entriesFor=n=>E.filter(x=>x.ex===n).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const entriesFor=n=>E.filter(x=>x.ex===n&&x.type!=='track').sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 function lastOf(n,skipSession){const h=entriesFor(n).filter(x=>x.type!=='max'&&(!skipSession||x.s!==skipSession));return h[h.length-1]||null}
 function nextDay(){const done=S.filter(s=>s.end).sort((a,b)=>(a.end||0)-(b.end||0));const l=done[done.length-1];return l?{A:'B',B:'C',C:'A'}[l.day]||'A':'A'}
 function entText(x){
@@ -304,15 +308,14 @@ async function discardWorkout(){const id=active.id;E=E.filter(x=>x.s!==id);activ
 function openSheet(html){$('pane').innerHTML=html;$('sheet').hidden=false}
 function closeSheet(){$('sheet').hidden=true;$('pane').innerHTML=''}
 function editor(mode,x){ // mode: quick | max | edit
+  if(mode==='max'&&!x&&!tracked().length){addMovSheet();return}
   const isMax=mode==='max'||(x&&x.type==='max');
-  const name=x?x.ex:(isMax?(progSel&&!exByName(progSel)?progSel:''):'');
+  const name=x?x.ex:(isMax?(tracked().includes(progSel)?progSel:tracked()[0]):'');
   const kind=x&&isMax?x.day:movKind(name||'Back Squat');
   const opts=isMax?'':EX.map(e=>`<option ${x&&x.ex===e.n?'selected':''}>${esc(e.n)}</option>`).join('');
-  const all=MOV.flatMap(g=>g[1]);
   const setsN=x&&!isMax?Math.max(4,x.r.length):4;
   openSheet(`<h2>${x?'Edit entry':isMax?'Log a max':'Quick log'}</h2><form id="ef" class="fgrid">
-  ${isMax?`<div class="full"><label for="emov">Movement</label><input class="field" id="emov" list="movlist" value="${esc(name)}" placeholder="Search or type any movement" ${x?'readonly':''}><datalist id="movlist">${all.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
-  <div class="full"><label for="ekind">Record</label><select class="field" id="ekind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${k===kind?'selected':''}>${KINDS[k]}</option>`).join('')}</select></div>
+  ${isMax?`<div class="full"><label for="emov">Movement</label><select class="field" id="emov">${movOptions(name)}</select></div>  <div class="full"><label for="ekind">Record</label><select class="field" id="ekind">${Object.keys(KINDS).map(k=>`<option value="${k}" ${k===kind?'selected':''}>${KINDS[k]}</option>`).join('')}</select></div>
   <div id="ewrap"><label for="ew">Weight (lb)</label><input class="field" id="ew" type="number" inputmode="decimal" value="${x&&x.w!=null?esc(x.w):''}"></div>
   <div id="evwrap"><label for="ev" id="evlab">Reps</label><input class="field" id="ev" type="number" inputmode="numeric" value="${x&&x.r[0]!=null?esc(x.r[0]):''}"></div>`
   :`<div class="full"><label for="eex">Exercise</label><select class="field" id="eex" ${x?'disabled':''}>${opts}</select></div>
@@ -322,11 +325,11 @@ function editor(mode,x){ // mode: quick | max | edit
   <p id="serr" class="full"></p>
   <button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button></form>`);
   const sync=()=>{if(!isMax)return;const k=$('ekind').value;$('ewrap').hidden=k==='Time';$('evwrap').hidden=k==='1RM';$('evlab').textContent=k==='Time'?'Seconds':'Reps';$('ew').previousElementSibling.textContent=k==='Reps'?'Added weight (lb, optional)':'Weight (lb)'};
-  if(isMax){$('emov').addEventListener('change',()=>{if(!x){$('ekind').value=movKind($('emov').value.trim())}sync()});$('ekind').addEventListener('change',sync);sync()}
+  if(isMax){$('emov').addEventListener('change',()=>{if($('emov').value==='__add'){closeSheet();addMovSheet();return}$('ekind').value=movKind($('emov').value);sync()});$('ekind').addEventListener('change',sync);sync()}
   $('ef').addEventListener('submit',async ev=>{
     ev.preventDefault();const d=$('ed').value||today();let y;
-    if(isMax){const n=$('emov').value.trim(),k=$('ekind').value,w=$('ew').value,v=$('ev').value;
-      if(!n){$('serr').textContent='Pick a movement.';return}
+    if(isMax){const n=$('emov').value,k=$('ekind').value,w=$('ew').value,v=$('ev').value;
+      if(!n||n==='__add'){$('serr').textContent='Pick a movement.';return}
       if(k==='1RM'&&!w||k==='RM'&&(!w||!v)||(k==='Reps'||k==='Time')&&!v){$('serr').textContent='Fill in the numbers.';return}
       y={id:x?x.id:'m-'+uid(),d,day:k,ex:n,w:k==='Time'||w===''?null:Number(w),r:k==='1RM'?[1]:[Number(v)],s:'',type:'max'};
     }else{const n=x?x.ex:$('eex').value,e=exByName(n),r=[];for(let k=0;k<setsN;k++){const v=$('es'+k).value;if(v!=='')r.push(Number(v))}
@@ -337,31 +340,59 @@ function editor(mode,x){ // mode: quick | max | edit
   });
 }
 
+function movOptions(sel){
+  const ts=tracked(),by={};ts.forEach(n=>{const g=trackInfo(n).g;(by[g]=by[g]||[]).push(n)});
+  return GROUPS.filter(g=>by[g]).map(g=>`<optgroup label="${esc(g)}">${by[g].map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')+'<option value="__add">+ Add a movement…</option>';
+}
+let addQ='';
+function addMovSheet(){
+  const keep=$('sheet').hidden?0:$('pane').scrollTop;
+  const ts=new Set(E.filter(x=>x.type==='track').map(x=>x.ex)),logged=new Set(E.filter(x=>x.type==='max').map(x=>x.ex));
+  const q=addQ.toLowerCase();
+  const list=MOV.map(g=>{const ns=g[1].filter(n=>!q||n.toLowerCase().includes(q));return ns.length?`<div class="prgroup"><h3>${esc(g[0])}</h3>${ns.map(n=>{const on=ts.has(n)||logged.has(n);return`<div class="hrow"><div class="t"><b>${esc(n)}</b><span>${esc(KINDS[g[2]])}</span></div><button class="mini${on?'':' danger'}" type="button" data-track="${esc(n)}" ${logged.has(n)&&!ts.has(n)?'disabled':''}>${on?'✓ Added':'+ Add'}</button></div>`}).join('')}</div>`:''}).join('');
+  openSheet(`<h2>Add movements</h2><p class="small mut">Tap to add movements you want to track. Can't find one? <button class="mini" type="button" onclick="document.getElementById('cf').scrollIntoView({behavior:'smooth'})">Add a custom one</button></p>
+  <input class="field" id="aq" placeholder="Filter the list" value="${esc(addQ)}">
+  <div id="alist">${list||'<p class="mut">Nothing matches. Add it as a custom movement below.</p>'}</div>
+  <form id="cf" class="card" style="margin-top:16px"><h3 style="margin:0 0 8px;font-size:20px">Custom movement</h3>
+  <div class="fgrid"><div class="full"><label for="cn">Name</label><input class="field" id="cn" placeholder="e.g. Banded Good Morning"></div>
+  <div><label for="cg">Group</label><select class="field" id="cg">${GROUPS.map(g=>`<option>${esc(g)}</option>`).join('')}</select></div>
+  <div><label for="ck">Record</label><select class="field" id="ck">${Object.keys(KINDS).map(k=>`<option value="${k}">${KINDS[k]}</option>`).join('')}</select></div>
+  <p id="serr" class="full"></p><button class="btn full" type="submit">Add custom movement</button></div></form>
+  <button class="btn ghost wide" type="button" data-close="1">Done</button>`);
+  $('pane').scrollTop=keep;
+  const aq=$('aq');aq.addEventListener('input',()=>{addQ=aq.value;const p=aq.selectionStart;addMovSheet();const a2=$('aq');a2.focus();a2.setSelectionRange(p,p)});
+  $('cf').addEventListener('submit',ev=>{ev.preventDefault();const n=$('cn').value.trim();if(!n){$('serr').textContent='Give it a name.';return}
+    if(tracked().some(t=>t.toLowerCase()===n.toLowerCase())||catInfo(n)&&ts.has(n)){$('serr').textContent='Already on your list.';return}
+    const ci=catInfo(n);setTrack(n,ci?ci.g:$('cg').value,ci?ci.k:$('ck').value,true);toast('Added '+n);addQ='';addMovSheet()});
+}
+function setTrack(n,g,k,on){
+  const old=E.find(x=>x.type==='track'&&x.ex===n);
+  if(on&&!old){const y={id:'t-'+uid(),d:today(),day:g+'|'+k,ex:n,w:null,r:[],s:'',type:'track'};E.push(y);api({action:'save',entry:y}).catch(()=>toast('Not saved — check signal'))}
+  if(!on&&old){E=E.filter(x=>x!==old);api({action:'delete',id:old.id}).catch(()=>{})}
+  ls('lift_cache',{E,S});if(view==='maxes')renderMaxes();
+}
+
 /* ---------- MAXES ---------- */
-let maxQ='';
 function bestOf(n){
   const h=E.filter(x=>x.ex===n&&x.type==='max');if(!h.length)return null;
   const by={};for(const x of h){const k=x.day;let sc=k==='1RM'?x.w:k==='RM'?e1rm(x.w,x.r[0]):k==='Time'?x.r[0]:(x.r[0]+(x.w||0)/1000);if(!by[k]||sc>by[k].sc)by[k]={x,sc}}
   const pick=by['1RM']||by['RM']||by['Reps']||by['Time'];return pick.x;
 }
 function renderMaxes(){
-  const q=maxQ.toLowerCase();const logged=[...new Set(E.filter(x=>x.type==='max').map(x=>x.ex))];
-  const groups=MOV.map(g=>[g[0],g[1]]);const extra=logged.filter(n=>!MOV.some(g=>g[1].includes(n)));if(extra.length)groups.push(['Other',extra]);
+  const ts=tracked(),by={};ts.forEach(n=>{const g=trackInfo(n).g;(by[g]=by[g]||[]).push(n)});
   let html=`<h2 class="sec">Maxes</h2><p class="small mut">Your best lifts, rep maxes and holds. Tap one to see its progress.</p>
-  <button class="btn wide" data-newmax="1">Log a max</button><input class="field search" id="mq" placeholder="Search movements" value="${esc(maxQ)}">`;
-  for(const [g,names] of groups){const ns=names.filter(n=>!q||n.toLowerCase().includes(q));if(!ns.length)continue;
-    ns.sort((a,b)=>(bestOf(b)?1:0)-(bestOf(a)?1:0));
-    html+=`<div class="prgroup"><h3>${esc(g)}</h3>${ns.map(n=>{const b=bestOf(n);return`<button class="pr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="v">${b?esc(b.day==='1RM'?b.w+' lb':b.day==='RM'?b.r[0]+' @ '+b.w:b.day==='Time'?mmss(b.r[0]):b.r[0]+(b.w?' +'+b.w:''))+`<small>${esc(nice(b.d))}</small>`:'<small>not logged</small>'}</span></button>`}).join('')}</div>`}
+  <div class="row2"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div>`;
+  if(!ts.length)html+=`<p class="mut">No movements yet. Tap Add movement to pick the lifts and skills you want to track.</p>`;
+  for(const g of GROUPS){if(!by[g])continue;
+    html+=`<div class="prgroup"><h3>${esc(g)}</h3>${by[g].map(n=>{const b=bestOf(n);return`<button class="pr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="v">${b?esc(b.day==='1RM'?b.w+' lb':b.day==='RM'?b.r[0]+' @ '+b.w:b.day==='Time'?mmss(b.r[0]):b.r[0]+(b.w?' +'+b.w:''))+`<small>${esc(nice(b.d))}</small>`:'<small>not logged yet</small>'}</span></button>`}).join('')}</div>`}
   $('v-maxes').innerHTML=html;
-  const mq=$('mq');mq.addEventListener('input',()=>{maxQ=mq.value;const p=mq.selectionStart;renderMaxes();const m2=$('mq');m2.focus();m2.setSelectionRange(p,p)});
 }
-
 /* ---------- HISTORY ---------- */
 function renderHistory(){
   const days={};
   const sessIds=[...new Set(E.filter(x=>x.s).map(x=>x.s).concat(S.map(s=>s.id)))];
   for(const id of sessIds){const s=S.find(z=>z.id===id),items=E.filter(x=>x.s===id);if(!items.length&&!(s&&s.end))continue;const d=s?s.d:items[0].d;(days[d]=days[d]||[]).push({kind:'sess',s,id,items})}
-  for(const x of E.filter(x=>!x.s)){(days[x.d]=days[x.d]||[]).push({kind:x.type==='max'?'max':'quick',items:[x]})}
+  for(const x of E.filter(x=>!x.s&&x.type!=='track')){(days[x.d]=days[x.d]||[]).push({kind:x.type==='max'?'max':'quick',items:[x]})}
   const keys=Object.keys(days).sort().reverse();
   let html=`<h2 class="sec">History</h2>`;
   if(!keys.length)html+=`<p class="mut">Nothing logged yet. Start a workout from Train.</p>`;
@@ -380,7 +411,7 @@ function metricOf(x){
   if(x.w!=null&&x.w!=='')return{v:x.w,u:'lb'};return{v:x.r.reduce((a,b)=>a+b,0),u:'total reps'};
 }
 function renderProgress(){
-  const names=[...new Set(E.map(x=>x.ex))].sort();if(!progSel||!names.includes(progSel))progSel=names[0]||'';
+  const names=[...new Set(E.filter(x=>x.type!=='track').map(x=>x.ex))].sort();if(!progSel||!names.includes(progSel))progSel=names[0]||'';
   let html=`<h2 class="sec">Progress</h2>`;
   if(!names.length){$('v-progress').innerHTML=html+`<p class="mut">Log some sets and your progress shows up here.</p>`;return}
   const h=entriesFor(progSel);const by={};let unit='';
@@ -421,7 +452,7 @@ $('tstop').addEventListener('click',()=>{clearInterval(tInt);tInt=null;$('timer'
 $('nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 $('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.closest('[data-close]'))closeSheet()});
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('button');if(!t||t.closest('nav')||t.closest('#sheet')&&!t.dataset.close)return;
+  const t=ev.target.closest('button');if(!t||t.closest('nav')||t.closest('#sheet')&&!t.dataset.close&&!t.dataset.track)return;
   if(t.dataset.start)startWorkout(t.dataset.start);
   else if(t.dataset.log)logEx(Number(t.dataset.log));
   else if(t.dataset.rest)startRest(Number(t.dataset.rest));
@@ -429,7 +460,9 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.discard)arm(t,'Tap again',discardWorkout);
   else if(t.dataset.quick)editor('quick');
   else if(t.dataset.newmax)editor('max');
-  else if(t.dataset.prog){progSel=t.dataset.prog;ls('lift_prog',progSel);if(E.some(x=>x.ex===progSel))setView('progress');else editor('max')}
+  else if(t.dataset.addmov){addQ='';addMovSheet()}
+  else if(t.dataset.track){const n=t.dataset.track,ci=catInfo(n),on=t.textContent.includes('Add')&&!t.textContent.includes('✓');setTrack(n,ci?ci.g:'Other',ci?ci.k:'RM',on);addMovSheet()}
+  else if(t.dataset.prog){progSel=t.dataset.prog;ls('lift_prog',progSel);if(E.some(x=>x.ex===progSel&&x.type!=='track'))setView('progress');else editor('max')}
   else if(t.dataset.edit){const x=E.find(y=>y.id===t.dataset.edit);if(x)editor('edit',x)}
   else if(t.dataset.del){const id=t.dataset.del;arm(t,'Sure?',()=>{E=E.filter(x=>x.id!==id);ls('lift_cache',{E,S});renderAll();api({action:'delete',id}).then(()=>toast('Deleted')).catch(e=>{if(e.message!=='signin')toast('Not deleted — check signal')})})}
   else if(t.dataset.delsess){const id=t.dataset.delsess;arm(t,'Delete workout?',()=>{E=E.filter(x=>x.s!==id);S=S.filter(s=>s.id!==id);ls('lift_cache',{E,S});renderAll();api({action:'deleteSession',id}).then(()=>toast('Workout deleted')).catch(()=>{})})}
