@@ -254,13 +254,32 @@ function exCard(e,role,other){
   <button class="btn log${cur?' ok':''}" data-log="${i}">${cur?'Saved ✓':'Log it'}</button></div>
   ${role==='first'?'':`<button class="restbtn" data-rest="${e.r}">Start ${rest} rest</button>`}</article>`;
 }
+function previewCard(e,role,other){
+  const l=lastOf(e.n),rest=e.r>=120?e.r/60+' min':e.r+'s';
+  const up=l&&l.r.length>=e.s&&l.r.slice(0,e.s).every(v=>v>=e.hi);
+  return `<article class="card ex"><div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>
+  <div class="meta">${role==='first'?'No rest · straight to '+esc(other):role==='second'?'Rest '+rest+', then back to '+esc(other):'Rest '+rest}${e.u?' · '+esc(e.u):''}</div>
+  <details><summary>How to do it</summary><p>${esc(e.how)}</p></details>
+  <div class="last" style="margin:0">${l?`Last time (${esc(nice(l.d))}): ${esc(entText(l))}${up?' <span class="up">· Go up</span>':''}`:(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:'Bodyweight')}</div></article>`;
+}
+function renderPreview(day){
+  const list=EX.filter(e=>e.d===day);
+  let html=`<div class="sessbar"><button class="btn ghost" data-back="1" style="flex:0 0 auto">‹ Back</button><button class="btn" data-start="${day}">Start Day ${day} workout</button></div>
+  <h2 class="sec" style="margin-top:8px">Day ${day} · ${esc(DAYS[day])}</h2><p class="small mut">${list.length} exercises · about 30 min. Nothing is logged until you tap Start.</p>
+  <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><ol>${WU[day].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
+  for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair</p>${previewCard(e,'first',list[i+1].n)}${previewCard(list[i+1],'second',e.n)}</div>`;i++}else html+=previewCard(e)}
+  html+=`<div class="sessbar"><button class="btn wide" data-start="${day}">Start Day ${day} workout</button></div>`;
+  $('v-train').innerHTML=html;
+}
+let preview=null;
 function renderTrain(){
   const v=$('v-train');
+  if(!active&&preview){renderPreview(preview);return}
   if(!active){
     const nd=nextDay();
     v.innerHTML=`<section class="card start"><div class="lab">Up next</div><h2>Day ${nd} · ${DAYS[nd]}</h2><p>Warm-up plus ${EX.filter(e=>e.d===nd).length} exercises · about 30 min</p>
-      <button class="btn wide" data-start="${nd}">Start workout</button>
-      <div class="daypick">${Object.keys(DAYS).map(k=>`<button data-start="${k}"><b>Day ${k}</b><span>${DAYS[k]}</span></button>`).join('')}</div></section>
+      <button class="btn wide" data-preview="${nd}">View Day ${nd}</button>
+      <div class="daypick">${Object.keys(DAYS).map(k=>`<button data-preview="${k}"><b>Day ${k}</b><span>${DAYS[k]}</span></button>`).join('')}</div></section>
       <div class="row2"><button class="btn ghost" data-quick="1">Quick log</button><button class="btn ghost" data-newmax="1">Log a max</button></div>
       <p class="small mut">Quick log is for one-off sets outside a workout. It shows in your history and progress but doesn't move you to the next day.</p>
       <p class="small mut" id="status">${online?'Synced with your log.':'Loading your log…'}</p>
@@ -280,7 +299,7 @@ function renderTrain(){
   v.innerHTML=html;
 }
 async function startWorkout(day){
-  active={id:uid(),day,start:Date.now(),d:today()};ls('lift_active',active);renderAll();window.scrollTo(0,0);
+  preview=null;active={id:uid(),day,start:Date.now(),d:today()};ls('lift_active',active);renderAll();window.scrollTo(0,0);
   api({action:'saveSession',session:{id:active.id,d:active.d,day,start:active.start}}).catch(()=>{});
 }
 async function logEx(i){
@@ -449,11 +468,13 @@ function startRest(s){tEnd=Date.now()+s*1000;$('timer').classList.add('on');clea
 $('tplus').addEventListener('click',()=>{tEnd=Math.max(tEnd,Date.now())+15000;if(!tInt)tInt=setInterval(tick,250);tick()});
 $('tstop').addEventListener('click',()=>{clearInterval(tInt);tInt=null;$('timer').classList.remove('on','go')});
 
-$('nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(b)setView(b.dataset.v)});
+$('nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='train'&&view==='train')preview=null;setView(b.dataset.v)});
 $('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.closest('[data-close]'))closeSheet()});
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');if(!t||t.closest('nav')||t.closest('#sheet')&&!t.dataset.close&&!t.dataset.track)return;
   if(t.dataset.start)startWorkout(t.dataset.start);
+  else if(t.dataset.preview){preview=t.dataset.preview;renderTrain();window.scrollTo(0,0)}
+  else if(t.dataset.back){preview=null;renderTrain();window.scrollTo(0,0)}
   else if(t.dataset.log)logEx(Number(t.dataset.log));
   else if(t.dataset.rest)startRest(Number(t.dataset.rest));
   else if(t.dataset.finish)arm(t,'Tap again to finish',finishWorkout);
