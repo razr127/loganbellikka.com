@@ -5,9 +5,274 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Home Lifting</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzb3P_5yMOAQ5SNAdDkxQvwyRbZf1BqIR5eWuCxZkxym7pvlB5CLdasOAeYikCmiTj7/exec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: garage-gym coach, short and direct
+   IDEA: a whiteboard workout card taped to the rack, one day at a time
+   PICTURE: the workout itself — big exercise cards with set boxes
+   COLOUR and TYPE: iron charcoal, chalk white, bumper-plate red accent; Barlow Condensed + Barlow
+   LAYOUT: day tabs on top, cards stacked, sticky rest timer at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#151515,#f1efe9);--mut:light-dark(#6b6b66,#a3a19a);--line:light-dark(#dedcd6,#333);--red:#d7261e;--redsoft:light-dark(#fbe3e1,#3a1513);--ok:light-dark(#11804a,#4cc98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body style="background:#151515;color:#f1efe9;font-family:sans-serif;padding:40px">
-<p>Opening Home Lifting… <a style="color:#ff6b63" href="https://script.google.com/macros/s/AKfycbzb3P_5yMOAQ5SNAdDkxQvwyRbZf1BqIR5eWuCxZkxym7pvlB5CLdasOAeYikCmiTj7/exec">Tap here</a> if it doesn't open.</p>
+<body class="locked">
+<style>
+header{background:#151515;color:#f1efe9;padding:18px 0 0}
+header h1{margin:0;font-size:34px;line-height:1.05}
+header p{margin:4px 0 14px;color:#b9b6ad;font-size:15px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tab{background:#262626;border:0;border-radius:10px 10px 0 0;padding:10px 6px 12px;min-height:60px;text-align:center;color:#cfccc4}
+.tab b{display:block;font-family:"Barlow Condensed";font-size:24px;line-height:1}
+.tab span{font-size:13px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab[aria-selected=true] b{color:var(--red)}
+.next{display:inline-block;font-size:11px;background:var(--red);color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:2px}
+#status{font-size:13px;color:var(--mut);margin:12px 0 0}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Home Lifting</h1>
+    <p>3 days a week on non-CrossFit days · about 30 min</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+</header>
+
+<style>
+#gate{max-width:420px;margin:28px auto;padding:0 14px}
+#gate form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+#gate h2{margin:0 0 4px;font-size:26px}
+#gate p{margin:0 0 12px;color:var(--mut);font-size:15px}
+#gate input{width:100%;height:48px;font-size:17px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;margin-bottom:10px}
+#gate button{width:100%;height:48px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:600;font-size:17px}
+#gerr{color:var(--red);min-height:22px;margin:8px 0 0!important}
+.locked #list,.locked .rules,.locked #tabs{display:none}
+#signout{background:none;border:1px solid var(--line);border-radius:8px;height:40px;padding:0 14px;margin-top:8px}
+</style>
+<section id="gate" hidden>
+  <form id="gform">
+    <h2 id="gtitle">Sign in</h2>
+    <p id="gsub">Enter your password.</p>
+    <input id="gpw" type="password" autocomplete="current-password" placeholder="Password">
+    <input id="gpw2" type="password" autocomplete="new-password" placeholder="Type it again" hidden>
+    <button id="gbtn" type="submit">Sign in</button>
+    <p id="gerr" role="alert"></p>
+  </form>
+</section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.pair{border-left:5px solid var(--red);padding-left:10px;margin:18px 0}
+.pairlab{font-size:13px;font-weight:600;color:var(--red);margin:0 0 -4px 2px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h2{margin:0;font-size:24px;line-height:1.1}
+.tgt{white-space:nowrap;font-family:"Barlow Condensed";font-size:20px;font-weight:700}
+.meta{color:var(--mut);font-size:14px;margin:2px 0 8px}
+details{margin:0 0 10px}
+summary{font-size:14px;font-weight:600;color:var(--red);cursor:pointer;min-height:32px;display:flex;align-items:center}
+details p{margin:4px 0 0;font-size:15px}
+.last{font-size:15px;background:var(--bg);border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.up{color:var(--ok);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+label{font-size:12px;color:var(--mut);display:block}
+input[type=number]{width:56px;height:48px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input.w{width:70px}
+.save{height:48px;padding:0 18px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:600;margin-left:auto}
+.save.done{background:var(--ok)}
+.wu{border-top:5px solid var(--ink)}
+.wu ol{margin:4px 0 0;padding-left:22px}.wu li{margin:5px 0}
+.restbtn{border:1px solid var(--line);background:none;border-radius:8px;height:36px;padding:0 12px;font-size:14px;margin-top:10px}
+</style>
+<main class="wrap" id="list"><p id="status">Loading your log…</p></main>
+
+<style>
+.rules{margin:24px 0}
+.rules h3{font-size:24px;margin:0 0 6px}
+.rules li{margin:6px 0}
+</style>
+<section class="wrap rules">
+  <h3>How it works</h3>
+  <ul>
+    <li><b>Going up:</b> hit the top of the rep range on every set, then add 5 lb next time. The app shows "Go up" when you've earned it.</li>
+    <li><b>Effort:</b> stop each set 1–2 reps short of failure. The last set can go to failure.</li>
+    <li><b>Pairs:</b> exercises marked as a pair are done back to back: one set of the first, straight into one set of the second, rest, repeat.</li>
+    <li><b>Warm-up:</b> once at the top of each day, about 5 min. After that, no warm-up between exercises. If a new exercise feels stiff, do one light set first.</li>
+    <li><b>Every 6th week:</b> same weights, half the sets. Then keep building.</li>
+    <li><b>Recovery:</b> if CrossFit hit the same muscles that day, push the home day back. Protein 140–165 g a day, sleep 7+ hrs.</li>
+  </ul>
+  <button id="signout" type="button">Sign out of this phone</button>
+</section>
+
+<style>
+#timer{position:fixed;left:0;right:0;bottom:0;background:#151515;color:#f1efe9;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;transform:translateY(110%);transition:transform .25s}
+#timer.on{transform:none}
+#tleft{font-family:"Barlow Condensed";font-size:40px;font-weight:700;min-width:96px;text-align:center}
+#timer.go #tleft{color:#4cc98a}
+#timer button{height:44px;border:0;border-radius:8px;padding:0 14px;background:#2c2c2c;color:#f1efe9}
+</style>
+<div id="timer" aria-live="polite"><span>Rest</span><span id="tleft">0:00</span><button id="tplus">+15s</button><button id="tstop">Done</button></div>
+
+<script>
+{
+const EX=[
+{d:'A',n:'Incline DB Press',s:4,lo:8,hi:12,st:35,u:'lb each',r:90,how:'Bench at about 30°. Press the dumbbells up over your upper chest, then lower them to chest level with elbows about 45° from your body.'},
+{d:'A',n:'Seated DB Shoulder Press',s:3,lo:8,hi:12,st:30,u:'lb each',r:90,how:'Bench upright, back against it. Press the dumbbells from your shoulders to overhead, then lower to about ear level.'},
+{d:'A',n:'DB Lateral Raise',s:4,lo:12,hi:20,st:15,u:'lb each',r:60,p:'A1',how:'Stand with a dumbbell in each hand. Slight bend in the elbows, raise your arms out to the sides to shoulder height (a "T"), lower slowly. No swinging.'},
+{d:'A',n:'Weighted Push-up',s:4,lo:8,hi:15,st:20,u:'lb vest',r:60,p:'A1',how:'Vest on. Body straight, chest to the floor, press up. Once 15 is easy, put your hands on two dumbbells to go deeper.'},
+{d:'A',n:'Hanging Straight Leg Raise',s:3,lo:6,hi:10,st:null,u:'',r:60,how:'Hang from the bar. Raise straight legs to hip height or higher, lower over 2 seconds, no swing. Bend your knees to finish a set if needed. When 10 is easy, move to strict toes-to-bar.'},
+{d:'B',n:'Pull-up',s:4,lo:6,hi:10,st:10,u:'lb vest',r:120,how:'Vest on. Start from a dead hang, pull until your chin clears the bar, lower all the way. Strict, no kip.'},
+{d:'B',n:'Chest-Supported DB Row',s:4,lo:10,hi:12,st:40,u:'lb each',r:90,how:'Lie face down on the incline bench. Row the dumbbells up toward your hips and squeeze your shoulder blades together.'},
+{d:'B',n:'Ring Row',s:3,lo:12,hi:15,st:null,u:'',r:60,p:'B1',how:'Hang under the rings with your body straight and heels on the floor. Pull your chest up to the rings. Walk your feet forward to make it harder.'},
+{d:'B',n:'DB Rear Delt Fly',s:3,lo:15,hi:20,st:10,u:'lb each',r:60,p:'B1',how:'Chest on the incline bench, arms hanging down. Raise the dumbbells out to the sides, thumbs pointing down. Keep it light.'},
+{d:'B',n:'Barbell Curl',s:3,lo:8,hi:12,st:55,u:'lb bar',r:60,how:'Stand with elbows pinned at your sides. Curl the bar to your shoulders, lower slowly. No swinging.'},
+{d:'C',n:'Ring Dip',s:3,lo:6,hi:12,st:null,u:'',r:90,how:'Hold yourself up on the rings, arms straight. Lower until your shoulders dip below your elbows, press back up. Use your feet on the floor or bench to help, or do bench dips if rings are too hard yet.'},
+{d:'C',n:'Incline DB Curl',s:3,lo:10,hi:12,st:20,u:'lb each',r:60,p:'C1',how:'Lie back on the bench at about 45° with arms hanging straight down. Curl up without moving your elbows forward.'},
+{d:'C',n:'DB Skull Crusher',s:3,lo:10,hi:12,st:20,u:'lb each',r:60,p:'C1',how:'Lie on the flat bench, dumbbells straight up over your chest. Bend only at the elbows to lower them beside your head, then straighten.'},
+{d:'C',n:'Hammer Curl',s:3,lo:10,hi:12,st:25,u:'lb each',r:60,p:'C2',how:'Palms facing each other the whole time. Curl up, lower slowly.'},
+{d:'C',n:'Overhead DB Triceps Ext',s:3,lo:10,hi:15,st:35,u:'lb, one DB',r:60,p:'C2',how:'Sit upright, hold one dumbbell overhead with both hands. Lower it behind your head, then straighten your arms.'},
+{d:'C',n:'Light Lateral Raise',s:3,lo:15,hi:20,st:10,u:'lb each',r:45,how:'Same as Day A, lighter weight, more reps. Chase the burn.'}
+];
+const DAYS={A:'Shoulders & Chest',B:'Back & Biceps',C:'Arms & Delts'};
+const WU={
+A:['2 min easy row or bike','10 arm circles forward, 10 back','10 push-ups (no vest)','10 light DB lateral raises (5–10 lb)','Incline DB press: 10 reps at about half weight, then 5 reps at about 3/4 weight'],
+B:['2 min easy row or bike','10 scap pull-ups (hang, pull shoulders down without bending arms)','10 ring rows','20 sec dead hang','5 bodyweight pull-ups, then 2–3 reps with the vest at your working weight'],
+C:['2 min easy row or bike','10 push-ups (no vest)','10 light DB curls (10–15 lb)','10 bench dips','1 easy set of ring dips with feet helping']};
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const nice=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+
+let H={};           // slug -> [{d,w,r:[]}]
+let online=false;
+let day='A';
+const $=id=>document.getElementById(id);
+
+function lsGet(){try{return JSON.parse(localStorage.getItem('liftlog')||'{}')}catch(e){return{}}}
+function lsSet(){try{localStorage.setItem('liftlog',JSON.stringify(H))}catch(e){}}
+
+function lastOf(e){const h=H[slug(e.n)]||[];const t=today();for(let i=h.length-1;i>=0;i--){if(h[i].d!==t)return h[i]}return null}
+function todayOf(e){const h=H[slug(e.n)]||[];return h.find(x=>x.d===today())||null}
+
+function nextDay(){
+  let best=null,bd='';
+  for(const e of EX){const h=H[slug(e.n)]||[];const l=h[h.length-1];if(l&&l.d>=bd){bd=l.d;best=e.d}}
+  return best?{A:'B',B:'C',C:'A'}[best]:'A';
+}
+
+function tabs(){
+  const nd=nextDay();
+  $('tabs').innerHTML=Object.keys(DAYS).map(k=>`<button class="tab" role="tab" aria-selected="${k===day}" data-d="${k}"><b>Day ${k}${k===nd?'<span class="next">next</span>':''}</b><span>${DAYS[k]}</span></button>`).join('');
+}
+
+function card(e,i,role,other){
+  const l=lastOf(e),t=todayOf(e);
+  const up=l&&l.r.length>=e.s&&l.r.slice(0,e.s).every(x=>x>=e.hi);
+  const w=t?t.w:(l?(l.w!=null?l.w+(up&&e.st!=null?5:0):''):(e.st??''));
+  const lastTxt=l?`Last time (${nice(l.d)}): ${l.w!=null&&l.w!==''?esc(l.w)+' '+esc(e.u)+' × ':''}${l.r.map(esc).join(' / ')}${up?` <span class="up">· Go up ${e.st!=null?'5 lb':'(harder version)'}</span>`:''}`:(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:'Bodyweight');
+  let sets='';for(let k=0;k<e.s;k++){sets+=`<div><label for="r${i}_${k}">Set ${k+1} reps</label><input type="number" inputmode="numeric" id="r${i}_${k}" value="${t&&t.r[k]!=null?esc(t.r[k]):''}"></div>`}
+  return `<article class="card" data-i="${i}">
+    <div class="top"><h2>${esc(e.n)}</h2><span class="tgt">${e.s} × ${e.lo}–${e.hi}</span></div>
+    <div class="meta">${role==='first'?'<b>No rest</b> · go straight to '+esc(other):(role==='second'?'Rest '+e.r+'s, then back to '+esc(other):'Rest '+(e.r>=120?e.r/60+' min':e.r+'s'))}${e.u?' · weight in '+esc(e.u)+', same every set':''}</div>
+    <details><summary>How to do it</summary><p>${esc(e.how)}</p></details>
+    <div class="last">${lastTxt}</div>
+    <div class="row">
+      ${e.u?`<div><label for="w${i}">Weight</label><input class="w" type="number" inputmode="decimal" id="w${i}" value="${esc(w)}"></div>`:''}
+      ${sets}
+      <button class="save${t?' done':''}" data-save="${i}">${t?'Saved ✓':'Log it'}</button>
+    </div>
+    ${role==='first'?'':`<button class="restbtn" data-rest="${e.r}">Start ${e.r>=120?e.r/60+' min':e.r+'s'} rest</button>`}
+  </article>`;
+}
+
+function render(){
+  tabs();
+  let html=`<section class="card wu"><div class="top"><h2>Warm-up</h2><span class="tgt">5 min</span></div><p class="meta">Do once, then start the workout. No warm-up between exercises after this.</p><ol>${WU[day].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`,i=0;
+  const list=EX.map((e,ix)=>({e,ix})).filter(o=>o.e.d===day);
+  while(i<list.length){
+    const o=list[i];
+    if(o.e.p&&list[i+1]&&list[i+1].e.p===o.e.p){
+      html+=`<div class="pair"><p class="pairlab">Pair: go straight from one to the other, then rest</p>${card(o.e,o.ix,'first',list[i+1].e.n)}${card(list[i+1].e,list[i+1].ix,'second',o.e.n)}</div>`;i+=2;
+    }else{html+=card(o.e,o.ix);i++}
+  }
+  $('list').innerHTML=html+`<p id="status">${online?'Saved to your Home Lifting Log sheet.':'Loading your log…'}</p>`;
+}
+
+async function save(i){
+  const e=EX[i];const r=[];
+  for(let k=0;k<e.s;k++){const v=$('r'+i+'_'+k).value;if(v!=='')r.push(Number(v))}
+  if(!r.length)return;
+  const wEl=$('w'+i);const w=wEl&&wEl.value!==''?Number(wEl.value):null;
+  const s=slug(e.n);const h=(H[s]||[]).filter(x=>x.d!==today());
+  h.push({d:today(),w,r});h.sort((a,b)=>a.d<b.d?-1:1);H[s]=h.slice(-60);
+  lsSet();
+  const btn=document.querySelector(`[data-save="${i}"]`);if(btn){btn.textContent='Saved ✓';btn.classList.add('done')}
+  api({action:'save',token:tok(),entry:{d:today(),day:e.d,ex:e.n,w,r}}).then(res=>{if(res.error){throw new Error(res.error)}}).catch(err=>{if(btn){btn.textContent='Retry';btn.classList.remove('done')}if(String(err.message)==='signin'){showGate(false)}else{$('status').textContent='Could not save to your log. Check signal and tap Retry.'}});
+  tabs();
+}
+
+// rest timer
+let tEnd=0,tInt=null;
+function tick(){const left=Math.max(0,Math.round((tEnd-Date.now())/1000));$('tleft').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('timer').classList.toggle('go',left===0);if(left===0){clearInterval(tInt);tInt=null;$('tleft').textContent='Go!'}}
+function startRest(sec){tEnd=Date.now()+sec*1000;$('timer').classList.add('on');clearInterval(tInt);tInt=setInterval(tick,250);tick()}
+$('tplus').addEventListener('click',()=>{tEnd=Math.max(tEnd,Date.now())+15000;if(!tInt)tInt=setInterval(tick,250);tick()});
+$('tstop').addEventListener('click',()=>{clearInterval(tInt);tInt=null;$('timer').classList.remove('on','go')});
+
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');if(!b)return;day=b.dataset.d;try{localStorage.setItem('liftday',day)}catch(e){}render();window.scrollTo(0,0)});
+$('list').addEventListener('click',ev=>{const s=ev.target.closest('[data-save]');if(s){save(Number(s.dataset.save));return}const r=ev.target.closest('[data-rest]');if(r)startRest(Number(r.dataset.rest))});
+$('list').addEventListener('input',ev=>{const c=ev.target.closest('.card');if(!c)return;const b=c.querySelector('.save');if(b&&b.classList.contains('done')){b.classList.remove('done');b.textContent='Update'}});
+
+H=tok()?lsGet():{};day=nextDay();render();
+
+const API='https://script.google.com/macros/s/AKfycbzb3P_5yMOAQ5SNAdDkxQvwyRbZf1BqIR5eWuCxZkxym7pvlB5CLdasOAeYikCmiTj7/exec';
+function api(o){return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json())}
+function tok(){try{return localStorage.getItem('lift_token')||''}catch(e){return''}}
+function setTok(t){try{t?localStorage.setItem('lift_token',t):localStorage.removeItem('lift_token')}catch(e){}}
+let creating=false;
+function showGate(create){
+  creating=create;document.body.classList.add('locked');$('gate').hidden=false;
+  $('gtitle').textContent=create?'Create your password':'Sign in';
+  $('gsub').textContent=create?'First time here. Pick a password (6+ characters). This phone will stay signed in.':'Enter your password.';
+  $('gpw2').hidden=!create;$('gbtn').textContent=create?'Create password':'Sign in';
+  $('gpw').autocomplete=create?'new-password':'current-password';
+  setTimeout(()=>$('gpw').focus(),50);
+}
+function unlock(){document.body.classList.remove('locked');$('gate').hidden=true;}
+$('gform').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('gerr').textContent='';
+  const pw=$('gpw').value;
+  if(creating&&pw!==$('gpw2').value){$('gerr').textContent='Passwords don\'t match.';return}
+  $('gbtn').disabled=true;
+  try{
+    const res=await api({action:creating?'create':'login',pw});
+    if(res.error){$('gerr').textContent=res.error}else{setTok(res.token);$('gpw').value='';$('gpw2').value='';unlock();load()}
+  }catch(e){$('gerr').textContent='Could not reach the server. Check signal.'}
+  $('gbtn').disabled=false;
+});
+$('signout').addEventListener('click',()=>{const t=tok();setTok('');try{localStorage.removeItem('liftlog')}catch(e){}H={};api({action:'logout',token:t}).catch(()=>{});showGate(false)});
+function load(){
+  const t=tok();
+  if(!t){api({action:'status'}).then(r=>showGate(!r.hasPassword)).catch(()=>showGate(false));return}
+  unlock();
+  api({action:'getLog',token:t}).then(res=>{
+    if(res.error==='signin'){setTok('');api({action:'status'}).then(r=>showGate(!r.hasPassword));return}
+    if(res.error)throw new Error(res.error);
+    const remote={};
+    (res.log||[]).forEach(x=>{const k=slug(x.ex);(remote[k]=remote[k]||[]).push({d:x.d,w:x.w,r:x.r})});
+    for(const k of Object.keys(remote))remote[k].sort((a,b)=>a.d<b.d?-1:1);
+    H=remote;lsSet();online=true;day=nextDay();render();
+  }).catch(()=>{render();$('status').textContent='Could not load your log. Showing what is saved on this phone.'});
+}
+load();
+}
+</script>
 </body>
 </html>
