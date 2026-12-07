@@ -373,7 +373,7 @@ function renderHome() {
     if (!list.length) ul.appendChild(el('li', 'empty', 'No scores yet — claim it.'));
     list.forEach(function (e, i) { ul.appendChild(scoreRow(['🥇','🥈','🥉'][i] + ' ' + e.name, e.score, false, g.id)); });
     c.appendChild(ul);
-    var b = el('button', 'play', 'PLAY'); b.onclick = function () { openGame(g.id); };
+    var b = el('button', 'play', 'PLAY'); b.onclick = function () { goGame(g.id); };
     c.appendChild(b);
     cards.appendChild(c);
   });
@@ -527,7 +527,7 @@ function showOver() {
   boardWrap.appendChild(boardList(curDef.id)); p.appendChild(boardWrap);
   var row = el('div', 'row');
   var again = el('button', 'btn', 'AGAIN'); again.onclick = start;
-  var menu = el('button', 'btn ghost', 'MENU'); menu.onclick = closeGame;
+  var menu = el('button', 'btn ghost', 'MENU'); menu.onclick = goHome;
   row.appendChild(again); row.appendChild(menu); p.appendChild(row);
   $('#overlay').classList.remove('hidden');
 }
@@ -575,7 +575,17 @@ document.querySelectorAll('#touch button').forEach(function (b) {
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
   b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
 });
-$('#back').onclick = closeGame;
+$('#back').onclick = goHome;
+// Browser back button: each game gets its own #game-id in the address, so Back returns to the arcade.
+function goGame(id) { if (location.hash !== '#' + id) history.pushState({ game: id }, '', '#' + id); openGame(id); }
+function goHome() { if (location.hash && history.state && history.state.game) history.back(); else { if (location.hash) history.replaceState(null, '', location.pathname); closeGame(); } }
+function route() {
+  var id = location.hash.slice(1);
+  var ok = GAMES.some(function (g) { return g.id === id; });
+  if (ok) { if (!cur || !curDef || curDef.id !== id) openGame(id); }
+  else if (cur) closeGame();
+}
+window.addEventListener('popstate', route);
 
 /* =========================================================
    GAME 1: DODGE
