@@ -272,6 +272,9 @@ function renderPreview(day){
   $('v-train').innerHTML=html;
 }
 let preview=null;
+function draft(){const d=ls('lift_draft');return d&&active&&d.sid===active.id?d.vals:{}}
+function saveDraft(id,val){if(!active)return;const d=draft();if(val==='')delete d[id];else d[id]=val;ls('lift_draft',{sid:active.id,vals:d})}
+function applyDraft(){const d=draft();for(const id in d){const el=$(id);if(el&&el.value!==d[id]){el.value=d[id];const c=el.closest('.ex'),b=c&&c.querySelector('.log');if(b&&b.classList.contains('ok')){b.classList.remove('ok');b.textContent='Update'}}}}
 function renderTrain(){
   const v=$('v-train');
   if(!active&&preview){renderPreview(preview);return}
@@ -296,7 +299,7 @@ function renderTrain(){
   <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><p class="meta">Once, then start. No warm-up between exercises.</p><ol>${WU[active.day].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair: go straight from one to the other, then rest</p>${exCard(e,'first',list[i+1].n)}${exCard(list[i+1],'second',e.n)}</div>`;i++}else html+=exCard(e)}
   html+=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button></div><p class="small mut" id="status"></p>`;
-  v.innerHTML=html;
+  v.innerHTML=html;applyDraft();
 }
 async function startWorkout(day){
   preview=null;if(view!=='train'||location.hash!=='#train')history.replaceState({v:'train',p:null},'','#train');view='train';active={id:uid(),day,start:Date.now(),d:today()};ls('lift_active',active);renderAll();window.scrollTo(0,0);
@@ -308,7 +311,9 @@ async function logEx(i){
   const wEl=$('w'+i),w=wEl&&wEl.value!==''?Number(wEl.value):null;
   const old=E.find(x=>x.s===active.id&&x.ex===e.n);
   const x={id:old?old.id:active.id+'-'+i,d:active.d,day:e.d,ex:e.n,w,r,s:active.id,type:'workout'};
-  E=E.filter(y=>y.id!==x.id).concat(x);ls('lift_cache',{E,S});renderTrain();
+  E=E.filter(y=>y.id!==x.id).concat(x);ls('lift_cache',{E,S});
+  {const d=draft();Object.keys(d).forEach(k=>{if(k==='w'+i||k.startsWith('r'+i+'_'))delete d[k]});ls('lift_draft',{sid:active.id,vals:d})}
+  renderTrain();
   try{await api({action:'save',entry:x});toast('Saved')}catch(err){if(err.message!=='signin')toast('Not saved — check signal and tap Log it again')}
 }
 let armed=null;
@@ -317,11 +322,11 @@ async function finishWorkout(){
   const a=active,end=Date.now(),min=Math.max(1,Math.round((end-a.start)/60000));
   const mine=E.filter(x=>x.s===a.id);const sets=mine.reduce((t,x)=>t+x.r.length,0),reps=mine.reduce((t,x)=>t+x.r.reduce((p,q)=>p+q,0),0);
   const sess={id:a.id,d:a.d,day:a.day,start:a.start,end,min};S=S.filter(s=>s.id!==a.id).concat(sess);
-  active=null;ls('lift_active',null);ls('lift_cache',{E,S});renderAll();
+  active=null;ls('lift_active',null);ls('lift_draft',null);ls('lift_cache',{E,S});renderAll();
   openSheet(`<h2>Workout done</h2><p class="mut">Day ${esc(a.day)} · ${esc(DAYS[a.day])}</p><div class="stats"><div><b>${min} min</b>time</div><div><b>${mine.length}</b>exercises</div><div><b>${sets}</b>sets · ${reps} reps</div></div><p></p><button class="btn wide" data-close="1">Nice</button>`);
   try{await api({action:'saveSession',session:sess})}catch(e){toast('Workout time not saved — check signal')}
 }
-async function discardWorkout(){const id=active.id;E=E.filter(x=>x.s!==id);active=null;ls('lift_active',null);renderAll();toast('Workout discarded');api({action:'deleteSession',id}).catch(()=>{})}
+async function discardWorkout(){const id=active.id;ls('lift_draft',null);E=E.filter(x=>x.s!==id);active=null;ls('lift_active',null);renderAll();toast('Workout discarded');api({action:'deleteSession',id}).catch(()=>{})}
 
 /* ---------- editor sheet ---------- */
 function openSheet(html){const was=!$('sheet').hidden;$('pane').innerHTML=html;$('sheet').hidden=false;if(!was)history.pushState({v:view,p:preview,sheet:1},'',location.hash||'#'+view)}
@@ -495,7 +500,7 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.delsess){const id=t.dataset.delsess;arm(t,'Delete workout?',()=>{E=E.filter(x=>x.s!==id);S=S.filter(s=>s.id!==id);ls('lift_cache',{E,S});renderAll();api({action:'deleteSession',id}).then(()=>toast('Workout deleted')).catch(()=>{})})}
   else if(t.id==='signout'){const tk=tok();ls('lift_token',null);ls('lift_cache',null);E=[];S=[];fetch(API,{method:'POST',body:JSON.stringify({action:'logout',token:tk})}).catch(()=>{});showGate(false)}
 });
-$('v-train').addEventListener('input',ev=>{const c=ev.target.closest('.ex');if(!c)return;const b=c.querySelector('.log');if(b&&b.classList.contains('ok')){b.classList.remove('ok');b.textContent='Update'}});
+$('v-train').addEventListener('input',ev=>{if(ev.target.id)saveDraft(ev.target.id,ev.target.value);const c=ev.target.closest('.ex');if(!c)return;const b=c.querySelector('.log');if(b&&b.classList.contains('ok')){b.classList.remove('ok');b.textContent='Update'}});
 
 function load(){
   if(!tok()){fetch(API,{method:'POST',body:JSON.stringify({action:'status'})}).then(r=>r.json()).then(r=>showGate(!r.hasPassword)).catch(()=>showGate(false));return}
