@@ -88,6 +88,7 @@ summary{font-size:14px;font-weight:600;color:var(--red);cursor:pointer;min-heigh
 details p{margin:4px 0 0;font-size:15px}
 .last{font-size:15px;background:var(--soft);border-radius:8px;padding:6px 10px;margin-bottom:10px}
 .up{color:var(--ok);font-weight:600}
+.down{color:light-dark(#b45309,#f0a35e);font-weight:600}
 .inrow{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 label{font-size:12px;color:var(--mut);display:block}
 .num{width:56px;height:48px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
@@ -223,6 +224,11 @@ function api(o){return fetch(API,{method:'POST',body:JSON.stringify(Object.assig
 /* ---------- data helpers ---------- */
 const exByName=n=>EX.find(e=>e.n===n);
 const entriesFor=n=>E.filter(x=>x.ex===n&&x.type!=='track').sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+function trend(e,l){
+  if(!l||!l.r.length)return 0;
+  if(l.r.length>=e.s&&l.r.slice(0,e.s).every(v=>v>=e.hi))return 1;
+  const low=l.r.filter(v=>v<e.lo*0.8).length;return low*2>=l.r.length?-1:0;
+}
 function lastOf(n,skipSession){const h=entriesFor(n).filter(x=>x.type!=='max'&&(!skipSession||x.s!==skipSession));return h[h.length-1]||null}
 function nextDay(){const done=S.filter(s=>s.end).sort((a,b)=>(a.end||0)-(b.end||0));const l=done[done.length-1];return l?{A:'B',B:'C',C:'A'}[l.day]||'A':'A'}
 function entText(x){
@@ -239,9 +245,9 @@ $('gform').addEventListener('submit',async ev=>{ev.preventDefault();$('gerr').te
 /* ---------- TRAIN ---------- */
 function exCard(e,role,other){
   const sid=active.id,cur=E.find(x=>x.s===sid&&x.ex===e.n),l=lastOf(e.n,sid);
-  const up=l&&l.r.length>=e.s&&l.r.slice(0,e.s).every(v=>v>=e.hi);
-  const w=cur?cur.w:(l&&l.w!=null?l.w+(up&&e.st!=null?5:0):(e.st??''));
-  const lastTxt=l?`Last time (${esc(nice(l.d))}): ${esc(entText(l))}${up?` <span class="up">· Go up ${e.st!=null?'5 lb':'(harder version)'}</span>`:''}`:(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:'Bodyweight');
+  const tr=trend(e,l),wt=e.st!=null&&l&&l.w!=null;
+  const w=cur?cur.w:(wt?Math.max(0,l.w+tr*5):(e.st??''));
+  const lastTxt=l?`Last time (${esc(nice(l.d))}): ${esc(entText(l))}${tr>0?` <span class="up">· Go up ${wt?'5 lb':'(harder version)'}</span>`:tr<0?` <span class="down">· Go down ${wt?'5 lb':'(easier version)'}</span>`:''}`:(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:'Bodyweight');
   const i=EX.indexOf(e);let sets='';
   for(let k=0;k<e.s;k++)sets+=`<div><label for="r${i}_${k}">Set ${k+1}</label><input class="num" type="number" inputmode="numeric" id="r${i}_${k}" value="${cur&&cur.r[k]!=null?esc(cur.r[k]):''}"></div>`;
   const rest=e.r>=120?e.r/60+' min':e.r+'s';
@@ -256,11 +262,11 @@ function exCard(e,role,other){
 }
 function previewCard(e,role,other){
   const l=lastOf(e.n),rest=e.r>=120?e.r/60+' min':e.r+'s';
-  const up=l&&l.r.length>=e.s&&l.r.slice(0,e.s).every(v=>v>=e.hi);
+  const tr=trend(e,l),wt=e.st!=null&&l&&l.w!=null;
   return `<article class="card ex"><div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>
   <div class="meta">${role==='first'?'No rest · straight to '+esc(other):role==='second'?'Rest '+rest+', then back to '+esc(other):'Rest '+rest}${e.u?' · '+esc(e.u):''}</div>
   <details><summary>How to do it</summary><p>${esc(e.how)}</p></details>
-  <div class="last" style="margin:0">${l?`Last time (${esc(nice(l.d))}): ${esc(entText(l))}${up?' <span class="up">· Go up</span>':''}`:(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:'Bodyweight')}</div></article>`;
+  <div class="last" style="margin:0">${l?`Last time (${esc(nice(l.d))}): ${esc(entText(l))}${tr>0?` <span class="up">· Next: ${wt?l.w+5+' '+esc(e.u):'harder version'}</span>`:tr<0?` <span class="down">· Next: ${wt?Math.max(0,l.w-5)+' '+esc(e.u):'easier version'}</span>`:''}`:(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:'Bodyweight')}</div></article>`;
 }
 function renderPreview(day){
   const list=EX.filter(e=>e.d===day);
@@ -287,7 +293,7 @@ function renderTrain(){
       <p class="small mut">Quick log is for one-off sets outside a workout. It shows in your history and progress but doesn't move you to the next day.</p>
       <p class="small mut" id="status">${online?'Synced with your log.':'Loading your log…'}</p>
       <section class="card"><h3 style="margin:0 0 6px;font-size:22px">How it works</h3><ul class="small" style="margin:0;padding-left:20px">
-      <li><b>Going up:</b> hit the top of the rep range on every set, then add 5 lb next time. Cards show "Go up" when you've earned it.</li>
+      <li><b>Going up or down:</b> hit the top of the rep range on every set and the next workout adds 5 lb. If half or more of your sets fall well short of the range, it drops 5 lb. The weight box fills in for you either way.</li>
       <li><b>Effort:</b> stop each set 1–2 reps short of failure. The last set can go to failure.</li>
       <li><b>Pairs:</b> one set of the first, straight into one set of the second, then rest.</li>
       <li><b>Every 6th week:</b> same weights, half the sets.</li>
