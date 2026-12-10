@@ -169,28 +169,26 @@ nav button[aria-current=page]{color:var(--red)}
 {
 const API='https://script.google.com/macros/s/AKfycbzb3P_5yMOAQ5SNAdDkxQvwyRbZf1BqIR5eWuCxZkxym7pvlB5CLdasOAeYikCmiTj7/exec';
 const EX=[
-{d:'A',n:'Incline DB Press',s:4,lo:8,hi:12,st:35,u:'lb each',r:90,how:'Bench at about 30°. Press the dumbbells up over your upper chest, then lower them to chest level with elbows about 45° from your body.'},
-{d:'A',n:'Seated DB Shoulder Press',s:3,lo:8,hi:12,st:30,u:'lb each',r:90,how:'Bench upright, back against it. Press the dumbbells from your shoulders to overhead, then lower to about ear level.'},
+{d:'A',n:'Incline DB Press',s:4,lo:8,hi:12,st:35,u:'lb each',r:120,how:'Bench at about 30°. Press the dumbbells up over your upper chest, then lower them to chest level with elbows about 45° from your body.'},
+{d:'A',n:'Seated DB Shoulder Press',s:3,lo:8,hi:12,st:30,u:'lb each',r:120,how:'Bench upright, back against it. Press the dumbbells from your shoulders to overhead, then lower to about ear level.'},
 {d:'A',n:'DB Lateral Raise',s:4,lo:12,hi:20,st:15,u:'lb each',r:60,p:'A1',how:'Stand with a dumbbell in each hand. Slight bend in the elbows, raise your arms out to the sides to shoulder height, lower slowly. No swinging.'},
-{d:'A',n:'Weighted Push-up',s:4,lo:8,hi:15,st:20,u:'lb vest',r:60,p:'A1',how:'Vest on. Body straight, chest to the floor, press up. Once 15 is easy, put your hands on two dumbbells to go deeper.'},
+{d:'A',n:'Weighted Push-up',s:4,lo:8,hi:15,st:20,u:'lb vest',r:90,p:'A1',how:'Vest on. Body straight, chest to the floor, press up. Once 15 is easy, put your hands on two dumbbells to go deeper.'},
 {d:'A',n:'Hanging Straight Leg Raise',s:3,lo:6,hi:10,st:null,u:'',r:60,how:'Hang from the bar. Raise straight legs to hip height or higher, lower over 2 seconds, no swing. Bend your knees to finish a set if needed. When 10 is easy, move to strict toes-to-bar.'},
-{d:'B',n:'Pull-up',s:4,lo:6,hi:10,st:10,u:'lb vest',r:120,how:'Vest on. Start from a dead hang, pull until your chin clears the bar, lower all the way. Strict, no kip.'},
-{d:'B',n:'Chest-Supported DB Row',s:4,lo:10,hi:12,st:40,u:'lb each',r:90,how:'Lie face down on the incline bench. Row the dumbbells up toward your hips and squeeze your shoulder blades together.'},
+{d:'B',n:'Pull-up',s:4,lo:6,hi:10,st:10,u:'lb vest',r:150,how:'Vest on. Start from a dead hang, pull until your chin clears the bar, lower all the way. Strict, no kip.'},
+{d:'B',n:'Chest-Supported DB Row',s:4,lo:10,hi:12,st:40,u:'lb each',r:120,how:'Lie face down on the incline bench. Row the dumbbells up toward your hips and squeeze your shoulder blades together.'},
 {d:'B',n:'Ring Row',s:3,lo:12,hi:15,st:null,u:'',r:60,p:'B1',how:'Rings about belly to chest height, feet under the bar, lean back and pull your chest to the rings. Walk your feet forward to make it harder.'},
-{d:'B',n:'DB Rear Delt Fly',s:3,lo:15,hi:20,st:10,u:'lb each',r:60,p:'B1',how:'Chest on the incline bench, arms hanging down. Raise the dumbbells out to the sides, thumbs pointing down. Keep it light.'},
-{d:'B',n:'Barbell Curl',s:3,lo:8,hi:12,st:55,u:'lb bar',r:60,how:'Stand with elbows pinned at your sides. Curl the bar to your shoulders, lower slowly. No swinging.'},
-{d:'C',n:'Close-Grip DB Floor Press',s:3,lo:8,hi:12,st:30,u:'lb each',r:90,how:'Lie on the floor, dumbbells over your chest with palms facing each other and elbows tucked. Lower until your upper arms touch the floor, pause, press up. Easy on the elbow.'},
-{d:'C',n:'Incline DB Curl',s:3,lo:10,hi:12,st:20,u:'lb each',r:60,p:'C1',how:'Lie back on the bench at about 45° with arms hanging straight down. Curl up without moving your elbows forward.'},
-{d:'C',n:'DB Skull Crusher',s:3,lo:10,hi:12,st:20,u:'lb each',r:60,p:'C1',how:'Lie on the flat bench, dumbbells straight up over your chest. Bend only at the elbows to lower them beside your head, then straighten.'},
-{d:'C',n:'Hammer Curl',s:3,lo:10,hi:12,st:25,u:'lb each',r:60,p:'C2',how:'Palms facing each other the whole time. Curl up, lower slowly.'},
-{d:'C',n:'Overhead DB Triceps Ext',s:3,lo:10,hi:15,st:35,u:'lb, one DB',r:60,p:'C2',how:'Sit upright, hold one dumbbell overhead with both hands. Lower it behind your head, then straighten your arms.'},
+{d:'B',n:'DB Rear Delt Fly',s:3,lo:15,hi:20,st:10,u:'lb each',r:90,p:'B1',how:'Chest on the incline bench, arms hanging down. Raise the dumbbells out to the sides, thumbs pointing down. Keep it light.'},
+{d:'B',n:'Band Face Pull',s:3,lo:15,hi:20,st:null,u:'',r:60,how:'Anchor a band at face height (rack, door anchor or pull-up bar). Pull the band to your face with elbows high, pulling the ends apart so your hands finish beside your ears. Squeeze your upper back for a second. Use a heavier band when 20 is easy.'},
+{d:'C',n:'Close-Grip DB Floor Press',s:3,lo:8,hi:12,st:35,u:'lb each',r:120,how:'Lie on the floor, dumbbells over your chest with palms facing each other and elbows tucked. Lower until your upper arms touch the floor, pause, press up. Easy on the elbow.'},
+{d:'C',n:'Incline DB Curl',s:4,lo:10,hi:12,st:20,u:'lb each',r:90,p:'C1',how:'The only curl this week. Lie back on the bench at about 45° with arms hanging straight down. Curl up without moving your elbows forward, lower slowly.'},
+{d:'C',n:'Overhead DB Triceps Ext',s:4,lo:10,hi:15,st:35,u:'lb, one DB',r:90,p:'C1',how:'Sit upright, hold one dumbbell overhead with both hands. Lower it behind your head, then straighten your arms.'},
 {d:'C',n:'Eccentric Wrist Curl',s:3,lo:15,hi:15,st:10,u:'lb, one DB',r:45,how:'Elbow rehab. Forearm on your knee, palm up, wrist hanging off. Use your other hand to lift the dumbbell up, then lower it slowly over 3–4 seconds with the sore arm. Light weight; mild discomfort is OK, sharp pain is not.'},
-{d:'C',n:'Light Lateral Raise',s:3,lo:15,hi:20,st:10,u:'lb each',r:45,how:'Same as Day A, lighter weight, more reps. Chase the burn.'}
+{d:'C',n:'Light Lateral Raise',s:3,lo:15,hi:20,st:10,u:'lb each',r:60,how:'Same as Day A, lighter weight, more reps. Chase the burn.'}
 ];
 const DAYS={A:'Shoulders & Chest',B:'Back & Biceps',C:'Arms & Delts'};
 const WU={
 A:['2 min easy row or bike','10 arm circles forward, 10 back','10 push-ups (no vest)','10 light DB lateral raises','Incline DB press: 10 reps at about half weight, then 5 at about 3/4'],
-B:['2 min easy row or bike','10 scap pull-ups (hang, pull shoulders down without bending arms)','10 ring rows','20 sec dead hang','5 bodyweight pull-ups, then 2–3 with the vest'],
+B:['2 min easy row or bike','10 scap pull-ups (hang, pull shoulders down without bending arms)','10 ring rows','15 light band face pulls','5 bodyweight pull-ups, then 2–3 with the vest'],
 C:['2 min easy row or bike','10 push-ups (no vest)','15 slow light wrist curls each arm','10 light DB curls','Floor press: 10 reps at about half weight']};
 // Movement library for maxes. k = default record kind
 const MOV=[
@@ -271,7 +269,7 @@ function previewCard(e,role,other){
 function renderPreview(day){
   const list=EX.filter(e=>e.d===day);
   let html=`<div class="sessbar"><button class="btn ghost" data-back="1" style="flex:0 0 auto">‹ Back</button><button class="btn" data-start="${day}">Start Day ${day} workout</button></div>
-  <h2 class="sec" style="margin-top:8px">Day ${day} · ${esc(DAYS[day])}</h2><p class="small mut">${list.length} exercises · about 30 min. Nothing is logged until you tap Start.</p>
+  <h2 class="sec" style="margin-top:8px">Day ${day} · ${esc(DAYS[day])}</h2><p class="small mut">${list.length} exercises · about 40 min. Nothing is logged until you tap Start.</p>
   <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><ol>${WU[day].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair</p>${previewCard(e,'first',list[i+1].n)}${previewCard(list[i+1],'second',e.n)}</div>`;i++}else html+=previewCard(e)}
   html+=`<div class="sessbar"><button class="btn wide" data-start="${day}">Start Day ${day} workout</button></div>`;
@@ -286,7 +284,7 @@ function renderTrain(){
   if(!active&&preview){renderPreview(preview);return}
   if(!active){
     const nd=nextDay();
-    v.innerHTML=`<section class="card start"><div class="lab">Up next</div><h2>Day ${nd} · ${DAYS[nd]}</h2><p>Warm-up plus ${EX.filter(e=>e.d===nd).length} exercises · about 30 min</p>
+    v.innerHTML=`<section class="card start"><div class="lab">Up next</div><h2>Day ${nd} · ${DAYS[nd]}</h2><p>Warm-up plus ${EX.filter(e=>e.d===nd).length} exercises · about 40 min</p>
       <button class="btn wide" data-preview="${nd}">View Day ${nd}</button>
       <div class="daypick">${Object.keys(DAYS).map(k=>`<button data-preview="${k}"><b>Day ${k}</b><span>${DAYS[k]}</span></button>`).join('')}</div></section>
       <div class="row2"><button class="btn ghost" data-quick="1">Quick log</button><button class="btn ghost" data-newmax="1">Log a max</button></div>
@@ -295,7 +293,8 @@ function renderTrain(){
       <section class="card"><h3 style="margin:0 0 6px;font-size:22px">How it works</h3><ul class="small" style="margin:0;padding-left:20px">
       <li><b>Going up or down:</b> hit the top of the rep range on every set and the next workout adds 5 lb. If half or more of your sets fall well short of the range, it drops 5 lb. The weight box fills in for you either way.</li>
       <li><b>Effort:</b> stop each set 1–2 reps short of failure. The last set can go to failure.</li>
-      <li><b>Pairs:</b> one set of the first, straight into one set of the second, then rest.</li>
+      <li><b>Pairs:</b> one set of the first, straight into one set of the second, then rest. Each muscle still gets about 3 minutes between its own sets.</li>
+      <li><b>Spacing:</b> keep at least one day between Day B and Day C so your arms recover.</li>
       <li><b>Every 6th week:</b> same weights, half the sets.</li>
       <li><b>Elbow:</b> skip anything that brings back the inside-elbow pain.</li></ul>
       <button class="mini" id="signout" style="margin-top:10px">Sign out of this phone</button></section>`;
