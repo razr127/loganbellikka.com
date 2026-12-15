@@ -266,6 +266,13 @@ h3.sub{font-size:20px;margin:22px 0 8px;color:var(--mut)}
 .prl li b{flex:1;font-weight:600}.prl li span{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:20px;font-weight:700;color:var(--gold)}
 .badge{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:light-dark(#fbefd2,#3a2c0c);color:var(--gold);margin-left:6px;vertical-align:2px}
 
+/* maxes */
+.rmh,.rmrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center}
+.rmh{font-size:12px;color:var(--mut);margin:16px 0 -10px;text-align:right}
+.rn small{display:block;font-size:12px;color:var(--mut);line-height:1.3;font-weight:400}
+.rm{text-align:right}.rm b{display:block;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rm small{display:block;font-size:11px;color:var(--mut);line-height:1.25}
+.rm.est b{color:var(--cf);font-size:21px}.rm.old b,.rm.none b{color:var(--mut)}
 /* history calendar */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
 .cal span{font-size:11px;color:var(--mut);text-align:center}
@@ -305,7 +312,7 @@ h3.sub{font-size:20px;margin:22px 0 8px;color:var(--mut)}
   <button data-v="train" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Train</button>
   <button data-v="load"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20v-7M11 20V5M16 20v-10M21 20v-4"/></svg>Load</button>
   <button data-v="weight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10a4 4 0 0 1 8 0M12 10l2-2.5"/></svg>Body</button>
-  <button data-v="maxes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Lifts</button>
+  <button data-v="maxes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Maxes</button>
   <button data-v="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>History</button>
 </nav>
 <div id="timer"><div class="tbar"><i id="tfill"></i></div><div class="trow"><span class="tl">Rest</span><span id="tleft" aria-live="polite">0:00</span><button id="tminus" type="button" aria-label="15 seconds less">−15</button><button id="tplus" type="button" aria-label="15 seconds more">+15</button><button id="tstop" type="button">Skip</button></div></div>
@@ -665,13 +672,41 @@ function bestOf(n){
   const by={};for(const x of h){const k=x.day;let sc=k==='1RM'?x.w:k==='RM'?e1rm(x.w,x.r[0]):k==='Time'?x.r[0]:(x.r[0]+(x.w||0)/1000);if(!by[k]||sc>by[k].sc)by[k]={x,sc}}
   const pick=by['1RM']||by['RM']||by['Reps']||by['Time'];return pick.x;
 }
+// 1RM and 3RM: a tested number counts for 30 days. Otherwise show a range estimated from recent sets.
+const BWMOVE=/pull-?up|chin-?up|\bdips?\b|muscle-?up|push-?up/i,bwShare=n=>/push-?up/i.test(n)?.65:1,r5=v=>Math.max(0,Math.round(v/5)*5);
+function testedRM(n,reps){const h=E.filter(x=>x.ex===n&&x.type==='max'&&x.w!=null&&(reps===1?x.day==='1RM':x.day==='RM'&&x.r[0]===3)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.w-a.w);return h[0]||null}
+function estRM(n){
+  const t0=dnum(today());let bw=0;if(BWMOVE.test(n)){const tr=bwTrend();if(!tr.length)return null;bw=tr[tr.length-1].t*bwShare(n)}
+  const pick=win=>{let best=null;
+    for(const x of E){if(x.ex!==n||!isLift(x)||x.w==null||!x.r.length)continue;const age=t0-dnum(x.d);if(age<0||age>win)continue;
+      for(const r of(x.type==='max'&&x.day==='1RM'?[1]:x.r)){if(!(r>=1&&r<=15))continue;const tot=x.w+bw,a=r===1?tot:tot*(1+r/30),b=r===1?tot:tot*36/(37-Math.min(r,30)),sl=r===1?0:r>12?.05:r>8?.03:r>5?.02:.015;
+        const lo=Math.min(a,b)*(1-sl),hi=Math.max(a,b)*(1+sl),mid=(lo+hi)/2;if(!best||mid>best.mid)best={lo,hi,mid,x,r,age}}}
+    return best};
+  const b=pick(45)||pick(120);if(!b)return null;
+  return{bw,x:b.x,r:b.r,old:b.age>45,one:[b.lo-bw,b.hi-bw],three:[b.lo*.909-bw,b.hi*.944-bw]};
+}
+function rmCell(n,reps,est){
+  const t=testedRM(n,reps),t0=dnum(today()),fresh=t&&t0-dnum(t.d)<=30,short=d=>esc(nice(d).replace(/^\w+, /,''));
+  if(fresh)return`<div class="rm"><b>${esc(t.w)}</b><small>tested ${short(t.d)}</small></div>`;
+  if(est&&!(reps===1&&t&&est.x===t)){const [a,b]=(reps===1?est.one:est.three).map(r5);return`<div class="rm est"><b>${a===b?'~'+a:a+'–'+b}</b><small>estimate${t?', tested '+esc(t.w)+' '+short(t.d):''}</small></div>`}
+  if(t)return`<div class="rm old"><b>${esc(t.w)}</b><small>tested ${short(t.d)}, no sets since</small></div>`;
+  return`<div class="rm none"><b>–</b><small>no data yet</small></div>`;
+}
 function renderMaxes(){
-  const ts=tracked(),by={};ts.forEach(n=>{const g=trackInfo(n).g;(by[g]=by[g]||[]).push(n)});
-  let html=`<h2 class="sec">Lifts</h2><p class="small mut">Your best lifts, rep maxes and holds. Tap one to see its progress.</p>
-  <div class="row2"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div><button class="btn ghost wide" data-go="progress" style="margin-top:8px">Progress charts for every lift</button>`;
-  if(!ts.length)html+=`<p class="mut">No movements yet. Tap Add movement to pick the lifts and skills you want to track.</p>`;
-  for(const g of GROUPS){if(!by[g])continue;
-    html+=`<div class="prgroup"><h3>${esc(g)}</h3>${by[g].map(n=>{const b=bestOf(n);return`<button class="pr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="v">${b?esc(b.day==='1RM'?b.w+' lb':b.day==='RM'?b.r[0]+' @ '+b.w:b.day==='Time'?mmss(b.r[0]):b.r[0]+(b.w?' +'+b.w:''))+`<small>${esc(nice(b.d))}</small>`:'<small>not logged yet</small>'}</span></button>`}).join('')}</div>`}
+  const t0=dnum(today()),names=new Set(tracked());E.forEach(x=>{if(isLift(x)&&x.w!=null&&x.r.length&&t0-dnum(x.d)<=120)names.add(x.ex)});
+  const rows=[],other=[];
+  for(const n of[...names].sort()){const est=estRM(n),has=est||testedRM(n,1)||testedRM(n,3);if(has)rows.push({n,est});else other.push(n)}
+  const plan=new Set(EX.map(e=>e.n)),grp=n=>{const g=trackInfo(n).g;return g==='Other'&&plan.has(n)?'From your workouts':g},by={};rows.forEach(o=>(by[grp(o.n)]=by[grp(o.n)]||[]).push(o));
+  let html=`<h2 class="sec">Maxes</h2><p class="small mut">A tested max shows for 30 days. After that, or if you never tested it, you get a range worked out from your recent sets. It moves as you log.</p>
+  <div class="row2"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div>`;
+  if(!rows.length&&!other.length)html+=`<p class="mut">Nothing to show yet. Log a workout or a max and your numbers appear here.</p>`;
+  if(rows.length)html+=`<div class="rmh"><span></span><span>1-rep max</span><span>3-rep max</span></div>`;
+  for(const g of GROUPS.concat(['From your workouts'])){if(!by[g])continue;
+    html+=`<div class="prgroup"><h3>${esc(g)}</h3>${by[g].map(o=>{const u=(exByName(o.n)||{}).u||'',src=o.est&&!(o.est.x.type==='max'&&o.est.old)?`from ${o.est.x.w} × ${o.est.r} on ${esc(nice(o.est.x.d).replace(/^\w+, /,''))}${o.est.old?', getting old':''}`:'';
+      return`<button class="pr rmrow" data-prog="${esc(o.n)}"><span class="rn"><b>${esc(o.n)}</b><small>${esc(BWMOVE.test(o.n)?'lb added to bodyweight':/each/.test(u)?'lb per dumbbell':'lb')}${src?' · '+src:''}</small></span>${rmCell(o.n,1,o.est)}${rmCell(o.n,3,o.est)}</button>`}).join('')}</div>`}
+  if(other.length)html+=`<div class="prgroup"><h3>Reps and holds</h3>${other.map(n=>{const b=bestOf(n);return`<button class="pr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="v">${b?esc(b.day==='Time'?mmss(b.r[0]):b.r[0]+(b.w?' +'+b.w:''))+`<small>${esc(nice(b.d))}</small>`:'<small>not logged yet</small>'}</span></button>`}).join('')}</div>`;
+  html+=`<button class="btn ghost wide" data-go="progress" style="margin-top:14px">Progress charts for every lift</button>
+  <p class="small mut">Estimates use two standard formulas (Epley and Brzycki) on your best recent set, so they are tighter from heavy sets of 2 to 6 than from sets of 12 or more. Sets over 15 reps are ignored.</p>`;
   $('v-maxes').innerHTML=html;
 }
 /* ---------- BODY WEIGHT ---------- */
