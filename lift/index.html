@@ -282,8 +282,11 @@ function unlock(){document.body.classList.remove('locked');$('gate').hidden=true
 $('gform').addEventListener('submit',async ev=>{ev.preventDefault();$('gerr').textContent='';const pw=$('gpw').value;if(creating&&pw!==$('gpw2').value){$('gerr').textContent="Passwords don't match.";return}$('gbtn').disabled=true;try{const r=await fetch(API,{method:'POST',body:JSON.stringify({action:creating?'create':'login',pw})}).then(r=>r.json());if(r.error)$('gerr').textContent=r.error;else{ls('lift_token',r.token);$('gpw').value='';$('gpw2').value='';unlock();load()}}catch(e){$('gerr').textContent='Could not reach the server. Check signal.'}$('gbtn').disabled=false});
 
 /* ---------- TRAIN ---------- */
-function exAt(i){return i>=100&&active&&active.list?Object.assign({_i:i},active.list[i-100]):EX[i]}
-function curList(){return active.day==='X'?(active.list||[]).map((e,k)=>Object.assign({_i:100+k},e)):EX.filter(e=>e.d===active.day)}
+function fixK(){if(active&&active.list&&active.list.some(e=>e.k==null)){active.list.forEach((e,k)=>{if(e.k==null)e.k=k});ls('lift_active',active)}}
+function nextK(){return active.list.reduce((m,e)=>Math.max(m,e.k),-1)+1}
+const editing=()=>!!(active&&active.day==='X');
+function exAt(i){if(i>=100&&active&&active.list){fixK();const e=active.list.find(x=>100+x.k===i);return e?Object.assign({_i:i},e):null}return EX[i]}
+function curList(){if(active.day==='X'){active.list=active.list||[];fixK();return active.list.map(e=>Object.assign({_i:100+e.k},e))}return EX.filter(e=>e.d===active.day)}
 function exCard(e,role,other){
   const sid=active.id,cur=E.find(x=>x.s===sid&&x.ex===e.n),l=lastOf(e.n,sid);
   const tr=trend(e,l),wt=e.st!=null&&l&&l.w!=null;
@@ -350,9 +353,10 @@ function renderTrain(){
       <button class="mini" id="signout" style="margin-top:6px">Sign out of this phone</button></section>`;
     return;
   }
-  const list=curList();let html=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button><button class="btn ghost" data-pause="1" style="flex:0 0 auto">${active.pausedAt?'Resume':'Pause'}</button><button class="btn ghost" data-discard="1" style="flex:0 0 auto">Discard</button></div>${active.pausedAt?'<p class="small" style="margin:-4px 0 8px;color:var(--red);font-weight:600">Paused — the workout clock is stopped.</p>':''}
+  const list=curList();let html=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button><button class="btn ghost" data-pause="1" style="flex:0 0 auto">${active.pausedAt?'Resume':'Pause'}</button><button class="btn ghost" data-discard="1" style="flex:0 0 auto">Discard</button></div>${active.pausedAt?'<p class="small" style="margin:-4px 0 8px;color:var(--red);font-weight:600">Paused — the workout clock is stopped.</p>':''}${active.day==='X'?'<button class="btn ghost wide" data-custom="1" style="margin-bottom:10px">Add or remove movements</button>':''}
   <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><p class="meta">Once, then start. No warm-up between exercises.</p><ol>${(WU[active.day]||['3 min easy row or bike','10 arm circles, 10 push-ups (no vest)','1–2 light sets of your first movement']).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair: go straight from one to the other, then rest</p>${exCard(e,'first',list[i+1].n)}${exCard(list[i+1],'second',e.n)}</div>`;i++}else html+=exCard(e)}
+  if(active.day==='X')html+=`${list.length?'':'<p class="mut">No movements in this workout yet.</p>'}<button class="btn ghost wide" data-custom="1" style="margin:4px 0 10px">+ Add a movement</button>`;
   html+=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button></div><p class="small mut" id="status"></p>`;
   v.innerHTML=html;applyDraft();
 }
@@ -394,14 +398,14 @@ function movDef(n){
   return{n,d:'',s:3,lo:ti.k==='Time'?20:bw?5:8,hi:ti.k==='Time'?60:bw?15:12,st:null,u:bw?'':ti.g==='Weighted bodyweight'?'lb added':'lb',r:bw?90:120,how:ti.k==='Time'?'Log seconds held for each set.':''};
 }
 function customSheet(){
-  const keep=$('sheet').hidden?0:$('pane').scrollTop,q=cq.toLowerCase(),chosen=new Set(cpick.map(x=>x.n));
+  const keep=$('sheet').hidden?0:$('pane').scrollTop,q=cq.toLowerCase(),ed=editing(),L=ed?active.list:cpick,done=new Set(ed?E.filter(x=>x.s===active.id).map(x=>x.ex):[]),chosen=new Set(L.map(x=>x.n));
   const groups=[['From your plan',[...new Set(EX.map(e=>e.n))]],['Your movements',tracked()]].concat(MOV.map(g=>[g[0],g[1]]));
   const seen=new Set();let lib='';
   for(const [g,ns] of groups){const list=ns.filter(n=>!seen.has(n)&&(!q||n.toLowerCase().includes(q)));list.forEach(n=>seen.add(n));if(!list.length)continue;
-    lib+=`<div class="prgroup"><h3>${esc(g)}</h3>${list.map(n=>`<div class="hrow"><div class="t"><b>${esc(n)}</b></div><button class="mini${chosen.has(n)?'':' danger'}" type="button" data-cadd="${esc(n)}">${chosen.has(n)?'✓ Added':'+ Add'}</button></div>`).join('')}</div>`}
-  openSheet(`<h2>Custom workout</h2><p class="small mut">Pick movements in the order you'll do them. Weights and "go up / go down" carry over to and from your A/B/C days.</p>
-  <section class="card" style="margin-top:0">${cpick.length?cpick.map((x,k)=>`<div class="hrow"><div class="t"><b>${k+1}. ${esc(x.n)}</b><span>${x.s} sets</span></div><button class="mini" type="button" data-cset="${k}|-1">−</button><button class="mini" type="button" data-cset="${k}|1">+</button><button class="mini danger" type="button" data-cdel="${k}">✕</button></div>`).join(''):'<p class="mut" style="margin:0">Nothing picked yet. Add movements below.</p>'}</section>
-  <button class="btn wide" type="button" data-cstart="1" ${cpick.length?'':'disabled'}>Start custom workout</button>
+    lib+=`<div class="prgroup"><h3>${esc(g)}</h3>${list.map(n=>`<div class="hrow"><div class="t"><b>${esc(n)}</b></div><button class="mini${chosen.has(n)?'':' danger'}" type="button" data-cadd="${esc(n)}" ${done.has(n)?'disabled':''}>${done.has(n)?'Logged':chosen.has(n)?'✓ Added':'+ Add'}</button></div>`).join('')}</div>`}
+  openSheet(`<h2>${ed?'Edit this workout':'Custom workout'}</h2><p class="small mut">${ed?'Add or remove movements. Changes apply right away. Movements you already logged stay in.':`Pick movements in the order you'll do them. Weights and "go up / go down" carry over to and from your A/B/C days.`}</p>
+  <section class="card" style="margin-top:0">${L.length?L.map((x,k)=>`<div class="hrow"><div class="t"><b>${k+1}. ${esc(x.n)}</b><span>${x.s} sets${done.has(x.n)?' · logged':''}</span></div><button class="mini" type="button" data-cset="${k}|-1">−</button><button class="mini" type="button" data-cset="${k}|1">+</button>${done.has(x.n)?'':`<button class="mini danger" type="button" data-cdel="${k}" aria-label="Remove ${esc(x.n)}">✕</button>`}</div>`).join(''):'<p class="mut" style="margin:0">Nothing picked yet. Add movements below.</p>'}</section>
+  ${ed?'<button class="btn wide" type="button" data-close="1">Done</button>':`<button class="btn wide" type="button" data-cstart="1" ${cpick.length?'':'disabled'}>Start custom workout</button>`}
   <input class="field" id="cq" placeholder="Filter movements" value="${esc(cq)}" style="margin-top:12px">
   <div class="inrow" style="margin-bottom:6px"><input class="field" id="cnew" placeholder="Or type any movement" style="flex:1;margin:0"><button class="btn ghost" type="button" data-cnew="1">Add</button></div>
   ${lib}<button class="btn ghost wide" type="button" data-close="1">Close</button>`);
@@ -409,10 +413,17 @@ function customSheet(){
   const f=$('cq');f.addEventListener('input',()=>{cq=f.value;const p=f.selectionStart;customSheet();const g=$('cq');g.focus();g.setSelectionRange(p,p)});
 }
 function saveCpick(){ls('lift_custom',cpick)}
+function cList(){return editing()?active.list:cpick}
+function cAdd(n){if(editing())active.list.push(Object.assign(movDef(n),{p:undefined,k:nextK()}));else cpick.push({n,s:movDef(n).s})}
+function cRemove(k){if(!editing()){cpick.splice(k,1);return}
+  const e=active.list[k];if(!e||E.some(x=>x.s===active.id&&x.ex===e.n))return;
+  const d=ls('lift_draft'),i=100+e.k;if(d&&d.sid===active.id){for(const id in d.vals)if(id==='w'+i||id.startsWith('r'+i+'_'))delete d.vals[id];ls('lift_draft',d)}
+  active.list.splice(k,1)}
+function cSaved(){if(editing()){ls('lift_active',active);renderTrain()}else saveCpick();customSheet()}
 function startCustom(){
   if(!cpick.length)return;hideSheet();
   preview=null;history.replaceState({v:'train',p:null},'','#train');view='train';
-  active={id:uid(),day:'X',start:Date.now(),d:today(),list:cpick.map(x=>movDef(x.n)).map((m,k)=>Object.assign(m,{s:cpick[k].s,p:undefined}))};
+  active={id:uid(),day:'X',start:Date.now(),d:today(),list:cpick.map(x=>movDef(x.n)).map((m,k)=>Object.assign(m,{s:cpick[k].s,p:undefined,k}))};
   ls('lift_active',active);renderAll();window.scrollTo(0,0);
   api({action:'saveSession',session:{id:active.id,d:active.d,day:'X',start:active.start}}).catch(()=>{});
 }
@@ -718,10 +729,10 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.finish)arm(t,'Tap again to finish',finishWorkout);
   else if(t.dataset.discard)arm(t,'Tap again',discardWorkout);
   else if(t.dataset.custom){cq='';customSheet()}
-  else if(t.dataset.cadd){const n=t.dataset.cadd,k=cpick.findIndex(x=>x.n===n);if(k>=0)cpick.splice(k,1);else cpick.push({n,s:movDef(n).s});saveCpick();customSheet()}
-  else if(t.dataset.cset){const [k,dv]=t.dataset.cset.split('|').map(Number);cpick[k].s=Math.max(1,Math.min(4,cpick[k].s+dv));saveCpick();customSheet()}
-  else if(t.dataset.cdel){cpick.splice(Number(t.dataset.cdel),1);saveCpick();customSheet()}
-  else if(t.dataset.cnew){const n=$('cnew').value.trim();if(n&&!cpick.some(x=>x.n.toLowerCase()===n.toLowerCase())){cpick.push({n,s:3});saveCpick()}customSheet()}
+  else if(t.dataset.cadd){const n=t.dataset.cadd,L=cList(),k=L.findIndex(x=>x.n===n);if(k>=0)cRemove(k);else cAdd(n);cSaved()}
+  else if(t.dataset.cset){const [k,dv]=t.dataset.cset.split('|').map(Number),L=cList();L[k].s=Math.max(1,Math.min(4,L[k].s+dv));cSaved()}
+  else if(t.dataset.cdel){cRemove(Number(t.dataset.cdel));cSaved()}
+  else if(t.dataset.cnew){const n=$('cnew').value.trim();if(n&&!cList().some(x=>x.n.toLowerCase()===n.toLowerCase()))cAdd(n);cSaved()}
   else if(t.dataset.cstart)startCustom();
   else if(t.dataset.cf)cfSheet();
   else if(t.dataset.cfedit){const x=E.find(y=>y.id===t.dataset.cfedit);if(x)cfSheet(x)}
