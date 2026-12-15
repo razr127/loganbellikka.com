@@ -302,7 +302,10 @@ h3.sub{font-size:20px;margin:22px 0 8px;color:var(--mut)}
 .prow{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.prow img{width:84px;height:112px;object-fit:cover;border-radius:8px;flex:none;background:var(--soft)}
 .prow>div{flex:1;display:grid;gap:6px;align-content:start}.prow .field{margin:0}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:12px 0 8px}
-.cmp figure{margin:0}.cmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#0c0c0c;display:block}
+.cmp figure{margin:0}.cmp .cf{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:10px;background:#0c0c0c}.cmp img{width:100%;height:100%;object-fit:cover;display:block}
+.pimg.al{touch-action:none;cursor:grab;margin:0 0 10px;user-select:none;-webkit-user-select:none}.pimg.al img{pointer-events:none}
+.gl{position:absolute;left:0;right:0;height:0;border-top:2px dashed #ffd24a;pointer-events:none}.gl em{position:absolute;right:6px;top:2px;font:600 11px Barlow,system-ui,sans-serif;color:#ffd24a;text-shadow:0 1px 2px #000}
+.gv{position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #ffd24a99;pointer-events:none}
 .cmp figcaption{font-size:13px;color:var(--mut);margin-top:4px;line-height:1.3}.cmp figcaption b{display:block;color:var(--ink);font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:20px}
 .banner{font-size:14px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0}
 .sw{font-size:16px;color:var(--ink);display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.sw span{flex:1}.sw small{display:block;color:var(--mut)}
@@ -695,7 +698,7 @@ function rmCell(n,reps,est){
 function renderMaxes(){
   const t0=dnum(today()),names=new Set(tracked());E.forEach(x=>{if(isLift(x)&&x.w!=null&&x.r.length&&t0-dnum(x.d)<=120)names.add(x.ex)});
   const rows=[],other=[];
-  for(const n of[...names].sort()){const est=estRM(n),has=est||testedRM(n,1)||testedRM(n,3);if(has)rows.push({n,est});else other.push(n)}
+  for(const n of[...names].sort()){const est=estRM(n),has=est||testedRM(n,1)||testedRM(n,3),kd=trackInfo(n).k;if(has||kd==='1RM'||kd==='RM')rows.push({n,est});else other.push(n)}
   const plan=new Set(EX.map(e=>e.n)),grp=n=>{const g=trackInfo(n).g;return g==='Other'&&plan.has(n)?'From your workouts':g},by={};rows.forEach(o=>(by[grp(o.n)]=by[grp(o.n)]||[]).push(o));
   let html=`<h2 class="sec">Maxes</h2><p class="small mut">A tested max shows for 30 days. After that, or if you never tested it, you get a range worked out from your recent sets. It moves as you log.</p>
   <div class="row2"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div>`;
@@ -787,7 +790,7 @@ async function saveNewPhotos(){
   try{for(let k=0;k<pnew.length;k++){const x=pnew[k];x.d=$('pd'+k).value||x.d;x.pose=$('pp'+k).value;
       await ptx('full','readwrite',st=>st.put({id:x.id,data:x.data}));const m={id:x.id,d:x.d,pose:x.pose,thumb:x.thumb,synced:0};await putMeta(m);P.push(m)}
     ls('lift_pose',pnew[pnew.length-1].pose);pSel=pnew[pnew.length-1].id;if(pFilter!=='all'&&pFilter!==pnew[pnew.length-1].pose)pFilter='all';
-    const n=pnew.length;pnew=[];closeSheet();renderAll();toast(n+' photo'+(n===1?'':'s')+' saved');syncPhotos();
+    const n=pnew.length;pnew=[];closeSheet();renderAll();toast(n+' photo'+(n===1?'':'s')+' saved');syncPhotos();centerAll(true);
   }catch(e){$('serr').textContent='Could not save. This phone may be out of storage, or private browsing is on.'}
 }
 async function syncPhotos(){
@@ -799,8 +802,10 @@ async function syncPhotos(){
   }catch(e){if(e.message==='Unknown action'&&pBack!==0){pBack=0;ls('lift_pback',0)}}
   syncPhotos.on=false;if(view==='weight'&&bodyTab==='photos'&&$('sheet').hidden)renderPhotos();
 }
-async function dropLocal(id){P=P.filter(x=>x.id!==id);try{await ptx('photos','readwrite',st=>st.delete(id));await ptx('full','readwrite',st=>st.delete(id))}catch(e){}}
-async function fullOf(x){let d=await getFull(x.id);if(!d&&x.synced){try{const r=await api({action:'getPhoto',id:x.id});d=r.data;await ptx('full','readwrite',st=>st.put({id:x.id,data:d}));if(!x.thumb){x.thumb=await shrink(d,360,.72);await putMeta(x)}}catch(e){}}return d||x.thumb||''}
+async function dropLocal(id){fullCache.delete(id);P=P.filter(x=>x.id!==id);try{await ptx('photos','readwrite',st=>st.delete(id));await ptx('full','readwrite',st=>st.delete(id))}catch(e){}}
+const fullCache=new Map();
+async function fullOf(x){if(fullCache.has(x.id))return fullCache.get(x.id);const d=await fullOf0(x);if(d&&d!==x.thumb){fullCache.set(x.id,d);if(!x.ar){try{const im=await loadImg(d);x.ar=im.naturalWidth/im.naturalHeight;await putMeta(x)}catch(e){}}}return d}
+async function fullOf0(x){let d=await getFull(x.id);if(!d&&x.synced){try{const r=await api({action:'getPhoto',id:x.id});d=r.data;await ptx('full','readwrite',st=>st.put({id:x.id,data:d}));if(!x.thumb){x.thumb=await shrink(d,360,.72);await putMeta(x)}}catch(e){}}return d||x.thumb||''}
 const pList=()=>P.filter(x=>pFilter==='all'||x.pose===pFilter).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1);
 function bwAt(d){const tr=bwTrend(),n=dnum(d),t=trendAt(tr,n),ex=tr.find(q=>q.n===n);return{t,w:ex?ex.w:null}}
 function weekOf(d){const n=dnum(d),by={};let cf=0;
@@ -808,43 +813,107 @@ function weekOf(d){const n=dnum(d),by={};let cf=0;
     const sc=(x.w||0)*1000+Math.max(...x.r);if(!by[x.ex]||sc>by[x.ex].sc)by[x.ex]={sc,x}}
   return{cf,lifts:Object.values(by).map(o=>o.x).sort((a,b)=>a.ex<b.ex?-1:1)}}
 const sgn=v=>(v>0?'+':v<0?'−':'')+fmt1(Math.abs(v));
-function renderPhotos(){
-  const L=pList(),v=$('v-weight'),poses=[...new Set(P.map(x=>x.pose))];
-  let k=L.findIndex(x=>x.id===pSel);if(k<0)k=L.length-1;const x=L[k];pSel=x?x.id:null;
-  const pend=P.filter(q=>!q.synced).length;
-  let html=bodySeg()+`<div class="row2" style="margin-top:10px"><button class="btn" data-photo="1">Add photos</button><button class="btn ghost" data-pcmp="1" ${L.length<2?'disabled':''}>Compare two</button></div>`;
-  if(P.length)html+=`<p class="banner">${pBack===1?(pend?`Backing up ${pend} photo${pend===1?'':'s'} to your Google Drive…`:'Backed up to a private folder in your Google Drive.'):'Saved on this phone only for now. Keep the originals in your camera roll until Drive backup is switched on.'}</p>`;
-  if(poses.length>1)html+=`<div class="chips">${[['all','All']].concat(poses.map(q=>[q,POSES[q]||q])).map(o=>`<button class="chip" data-pf="${o[0]}" aria-pressed="${pFilter===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
-  if(!x){v.innerHTML=html+`<section class="card"><h3 style="margin:0 0 6px;font-size:24px">${P.length?'No photos with this pose':'Start your timeline'}</h3><p class="mut" style="margin:0">Add progress photos from your camera roll, old ones included. Each one shows your trend weight that day and what you lifted that week, so you can flip back and see what changed.</p></section>`;return}
-  const first=L[0],prev=L[k-1],bw=bwAt(x.d),bf=bwAt(first.d),bp=prev?bwAt(prev.d):null,wk=weekOf(x.d);
-  const dlt=(a,b)=>a!=null&&b!=null?sgn(a-b):'–';
-  html+=`<section class="card"><div class="pimg" id="pimg"><img id="pbig" src="${x.thumb||''}" alt="${esc(POSES[x.pose]||x.pose)}, ${esc(nice(x.d))}">
-    <button class="pnav l" data-pstep="-1" aria-label="Older photo" ${k?'':'disabled'}>‹</button><button class="pnav r" data-pstep="1" aria-label="Newer photo" ${k<L.length-1?'':'disabled'}>›</button>
-    <div class="pcap"><b>${esc(nice(x.d))}, ${x.d.slice(0,4)}</b><span>${esc(POSES[x.pose]||x.pose)}<br>${k+1} of ${L.length}</span></div></div>
-  <div class="stats"><div><b>${bw.t!=null?fmt1(bw.t):'–'}</b>lb trend${bw.w!=null?', scale '+fmt1(bw.w):''}</div><div><b>${k?dlt(bw.t,bf.t):'–'}</b>${k?'lb since first photo':'first photo'}</div><div><b>${prev?dlt(bw.t,bp.t):'–'}</b>${prev?'lb in '+(dnum(x.d)-dnum(prev.d))+' days':'since previous'}</div></div>
+// Alignment: al = torso centre (x,y as fractions of the photo) and torso length s (fraction of photo height).
+// Every aligned photo is drawn with the torso centre at 50% / 42% of the frame and the torso 28% of the frame tall,
+// so flipping through them holds the body still.
+const AX=.5,AY=.42,AT=.28;
+function alStyle(x){if(!x.al||!x.ar)return'';const h=AT/x.al.s*100,w=h*x.ar*4/3;return`position:absolute;max-width:none;object-fit:fill;width:${w}%;height:${h}%;left:${AX*100-x.al.x*w}%;top:${AY*100-x.al.y*h}%`}
+let pPlay=null,poseP=null,pAuto=false;
+function poseModel(){return poseP||(poseP=(async()=>{const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',m=await import(V+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
+  return m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'IMAGE',numPoses:1})})().catch(e=>{poseP=null;throw e}))}
+async function autoAlign(x){
+  const d=await fullOf(x);if(!d)return false;const im=await loadImg(d),pl=await poseModel(),r=pl.detect(im),lm=r&&r.landmarks&&r.landmarks[0];if(!lm)return false;
+  const q=[11,12,23,24].map(i=>lm[i]);if(q.some(o=>!o||o.visibility!=null&&o.visibility<.4||o.y<0||o.y>1))return false;
+  const ar=im.naturalWidth/im.naturalHeight,sx=(q[0].x+q[1].x)/2,sy=(q[0].y+q[1].y)/2,hx=(q[2].x+q[3].x)/2,hy=(q[2].y+q[3].y)/2,sl=Math.hypot((hx-sx)*ar,hy-sy);
+  if(!(sl>.06))return false;x.ar=ar;x.al={x:(sx+hx)/2,y:(sy+hy)/2,s:sl};await putMeta(x);return true}
+async function centerAll(quiet){
+  if(pAuto)return;const todo=P.filter(x=>!x.al);if(!todo.length)return;pAuto=true;let ok=0,fail=0;
+  if(!quiet)toast('Finding you in '+todo.length+' photo'+(todo.length===1?'':'s')+'…');
+  try{await poseModel();for(const x of todo){try{(await autoAlign(x))?ok++:fail++}catch(e){fail++}}}catch(e){pAuto=false;if(!quiet)toast('Auto-centering could not load. Line photos up by hand instead.');return}
+  pAuto=false;if(view==='weight'&&bodyTab==='photos'&&$('sheet').hidden)renderPhotos();
+  if(!quiet||ok)toast(ok+' centered'+(fail?', '+fail+' need lining up by hand':''));
+}
+function photoInfo(x,L,k){
+  const first=L[0],prev=L[k-1],bw=bwAt(x.d),bf=bwAt(first.d),bp=prev?bwAt(prev.d):null,wk=weekOf(x.d),dlt=(a,b)=>a!=null&&b!=null?sgn(a-b):'–';
+  return`<div class="stats"><div><b>${bw.t!=null?fmt1(bw.t):'–'}</b>lb trend${bw.w!=null?', scale '+fmt1(bw.w):''}</div><div><b>${k?dlt(bw.t,bf.t):'–'}</b>${k?'lb since first photo':'first photo'}</div><div><b>${prev?dlt(bw.t,bp.t):'–'}</b>${prev?'lb in '+(dnum(x.d)-dnum(prev.d))+' days':'since previous'}</div></div>
   <h3 style="margin:16px 0 0;font-size:20px">That week</h3>
   ${wk.lifts.length||wk.cf?'':'<p class="mut small" style="margin:4px 0 0">No workouts logged in the 7 days up to this photo.</p>'}
   ${wk.cf?`<div class="hrow"><div class="t"><b>CrossFit</b></div><span class="tgt">${wk.cf} session${wk.cf===1?'':'s'}</span></div>`:''}
   ${wk.lifts.map(q=>`<div class="hrow"><div class="t"><b>${esc(q.ex)}</b></div><span class="tgt">${esc(q.w!=null?q.w+' × '+Math.max(...q.r):q.type==='max'&&q.day==='Time'?mmss(q.r[0]):Math.max(...q.r)+' reps')}</span></div>`).join('')}
-  <div class="inrow" style="margin-top:12px"><button class="mini" data-pedit="${esc(x.id)}">Change date or pose</button><button class="mini danger" data-pdel="${esc(x.id)}">Delete</button></div></section>
-  <div class="pstrip" id="pstrip">${L.map(q=>`<button data-psel="${esc(q.id)}" aria-pressed="${q.id===x.id}" aria-label="${esc(nice(q.d))}">${q.thumb?`<img src="${q.thumb}" alt="" loading="lazy">`:''}<small>${esc(q.d.slice(5).replace('-','/'))}</small></button>`).join('')}</div>`;
-  v.innerHTML=html;
-  const id=x.id;fullOf(x).then(d=>{const im=$('pbig');if(im&&pSel===id&&d)im.src=d});
-  const cur=v.querySelector('.pstrip [aria-pressed=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'});
+  <div class="inrow" style="margin-top:12px"><button class="mini" data-palign="${esc(x.id)}">${x.al?'Adjust centering':'Line it up'}</button><button class="mini" data-pedit="${esc(x.id)}">Change date or pose</button><button class="mini danger" data-pdel="${esc(x.id)}">Delete</button></div>`}
+function renderPhotos(){
+  const L=pList(),v=$('v-weight'),poses=[...new Set(P.map(x=>x.pose))];
+  let k=L.findIndex(x=>x.id===pSel);if(k<0)k=L.length-1;const x=L[k];pSel=x?x.id:null;
+  const pend=P.filter(q=>!q.synced).length,loose=P.filter(q=>!q.al).length;
+  let html=bodySeg()+`<div class="row2" style="margin-top:10px"><button class="btn" data-photo="1">Add photos</button><button class="btn ghost" data-pcmp="1" ${L.length<2?'disabled':''}>Compare two</button></div>`;
+  if(P.length)html+=`<p class="banner">${pBack===1?(pend?`Backing up ${pend} photo${pend===1?'':'s'} to your Google Drive…`:'Backed up to a private folder in your Google Drive.'):'Saved on this phone only for now. Keep the originals in your camera roll until Drive backup is switched on.'}</p>`;
+  if(loose)html+=`<p class="banner">${loose} photo${loose===1?" isn't":"s aren't"} centered yet, so ${loose===1?'it jumps':'they jump'} around when you flip through. <button class="mini" data-pauto="1" style="margin-left:4px">Center ${loose===1?'it':'them'}</button></p>`;
+  if(poses.length>1)html+=`<div class="chips">${[['all','All']].concat(poses.map(q=>[q,POSES[q]||q])).map(o=>`<button class="chip" data-pf="${o[0]}" aria-pressed="${pFilter===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
+  if(!x){v.innerHTML=html+`<section class="card"><h3 style="margin:0 0 6px;font-size:24px">${P.length?'No photos with this pose':'Start your timeline'}</h3><p class="mut" style="margin:0">Add progress photos from your camera roll, old ones included. Each one shows your trend weight that day and what you lifted that week, so you can flip back and see what changed.</p></section>`;return}
+  html+=`<section class="card"><div class="pimg" id="pimg"><img id="pbig" alt="">
+    <button class="pnav l" data-pstep="-1" aria-label="Older photo">‹</button><button class="pnav r" data-pstep="1" aria-label="Newer photo">›</button>
+    <div class="pcap"><b id="pcd"></b><span id="pcs"></span></div></div>
+  <button class="btn ghost wide" data-pplay="1" id="pplay" ${L.length<2?'disabled':''} style="margin-bottom:12px">Play timelapse</button>
+  <div id="pinfo"></div></section>
+  <div class="pstrip" id="pstrip">${L.map(q=>`<button data-psel="${esc(q.id)}" aria-label="${esc(nice(q.d))}">${q.thumb?`<img src="${q.thumb}" alt="" loading="lazy">`:''}<small>${esc(q.d.slice(5).replace('-','/'))}</small></button>`).join('')}</div>`;
+  v.innerHTML=html;paintPhoto(true);
   const box=$('pimg');let sx=null;box.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX},{passive:true});
   box.addEventListener('touchend',ev=>{if(sx==null)return;const dx=ev.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)stepPhoto(dx<0?1:-1)},{passive:true});
-  L.filter(q=>!q.thumb&&q.synced).slice(0,4).forEach(q=>fullOf(q).then(()=>{if(q.thumb&&pSel===id&&view==='weight'&&bodyTab==='photos'&&$('sheet').hidden)renderPhotos()}));
+  const id=x.id;L.filter(q=>!q.thumb&&q.synced).slice(0,4).forEach(q=>fullOf(q).then(()=>{if(q.thumb&&pSel===id&&view==='weight'&&bodyTab==='photos'&&$('sheet').hidden)renderPhotos()}));
+  (async()=>{for(const q of L.slice().reverse()){if(view!=='weight'||bodyTab!=='photos')break;await fullOf(q)}})();
 }
-function stepPhoto(dv){const L=pList(),k=L.findIndex(x=>x.id===pSel),n=L[k+dv];if(n){pSel=n.id;const y=window.scrollY;renderPhotos();window.scrollTo(0,y)}}
+// Swap the photo in place (no rebuild) so quick taps and the timelapse don't flicker.
+function paintPhoto(info){
+  const L=pList(),k=L.findIndex(q=>q.id===pSel),x=L[k],im=$('pbig');if(!x||!im)return;
+  im.style.cssText=alStyle(x);im.src=fullCache.get(x.id)||x.thumb||'';im.alt=(POSES[x.pose]||x.pose)+', '+nice(x.d);
+  $('pcd').textContent=nice(x.d)+', '+x.d.slice(0,4);$('pcs').innerHTML=esc(POSES[x.pose]||x.pose)+'<br>'+(k+1)+' of '+L.length;
+  const nv=document.querySelectorAll('#pimg .pnav');nv[0].disabled=!k;nv[1].disabled=k>=L.length-1;
+  document.querySelectorAll('#pstrip button').forEach(b=>{const on=b.dataset.psel===x.id;b.setAttribute('aria-pressed',on);if(on&&!pPlay)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(info)$('pinfo').innerHTML=photoInfo(x,L,k);
+  if(!fullCache.has(x.id)){const id=x.id;fullOf(x).then(d=>{const i2=$('pbig');if(i2&&pSel===id&&d){i2.style.cssText=alStyle(x);i2.src=d}})}
+}
+function stepPhoto(dv){const L=pList(),k=L.findIndex(x=>x.id===pSel),n=L[k+dv];if(n){pSel=n.id;paintPhoto(true)}}
+function stopPlay(){if(pPlay){clearInterval(pPlay);pPlay=null;const b=$('pplay');if(b)b.textContent='Play timelapse';paintPhoto(true)}}
+async function playPhotos(){
+  if(pPlay){stopPlay();return}const L=pList();if(L.length<2)return;const b=$('pplay');b.textContent='Loading…';
+  for(const q of L)await fullOf(q);if(!$('pplay')||pPlay)return;
+  let k=L.findIndex(x=>x.id===pSel);if(k>=L.length-1)k=-1;b.textContent='Stop';
+  const go=()=>{k++;if(k>=L.length||!$('pbig')){stopPlay();return}pSel=L[k].id;paintPhoto(false)};go();pPlay=setInterval(go,450);
+}
+// Line a photo up by hand: shoulders on the top line, hips on the bottom line.
+let AL=null;
+async function alignSheet(id){
+  const x=P.find(q=>q.id===id);if(!x)return;stopPlay();const d=await fullOf(x);if(!d)return;if(!x.ar){const im=await loadImg(d);x.ar=im.naturalWidth/im.naturalHeight}
+  const fr=x.ar*4/3;let k,ox,oy;
+  if(x.al){k=AT/x.al.s;ox=AX-x.al.x*k*fr;oy=AY-x.al.y*k}else{k=fr>=1?1/fr:1;ox=(1-k*fr)/2;oy=(1-k)/2}
+  AL={id,k,ox,oy,fr};
+  openSheet(`<h2>Line it up</h2><p class="small mut" style="margin-top:-6px">Drag the photo and use Zoom until your shoulders sit on the top line and your hips on the bottom line. Photos lined up the same way hold still when you flip through.</p>
+  <div class="pimg al" id="abox"><img id="aimg" src="${d}" alt="" draggable="false"><i class="gl" style="top:${(AY-AT/2)*100}%"><em>shoulders</em></i><i class="gl" style="top:${(AY+AT/2)*100}%"><em>hips</em></i><i class="gv"></i></div>
+  <label for="azoom">Zoom</label><input type="range" id="azoom" min="-1.2" max="1.6" step="0.005" value="${Math.log(k)}" style="width:100%;height:36px;accent-color:var(--red)">
+  <p id="serr"></p><div class="row2"><button class="btn" type="button" data-asave="1">Save</button><button class="btn ghost" type="button" data-aauto="1">Try auto</button></div><button class="btn ghost wide" type="button" data-close="1" style="margin-top:8px">Cancel</button>`);
+  const box=$('abox'),img=$('aimg'),put=()=>{img.style.cssText=`position:absolute;max-width:none;object-fit:fill;width:${AL.k*AL.fr*100}%;height:${AL.k*100}%;left:${AL.ox*100}%;top:${AL.oy*100}%`};
+  const zoom=nk=>{nk=Math.max(.3,Math.min(5,nk));const px=(AX-AL.ox)/(AL.k*AL.fr),py=(AY-AL.oy)/AL.k;AL.k=nk;AL.ox=AX-px*nk*AL.fr;AL.oy=AY-py*nk;put()};
+  put();$('azoom').addEventListener('input',ev=>zoom(Math.exp(Number(ev.target.value))));
+  const pts=new Map();let pd=0,pk=0;
+  box.addEventListener('pointerdown',ev=>{box.setPointerCapture(ev.pointerId);pts.set(ev.pointerId,[ev.clientX,ev.clientY]);if(pts.size===2){const a=[...pts.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);pk=AL.k}});
+  box.addEventListener('pointermove',ev=>{const o=pts.get(ev.pointerId);if(!o)return;const r=box.getBoundingClientRect();
+    if(pts.size===1){AL.ox+=(ev.clientX-o[0])/r.width;AL.oy+=(ev.clientY-o[1])/r.height;put()}
+    pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
+    if(pts.size===2&&pd){const a=[...pts.values()];zoom(pk*Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/pd);$('azoom').value=Math.log(AL.k)}});
+  const up=ev=>{pts.delete(ev.pointerId);pd=0};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+}
+async function alignSave(){const x=AL&&P.find(q=>q.id===AL.id);if(!x)return;x.al={x:(AX-AL.ox)/(AL.k*AL.fr),y:(AY-AL.oy)/AL.k,s:AT/AL.k,m:1};await putMeta(x);AL=null;closeSheet();renderAll()}
+async function alignAuto(){const x=AL&&P.find(q=>q.id===AL.id);if(!x)return;$('serr').textContent='Looking for your shoulders and hips…';
+  try{if(await autoAlign(x)){const id=x.id;AL=null;hideSheet();renderAll();toast('Centered');return}$('serr').textContent="Couldn't find shoulders and hips in this one. Line it up by hand."}catch(e){$('serr').textContent='Auto-centering could not load. Line it up by hand.'}}
 function compareSheet(){
   const L=pList();if(L.length<2)return;const cur=L.find(x=>x.id===pSel)||L[L.length-1];
   const opt=sel=>L.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(nice(x.d))} ${x.d.slice(0,4)}${pFilter==='all'?' · '+esc(POSES[x.pose]||x.pose):''}</option>`).join('');
   const b0=cur===L[0]?(L.slice().reverse().find(x=>x.pose===cur.pose&&x!==cur)||L[L.length-1]):cur,a0=cur===L[0]?cur:(L.find(x=>x.pose===cur.pose&&x!==cur&&x.d<=cur.d)||L[0]);
   openSheet(`<h2>Compare</h2><div class="fgrid"><div><label for="ca">Before</label><select class="field" id="ca">${opt(a0.id)}</select></div><div><label for="cb">After</label><select class="field" id="cb">${opt(b0.id)}</select></div></div>
-  <div class="cmp"><figure><img id="cia" alt="Before"><figcaption id="cca"></figcaption></figure><figure><img id="cib" alt="After"><figcaption id="ccb"></figcaption></figure></div>
+  <div class="cmp"><figure><div class="cf"><img id="cia" alt="Before"></div><figcaption id="cca"></figcaption></figure><figure><div class="cf"><img id="cib" alt="After"></div><figcaption id="ccb"></figcaption></figure></div>
   <div class="stats" id="cst"></div><p></p><button class="btn ghost wide" type="button" data-close="1">Close</button>`);
   const upd=()=>{const a=P.find(x=>x.id===$('ca').value),b=P.find(x=>x.id===$('cb').value);if(!a||!b)return;const wa=bwAt(a.d),wb=bwAt(b.d),days=dnum(b.d)-dnum(a.d);
-    [['a',a,wa],['b',b,wb]].forEach(([q,x,w])=>{const im=$('ci'+q);im.src=x.thumb||'';fullOf(x).then(d=>{if(d&&$('c'+q).value===x.id)im.src=d});$('cc'+q).innerHTML=`<b>${esc(nice(x.d))} ${x.d.slice(0,4)}</b>${w.t!=null?fmt1(w.t)+' lb trend':'No weigh-in near this date'}`});
+    [['a',a,wa],['b',b,wb]].forEach(([q,x,w])=>{const im=$('ci'+q);im.style.cssText=alStyle(x);im.src=fullCache.get(x.id)||x.thumb||'';fullOf(x).then(d=>{if(d&&$('c'+q)&&$('c'+q).value===x.id){im.style.cssText=alStyle(x);im.src=d}});$('cc'+q).innerHTML=`<b>${esc(nice(x.d))} ${x.d.slice(0,4)}</b>${w.t!=null?fmt1(w.t)+' lb trend':'No weigh-in near this date'}`});
     $('cst').innerHTML=`<div><b>${Math.abs(days)}</b>days apart</div><div><b>${wa.t!=null&&wb.t!=null?sgn(wb.t-wa.t):'–'}</b>lb change</div><div><b>${wa.t!=null&&wb.t!=null&&days?sgn((wb.t-wa.t)/days*7):'–'}</b>lb a week</div>`};
   $('ca').addEventListener('change',upd);$('cb').addEventListener('change',upd);upd();
 }
@@ -910,7 +979,7 @@ function contrib(x){
 function loadFor(n0,n1){const out={};MUS.forEach(m=>out[m]={l:0,c:0});for(const x of E){const n=dnum(x.d);if(n<n0||n>n1)continue;const c=contrib(x);if(!c)continue;for(const k in c)if(out[k])out[k][x.type==='cf'?'c':'l']+=c[k]}return out}
 function recoveryNote(day){
   const t0=dnum(today()),ld=loadFor(t0-1,t0),prim=new Set();EX.filter(e=>e.d===day).forEach(e=>{const m=musclesFor(e.n)||{};for(const k in m)if(m[k]>=1)prim.add(k)});
-  const hot=[...prim].filter(k=>ld[k].l+ld[k].c>=4);return hot.length?`Heads up: ${hot.join(' and ').toLowerCase()} took ${hot.map(k=>'about '+Math.round(ld[k].l+ld[k].c)+' sets').join(' and ')} in the last 2 days. Go lighter or pick another day if still sore.`:'';
+  const hot=[...prim].filter(k=>ld[k].l+ld[k].c>=4);return hot.length?`Heads up: ${hot.map(k=>k.toLowerCase()+' ('+Math.round(ld[k].l+ld[k].c)+' sets)').join(', ')} worked in the last 2 days. Go lighter or pick another day if still sore.`:'';
 }
 function cfSummary(x){const p=parseWod(x.text,x.r[1]),top=Object.entries(p.load).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0]+' '+half(e[1]));return top.length?top.join(' · '):'No movements recognized'}
 function cfRow(x){return `<div class="hrow"><div class="t"><b>CrossFit<span class="tag">${esc(nice(x.d))}</span></b><span>${x.r[0]?esc(x.r[0])+' min · ':''}${esc(cfSummary(x))}</span></div><button class="mini" data-cfedit="${esc(x.id)}">Edit</button><button class="mini danger" data-del="${esc(x.id)}">Delete</button></div>`}
@@ -1007,7 +1076,7 @@ function renderProgress(){
 function hashFor(v,p){return v==='train'&&p?'#day-'+p:'#'+v}
 function go(v,p){history.pushState({v,p:p||null},'',hashFor(v,p));preview=p||null;showView(v)}
 function setView(v){go(v,null)}
-function showView(v){view=v;VIEWS.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='progress'&&b.dataset.v==='maxes')?'page':'false'));renderAll();window.scrollTo(0,0)}
+function showView(v){if(pPlay){clearInterval(pPlay);pPlay=null}view=v;VIEWS.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='progress'&&b.dataset.v==='maxes')?'page':'false'));renderAll();window.scrollTo(0,0)}
 function renderAll(){
   wake();$('clock').hidden=!active;$('wbar').hidden=!active;$('htitle').textContent=active?(DAYS[active.day]?'Day '+active.day:'Custom'):'Home Lifting';
   if(view==='train')renderTrain();else if(view==='maxes')renderMaxes();else if(view==='history')renderHistory();else if(view==='load')renderLoad();else if(view==='weight')renderWeight();else renderProgress();
@@ -1057,8 +1126,13 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.body){bodyTab=t.dataset.body;ls('lift_body',bodyTab);renderWeight()}
   else if(t.dataset.photo){if(!$('sheet').hidden)hideSheet();if(view!=='weight'||bodyTab!=='photos'){bodyTab='photos';ls('lift_body',bodyTab);if(view!=='weight')setView('weight');else renderWeight()}$('pfile').click()}
   else if(t.dataset.psave)saveNewPhotos();
-  else if(t.dataset.pstep)stepPhoto(Number(t.dataset.pstep));
-  else if(t.dataset.psel){pSel=t.dataset.psel;const y=window.scrollY;renderPhotos();window.scrollTo(0,y)}
+  else if(t.dataset.pstep){stopPlay();stepPhoto(Number(t.dataset.pstep))}
+  else if(t.dataset.psel){stopPlay();pSel=t.dataset.psel;paintPhoto(true)}
+  else if(t.dataset.pplay)playPhotos();
+  else if(t.dataset.pauto)centerAll(false);
+  else if(t.dataset.palign)alignSheet(t.dataset.palign);
+  else if(t.dataset.asave)alignSave();
+  else if(t.dataset.aauto)alignAuto();
   else if(t.dataset.pf){pFilter=t.dataset.pf;ls('lift_pf',pFilter);pSel=null;renderPhotos()}
   else if(t.dataset.pcmp)compareSheet();
   else if(t.dataset.pedit)photoEdit(t.dataset.pedit);
