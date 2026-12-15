@@ -165,6 +165,7 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 #sheet{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 #sheet .pane{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 #sheet h2{margin:0 0 10px;font-size:28px}
+input[type=date].field{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:left}input[type=date].field::-webkit-date-and-time-value{text-align:left;margin:0}.fgrid>div,.bwrow>div{min-width:0}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .fgrid .full{grid-column:1/-1}
 .fgrid .field{margin:0}
@@ -503,7 +504,7 @@ function renderMaxes(){
 /* ---------- BODY WEIGHT ---------- */
 function bwTrend(){let t=null,pn=0;return E.filter(x=>x.type==='bw'&&x.w>0).sort((a,b)=>a.d<b.d?-1:1).map(x=>{const n=dnum(x.d);if(t==null)t=x.w;else t+=(1-Math.pow(0.9,Math.max(1,n-pn)))*(x.w-t);pn=n;return{id:x.id,d:x.d,n,w:x.w,t}})}
 function trendAt(tr,n){let v=null;for(const p of tr){if(p.n<=n)v=p.t;else break}return v}
-function bwRate(tr){if(tr.length<2)return null;const l=tr[tr.length-1],span=l.n-tr[0].n;if(span<3)return null;const r=trendAt(tr,l.n-7);return r!=null?l.t-r:(l.t-tr[0].t)/span*7}
+function bwRate(tr){if(tr.length<2)return null;const l=tr[tr.length-1],span=l.n-tr[0].n;if(span<3)return null;const r14=trendAt(tr,l.n-14);if(r14!=null)return (l.t-r14)/2;const r=trendAt(tr,l.n-7);return r!=null?l.t-r:(l.t-tr[0].t)/span*7}
 function saveBW(d,w){
   if(!(w>50&&w<600)){toast('Enter your weight in lb');return}
   const y={id:'bw-'+d,d,day:'BW',ex:'Body Weight',w:Math.round(w*10)/10,r:[],s:'',type:'bw'};
