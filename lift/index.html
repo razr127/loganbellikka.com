@@ -819,11 +819,11 @@ const sgn=v=>(v>0?'+':v<0?'−':'')+fmt1(Math.abs(v));
 // The shared torso size is picked so no photo ends up smaller than it would filling the frame on its own (capped so heads stay in).
 const AX=.5;
 // One framing for every photo, worked out from the set so the scale never changes between poses.
-// Top of frame: just above the head (1.2 torso lengths above the torso centre), tighter only if most photos crop the head.
+// Top of frame: just above the head (1.45 torso lengths above the torso centre; the top of the head is about 1.27), tighter only if most photos crop the head.
 // Bottom of frame: where the photos end, ignoring the tightest tenth so one odd crop can't zoom everything in.
 function framing(){const A=P.filter(x=>x.al&&x.al.s>0);if(!A.length)return{T:.3,Y:.46};
   const up0=A.map(x=>x.al.y/x.al.s).sort((a,b)=>a-b),dn0=A.map(x=>(1-x.al.y)/x.al.s).sort((a,b)=>a-b);
-  const up=Math.min(1.2,Math.max(.6,up0[Math.floor(up0.length/2)])),dn=Math.max(.55,dn0[Math.floor(dn0.length*.1)]),T=Math.max(.15,Math.min(.5,1/(up+dn)));return{T,Y:Math.max(.2,Math.min(.75,up*T))}}
+  const up=Math.min(1.45,Math.max(.6,up0[Math.floor(up0.length/2)])),dn=Math.max(.55,dn0[Math.floor(dn0.length*.1)]),T=Math.max(.15,Math.min(.5,1/(up+dn)));return{T,Y:Math.max(.2,Math.min(.75,up*T))}}
 function alStyle(x){if(!x.al||!x.ar)return'';const f=framing(),h=f.T/x.al.s*100,w=h*x.ar*4/3;return`position:absolute;max-width:none;object-fit:fill;width:${w}%;height:${h}%;left:${AX*100-x.al.x*w}%;top:${f.Y*100-x.al.y*h}%`}
 let pPlay=null,poseP=null,pAuto=false;
 function poseModel(){return poseP||(poseP=(async()=>{const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',m=await import(V+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
