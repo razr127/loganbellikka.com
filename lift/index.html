@@ -941,49 +941,37 @@ $('pfile').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.targe
 
 /* ---------- TRAINING LOAD ---------- */
 const GH='Glutes & hams',MUS=['Chest','Back','Shoulders','Biceps','Triceps','Core','Quads',GH];
-const MM=[
-[/wrist|double.?under|single.?under|jump rope/,{}],
-[/dead ?hang/,{Back:.25}],
-[/(\d+\s*(m|meters?|cals?|calories?)\b\W*row)|\brow\s*\d|\browing\b|\brower\b/,{Back:.3,Quads:.3}],
-[/\brun|\bjog|\bbike|assault|echo|ski.?erg|\bski\b|sprint/,{Quads:.3,[GH]:.2}],
-[/muscle.?up/,{Back:1,Triceps:1,Chest:.5,Biceps:.5,Shoulders:.5}],
-[/hand.?stand|hspu|wall.?walk|pike push/,{Shoulders:1,Triceps:.5,Core:.5}],
-[/toes?.?(to|2).?bar|\bt2b|\bttb|sit.?up|\bv.?up|leg raise|knee raise|knees.?to|plank|hollow|\bl.?sit|ghd|ab.?wheel|crunch/,{Core:1}],
-[/thruster|wall.?ball/,{Quads:1,Shoulders:.5,[GH]:.5}],
-[/clean (and|&|\+) jerk/,{[GH]:1,Quads:.5,Shoulders:.5,Back:.5}],
-[/snatch/,{[GH]:1,Quads:.5,Shoulders:.5,Back:.5}],
-[/clean/,{[GH]:1,Quads:.5,Back:.5}],
-[/overhead squat|\bohs\b/,{Quads:1,Shoulders:.5,Core:.5}],
-[/leg press/,{Quads:1,[GH]:.5}],
-[/close.?grip/,{Triceps:1,Chest:.5}],
-[/skull|tricep|push.?down/,{Triceps:1}],
-[/rear delt|face pull|reverse fly/,{Shoulders:1,Back:.5}],
-[/lateral raise|front raise|lat raise/,{Shoulders:1}],
-[/bench|floor press|incline.*press|chest press|push.?up|\bfly/,{Chest:1,Triceps:.5,Shoulders:.5}],
-[/\bdips?\b/,{Triceps:1,Chest:.5,Shoulders:.5}],
-[/burpee/,{Chest:.5,Quads:.5,Shoulders:.25,Core:.25}],
-[/press|jerk/,{Shoulders:1,Triceps:.5}],
-[/curl/,{Biceps:1}],
-[/pull.?up|chin.?up|chest.?to.?bar|\bc2b|rope climb|lat pull|\brows?\b/,{Back:1,Biceps:.5}],
-[/deadlift|\brdl|good morning|swing|hip thrust|glute|hamstring/,{[GH]:1,Back:.5}],
-[/squat|lunge|step.?up|box jump|pistol|wall sit|sled/,{Quads:1,[GH]:.5}],
-[/carry|farmer|sandbag/,{Back:.5,Core:.5}]];
-function musclesFor(name){const t=String(name).toLowerCase();for(const [re,m] of MM)if(re.test(t))return m;return null}
+// CrossFit estimating rules. Defaults are built in; cf-rules.json on the site overrides them so the rules can be tuned without touching this page.
+const RULES0={"v":2,"updated":"2026-12-15","how":"Rules the /lift page uses to turn pasted CrossFit text into hard-set equivalents per muscle. move: [regex (matched against the lowercased line, first match wins), {muscle: share}, reps that equal one hard set, optional 'erg' for machines/running]. A line's sets = reps x rounds / reps-per-set, capped at 6. Erg lines use erg.cal / erg.m (calories or metres that equal one set). mods multiply reps-per-set when the line contains the word. loaded applies when the line names a weight and the movement's reps-per-set is 20 or more (bodyweight squats, lunges, step-ups, sit-ups). Muscles: Chest, Back, Shoulders, Biceps, Triceps, Core, Quads, Glutes & hams. Bump v and add a log line on every change.","erg":{"cal":30,"m":800},"mods":{"strict":0.72,"weighted":0.72,"deficit":0.72,"kipping":1.5,"butterfly":1.5,"banded":1.5,"jumping":1.5},"loaded":0.5,"move":[["wrist|double.?under|single.?under|jump rope",{}],["dead ?hang",{"Back":0.25},15],["(\\d+\\s*(m|meters?|cals?|calories?)\\b\\W*row)|\\brow\\s*\\d|\\browing\\b|\\brower\\b",{"Back":0.2,"Quads":0.2},15,"erg"],["\\brun|\\bjog|\\bbike|assault|echo|ski.?erg|\\bski\\b|sprint",{"Quads":0.3,"Glutes & hams":0.2},15,"erg"],["muscle.?up",{"Back":1,"Triceps":1,"Chest":0.5,"Biceps":0.5,"Shoulders":0.5},5],["hand.?stand|hspu|wall.?walk|pike push",{"Shoulders":1,"Triceps":0.5,"Core":0.5},8],["toes?.?(to|2).?bar|\\bt2b|\\bttb|leg raise|knee raise|knees.?to|\\bl.?sit|ghd|ab.?wheel",{"Core":1},12],["sit.?up|\\bv.?up|plank|hollow|crunch",{"Core":1},20],["wall.?ball",{"Quads":1,"Shoulders":0.5,"Glutes & hams":0.5},15],["thruster",{"Quads":1,"Shoulders":0.5,"Glutes & hams":0.5},12],["clean (and|&|\\+) jerk",{"Glutes & hams":1,"Quads":0.5,"Shoulders":0.5,"Back":0.5},10],["snatch",{"Glutes & hams":1,"Quads":0.5,"Shoulders":0.5,"Back":0.5},10],["clean",{"Glutes & hams":1,"Quads":0.5,"Back":0.5},10],["overhead squat|\\bohs\\b",{"Quads":1,"Shoulders":0.5,"Core":0.5},8],["leg press",{"Quads":1,"Glutes & hams":0.5},10],["close.?grip",{"Triceps":1,"Chest":0.5},10],["skull|tricep|push.?down",{"Triceps":1},12],["rear delt|face pull|reverse fly",{"Shoulders":1,"Back":0.5},15],["lateral raise|front raise|lat raise",{"Shoulders":1},15],["burpee",{"Chest":0.5,"Quads":0.5,"Shoulders":0.25,"Core":0.25},25],["push.?up",{"Chest":1,"Triceps":0.5,"Shoulders":0.5},15],["bench|floor press|incline.*press|chest press|\\bfly",{"Chest":1,"Triceps":0.5,"Shoulders":0.5},10],["\\bdips?\\b",{"Triceps":1,"Chest":0.5,"Shoulders":0.5},8],["press|jerk",{"Shoulders":1,"Triceps":0.5},8],["curl",{"Biceps":1},12],["rope climb|legless",{"Back":1,"Biceps":0.5},3],["pull.?up|chin.?up|chest.?to.?bar|\\bc2b|lat pull|\\brows?\\b",{"Back":1,"Biceps":0.5},11],["swing",{"Glutes & hams":1,"Back":0.5},15],["deadlift|\\brdl|good morning|hip thrust|glute|hamstring",{"Glutes & hams":1,"Back":0.5},10],["pistol",{"Quads":1,"Glutes & hams":0.5},8],["squat|lunge|step.?up|box jump|wall sit|sled",{"Quads":1,"Glutes & hams":0.5},20],["carry|farmer|sandbag",{"Back":0.5,"Core":0.5},15]],"log":[{"d":"2026-12-15","why":"Reps-per-set now depends on the movement. Strict pull-ups were undercounted (24 reps read as 1.6 sets) and rowing overcounted (96 cal gave more back than the pull-ups and made quads the top muscle). Rowing and running now count by calories or metres at a low weight; strict gymnastics counts more; burpees less."}]};
+let RULES=RULES0,MM=[];
+function useRules(R){const mm=R.move.map(r=>[new RegExp(r[0]),r[1]||{},r[2]||15,r[3]==='erg']);if(!mm.length)throw new Error('empty');MM=mm;RULES=R}
+try{const c=ls('lift_rules');useRules(c&&c.v>=RULES0.v?c:RULES0)}catch(e){useRules(RULES0)}
+function loadRules(){fetch('cf-rules.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(R=>{if(!R||!(R.v>=RULES0.v)||R.v===RULES.v&&R.updated===RULES.updated)return;useRules(R);ls('lift_rules',R);renderAll()}).catch(()=>{})}
+function ruleFor(name){const t=String(name).toLowerCase();for(const r of MM)if(r[0].test(t))return r;return null}
+function musclesFor(name){const r=ruleFor(name);return r?r[1]:null}
 // Estimate "hard set" equivalents per muscle from pasted workout text.
 function parseWod(text,effort){
-  const eff=[1,.75,1,1.25][effort||2]||1,load={},found=[];let mult=1,scheme=0;
+  const eff=[1,.75,1,1.25][effort||2]||1,load={},found=[],missed=[];let mult=1,scheme=0;
   for(const raw of String(text||'').split(/\n+/)){let l=raw.trim().toLowerCase(),m;if(!l)continue;
     if(/^\d+(\s*[-–]\s*\d+)+$/.test(l)){scheme=l.split(/[-–]/).reduce((a,b)=>a+ +b,0);mult=1;continue}
-    if(m=/(\d+)\s*(rounds?|rft|sets)\b/.exec(l)){mult=Math.min(10,+m[1]);scheme=0;l=l.replace(m[0],' ')}
+    let hdr=1;if(m=/(\d+)\s*(rounds?|rft|sets)\b/.exec(l)){mult=Math.min(10,+m[1]);scheme=0;l=l.replace(m[0],' ')}
     else if(m=/amrap\D{0,10}(\d+)|(\d+)\D{0,6}amrap/.exec(l)){mult=Math.max(1,Math.round(+(m[1]||m[2])/5));scheme=0;l=l.replace(m[0],' ')}
     else if(m=/emom\D{0,10}(\d+)|(\d+)\D{0,8}e\d*mom/.exec(l)){mult=Math.max(1,Math.round(+(m[1]||m[2])/3));scheme=0;l=l.replace(m[0],' ')}
-    const mm=musclesFor(l);if(!mm||!Object.keys(mm).length)continue;let sets;
+    else hdr=0;
+    const rule=ruleFor(l);if(!rule){if(!hdr&&/[a-z]{4}/.test(l)&&/\d/.test(l)&&!/^\*|target|rest|score|time cap|minute|\bmin\b|buil[dt]|for time|notes?\b/.test(l))missed.push(raw.trim());continue}
+    const mm=rule[1];if(!Object.keys(mm).length)continue;let sets;
     if(m=/(\d+)\s*x\s*(\d+)/.exec(l))sets=Math.min(8,+m[1]);
-    else{const erg=/\d\s*(m|meters?|cals?|calories?|mi|miles?|km)\b/.test(l),rm=/(\d+)\s+(?!(?:m|meters?|ft|lb|lbs|kg|cals?|min|sec|inch|in)\b)[a-z]/.exec(l);
-      sets=Math.min(5,Math.max(.5,(erg?15:scheme||(rm?+rm[1]:10))*mult/15))}
+    else if(rule[3]){const E=RULES.erg||{cal:30,m:800};let amt=.5;
+      if(m=/(\d+(?:\.\d+)?)\s*(cals?|calories?)\b/.exec(l))amt=+m[1]/E.cal;else if(m=/(\d+(?:\.\d+)?)\s*(mi|miles?)\b/.exec(l))amt=+m[1]*1609/E.m;else if(m=/(\d+(?:\.\d+)?)\s*km\b/.exec(l))amt=+m[1]*1000/E.m;else if(m=/(\d+)\s*(m|meters?)\b/.exec(l))amt=+m[1]/E.m;
+      sets=Math.min(6,Math.max(.25,amt*mult))}
+    else{let rps=rule[2];const md=RULES.mods||{};for(const w in md)if(l.includes(w))rps*=md[w];
+      if(rule[2]>=20&&/\d\s*(lb|lbs|#|kg)\b|@/.test(l))rps*=RULES.loaded||1;
+      const rm=/(\d+)\s+(?!(?:m|meters?|ft|lb|lbs|kg|cals?|min|sec|inch|in)\b)[a-z]/.exec(l);
+      sets=Math.min(6,Math.max(.25,(scheme||(rm?+rm[1]:10))*mult/rps))}
     sets*=eff;for(const k in mm)load[k]=(load[k]||0)+mm[k]*sets;found.push(raw.trim())}
-  return{load,found};
+  return{load,found,missed};
 }
+
 function contrib(x){
   if(x.type==='cf')return parseWod(x.text,x.r[1]).load;
   if(!isLift(x))return null;const mm=musclesFor(x.ex);if(!mm)return null;
@@ -1004,7 +992,7 @@ function cfSheet(x){
   <div class="full"><label for="cfe">How hard was it</label><select class="field" id="cfe">${[[1,'Easy or scaled down'],[2,'Normal'],[3,'Brutal']].map(o=>`<option value="${o[0]}" ${(x?x.r[1]:2)==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
   <div class="full card" style="margin:0;background:var(--soft)"><div class="small mut">Estimated sets</div><div id="cfp" style="font-weight:600">Paste a workout to see the estimate</div></div>
   <p id="serr" class="full"></p><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button></form>`);
-  const prev=()=>{const t=$('cft').value;$('cfp').textContent=t.trim()?cfSummary({text:t,r:[0,+$('cfe').value]}):'Paste a workout to see the estimate'};
+  const prev=()=>{const t=$('cft').value;if(!t.trim()){$('cfp').textContent='Paste a workout to see the estimate';return}const ms=parseWod(t,+$('cfe').value).missed;$('cfp').innerHTML=esc(cfSummary({text:t,r:[0,+$('cfe').value]}))+(ms.length?`<div class="small" style="font-weight:400;color:var(--mut);margin-top:4px">Not counted: ${esc(ms.join('; '))}</div>`:'')};
   $('cft').addEventListener('input',prev);$('cfe').addEventListener('change',prev);prev();
   $('cff').addEventListener('submit',ev=>{ev.preventDefault();const text=$('cft').value.trim();if(!text){$('serr').textContent='Paste or type the workout.';return}
     const y={id:x?x.id:'cf-'+uid(),d:$('cfd').value||today(),day:'CF',ex:'CrossFit',w:null,r:[Number($('cfm').value)||0,Number($('cfe').value)||2],s:'',text,type:'cf'};
@@ -1168,7 +1156,7 @@ $('v-train').addEventListener('change',ev=>{const m=/^w(\d+)$/.exec(ev.target.id
 
 function load(){
   if(!tok()){fetch(API,{method:'POST',body:JSON.stringify({action:'status'})}).then(r=>r.json()).then(r=>showGate(!r.hasPassword)).catch(()=>showGate(false));return}
-  unlock();const c=ls('lift_cache');if(c){E=c.E||[];S=c.S||[]}renderAll();loadPhotos().then(syncPhotos);
+  unlock();const c=ls('lift_cache');if(c){E=c.E||[];S=c.S||[]}renderAll();loadPhotos().then(syncPhotos);loadRules();
   api({action:'getLog'}).then(r=>{E=(r.entries||[]).map(norm);S=r.sessions||[];online=true;ls('lift_cache',{E,S});if(!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName))renderAll()}).catch(e=>{if(e.message!=='signin'){const s=$('status');if(s)s.textContent='Could not load your log. Showing what is saved on this phone.'}});
 }
 {const st=fromHash();view=st.v;preview=active?null:st.p;history.replaceState({v:view,p:preview},'',hashFor(view,preview));VIEWS.forEach(k=>$('v-'+k).hidden=k!==view);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'))}
