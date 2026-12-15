@@ -817,9 +817,12 @@ const sgn=v=>(v>0?'+':v<0?'−':'')+fmt1(Math.abs(v));
 // Every aligned photo is drawn with the torso centre at 50% / 42% of the frame and the torso 28% of the frame tall,
 // so flipping through them holds the body still.
 // The shared torso size is picked so no photo ends up smaller than it would filling the frame on its own (capped so heads stay in).
-const AX=.5,AY=.46;
-function torsoT(){let t=0;for(const x of P)if(x.al&&x.ar)t=Math.max(t,x.al.s*Math.max(1,1/(x.ar*4/3)));return t?Math.max(.2,Math.min(.42,t)):.3}
-function alStyle(x){if(!x.al||!x.ar)return'';const h=torsoT()/x.al.s*100,w=h*x.ar*4/3;return`position:absolute;max-width:none;object-fit:fill;width:${w}%;height:${h}%;left:${AX*100-x.al.x*w}%;top:${AY*100-x.al.y*h}%`}
+const AX=.5;
+// Frame each pose's set from its own photos: the top of the frame sits just above the head (1.2 torso lengths above the
+// torso centre, or the tightest top crop), the bottom at the tightest bottom crop. So no black below and no clipped heads.
+function framing(pose){const A=P.filter(x=>x.pose===pose&&x.al&&x.al.s>0);if(!A.length)return{T:.3,Y:.46};
+  const up=Math.min(1.2,...A.map(x=>x.al.y/x.al.s)),dn=Math.max(.5,Math.min(...A.map(x=>(1-x.al.y)/x.al.s))),T=Math.max(.15,Math.min(.6,1/(up+dn)));return{T,Y:Math.max(.2,Math.min(.75,up*T))}}
+function alStyle(x){if(!x.al||!x.ar)return'';const f=framing(x.pose),h=f.T/x.al.s*100,w=h*x.ar*4/3;return`position:absolute;max-width:none;object-fit:fill;width:${w}%;height:${h}%;left:${AX*100-x.al.x*w}%;top:${f.Y*100-x.al.y*h}%`}
 let pPlay=null,poseP=null,pAuto=false;
 function poseModel(){return poseP||(poseP=(async()=>{const V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',m=await import(V+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(V+'/wasm');
   return m.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'IMAGE',numPoses:1})})().catch(e=>{poseP=null;throw e}))}
@@ -886,9 +889,9 @@ async function playPhotos(){
 let AL=null;
 async function alignSheet(id){
   const x=P.find(q=>q.id===id);if(!x)return;stopPlay();const d=await fullOf(x);if(!d)return;if(!x.ar){const im=await loadImg(d);x.ar=im.naturalWidth/im.naturalHeight}
-  const fr=x.ar*4/3,AT=torsoT();let k,ox,oy;
+  const fr=x.ar*4/3,F=framing(x.pose),AT=F.T,AY=F.Y;let k,ox,oy;
   if(x.al){k=AT/x.al.s;ox=AX-x.al.x*k*fr;oy=AY-x.al.y*k}else{k=fr>=1?1/fr:1;ox=(1-k*fr)/2;oy=(1-k)/2}
-  AL={id,k,ox,oy,fr,T:AT};
+  AL={id,k,ox,oy,fr,T:AT,Y:AY};
   openSheet(`<h2>Line it up</h2><p class="small mut" style="margin-top:-6px">Drag the photo and use Zoom until your shoulders sit on the top line and your hips on the bottom line. Photos lined up the same way hold still when you flip through.</p>
   <div class="pimg al" id="abox"><img id="aimg" src="${d}" alt="" draggable="false"><i class="gl" style="top:${(AY-AT/2)*100}%"><em>shoulders</em></i><i class="gl" style="top:${(AY+AT/2)*100}%"><em>hips</em></i><i class="gv"></i></div>
   <label for="azoom">Zoom</label><input type="range" id="azoom" min="-1.2" max="1.6" step="0.005" value="${Math.log(k)}" style="width:100%;height:36px;accent-color:var(--red)">
@@ -904,7 +907,7 @@ async function alignSheet(id){
     if(pts.size===2&&pd){const a=[...pts.values()];zoom(pk*Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/pd);$('azoom').value=Math.log(AL.k)}});
   const up=ev=>{pts.delete(ev.pointerId);pd=0};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
 }
-async function alignSave(){const x=AL&&P.find(q=>q.id===AL.id);if(!x)return;x.al={x:(AX-AL.ox)/(AL.k*AL.fr),y:(AY-AL.oy)/AL.k,s:AL.T/AL.k,m:1};await putMeta(x);AL=null;closeSheet();renderAll()}
+async function alignSave(){const x=AL&&P.find(q=>q.id===AL.id);if(!x)return;x.al={x:(AX-AL.ox)/(AL.k*AL.fr),y:(AL.Y-AL.oy)/AL.k,s:AL.T/AL.k,m:1};await putMeta(x);AL=null;closeSheet();renderAll()}
 async function alignAuto(){const x=AL&&P.find(q=>q.id===AL.id);if(!x)return;$('serr').textContent='Looking for your shoulders and hips…';
   try{if(await autoAlign(x)){const id=x.id;AL=null;hideSheet();renderAll();toast('Centered');return}$('serr').textContent="Couldn't find shoulders and hips in this one. Line it up by hand."}catch(e){$('serr').textContent='Auto-centering could not load. Line it up by hand.'}}
 function compareSheet(){
