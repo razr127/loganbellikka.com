@@ -868,7 +868,7 @@ function paintPhoto(info){
   im.style.cssText=alStyle(x);im.src=fullCache.get(x.id)||x.thumb||'';im.alt=(POSES[x.pose]||x.pose)+', '+nice(x.d);
   $('pcd').textContent=nice(x.d)+', '+x.d.slice(0,4);$('pcs').innerHTML=esc(POSES[x.pose]||x.pose)+'<br>'+(k+1)+' of '+L.length;
   const nv=document.querySelectorAll('#pimg .pnav');nv[0].disabled=!k;nv[1].disabled=k>=L.length-1;
-  document.querySelectorAll('#pstrip button').forEach(b=>{const on=b.dataset.psel===x.id;b.setAttribute('aria-pressed',on);if(on&&!pPlay)b.scrollIntoView({block:'nearest',inline:'center'})});
+  document.querySelectorAll('#pstrip button').forEach(b=>{const on=b.dataset.psel===x.id;b.setAttribute('aria-pressed',on);if(on){const st=$('pstrip'),r=b.getBoundingClientRect(),q=st.getBoundingClientRect();st.scrollLeft+=r.left-q.left-(q.width-r.width)/2}});
   if(info)$('pinfo').innerHTML=photoInfo(x,L,k);
   if(!fullCache.has(x.id)){const id=x.id;fullOf(x).then(d=>{const i2=$('pbig');if(i2&&pSel===id&&d){i2.style.cssText=alStyle(x);i2.src=d}})}
 }
