@@ -1,5 +1,5 @@
 {
- "v": 2,
+ "v": 3,
  "updated": "2026-12-15",
  "how": "Rules the /lift page uses to turn pasted CrossFit text into hard-set equivalents per muscle. move: [regex (matched against the lowercased line, first match wins), {muscle: share}, reps that equal one hard set, optional 'erg' for machines/running]. A line's sets = reps x rounds / reps-per-set, capped at 6. Erg lines use erg.cal / erg.m (calories or metres that equal one set). mods multiply reps-per-set when the line contains the word. loaded applies when the line names a weight and the movement's reps-per-set is 20 or more (bodyweight squats, lunges, step-ups, sit-ups). Muscles: Chest, Back, Shoulders, Biceps, Triceps, Core, Quads, Glutes & hams. Bump v and add a log line on every change.",
  "erg": {
@@ -58,6 +58,13 @@
    5
   ],
   [
+   "dead.?bug|bird.?dog|sit.?up|\\bv.?up|plank|hollow|crunch",
+   {
+    "Core": 1
+   },
+   20
+  ],
+  [
    "hand.?stand|hspu|wall.?walk|pike push",
    {
     "Shoulders": 1,
@@ -72,13 +79,6 @@
     "Core": 1
    },
    12
-  ],
-  [
-   "sit.?up|\\bv.?up|plank|hollow|crunch",
-   {
-    "Core": 1
-   },
-   20
   ],
   [
    "wall.?ball",
@@ -287,6 +287,10 @@
   {
    "d": "2026-12-15",
    "why": "Reps-per-set now depends on the movement. Strict pull-ups were undercounted (24 reps read as 1.6 sets) and rowing overcounted (96 cal gave more back than the pull-ups and made quads the top muscle). Rowing and running now count by calories or metres at a low weight; strict gymnastics counts more; burpees less."
+  },
+  {
+   "d": "2026-12-15",
+   "why": "Added dead bugs and bird dogs as core work (20 reps per set). They sit ahead of the handstand rule so a line like 'dead bugs (scaled from handstand push-ups)' counts as core."
   }
  ]
 }
