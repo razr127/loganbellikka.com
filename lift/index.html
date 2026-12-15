@@ -304,7 +304,7 @@ function renderTrain(){
       <button class="mini" id="signout" style="margin-top:10px">Sign out of this phone</button></section>`;
     return;
   }
-  const list=curList();let html=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button><button class="btn ghost" data-discard="1" style="flex:0 0 auto">Discard</button></div>
+  const list=curList();let html=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button><button class="btn ghost" data-pause="1" style="flex:0 0 auto">${active.pausedAt?'Resume':'Pause'}</button><button class="btn ghost" data-discard="1" style="flex:0 0 auto">Discard</button></div>${active.pausedAt?'<p class="small" style="margin:-4px 0 8px;color:var(--red);font-weight:600">Paused — the workout clock is stopped.</p>':''}
   <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><p class="meta">Once, then start. No warm-up between exercises.</p><ol>${(WU[active.day]||['3 min easy row or bike','10 arm circles, 10 push-ups (no vest)','1–2 light sets of your first movement']).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair: go straight from one to the other, then rest</p>${exCard(e,'first',list[i+1].n)}${exCard(list[i+1],'second',e.n)}</div>`;i++}else html+=exCard(e)}
   html+=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button></div><p class="small mut" id="status"></p>`;
@@ -328,7 +328,7 @@ async function logEx(i){
 let armed=null;
 function arm(btn,label,fn){if(armed===btn){armed=null;fn();return}if(armed){armed.textContent=armed.dataset.orig}armed=btn;btn.dataset.orig=btn.textContent;btn.textContent=label;setTimeout(()=>{if(armed===btn){btn.textContent=btn.dataset.orig;armed=null}},3500)}
 async function finishWorkout(){
-  const a=active,end=Date.now(),min=Math.max(1,Math.round((end-a.start)/60000));
+  const a=active,end=Date.now(),min=Math.max(1,Math.round(elapsed(a)/60000));
   const mine=E.filter(x=>x.s===a.id);const sets=mine.reduce((t,x)=>t+x.r.length,0),reps=mine.reduce((t,x)=>t+x.r.reduce((p,q)=>p+q,0),0);
   const sess={id:a.id,d:a.d,day:a.day,start:a.start,end,min};S=S.filter(s=>s.id!==a.id).concat(sess);
   active=null;ls('lift_active',null);ls('lift_draft',null);ls('lift_cache',{E,S});renderAll();
@@ -509,7 +509,10 @@ function renderAll(){
   $('clock').hidden=!active;$('htitle').textContent=active?(DAYS[active.day]?'Day '+active.day:'Custom'):'Home Lifting';
   if(view==='train')renderTrain();else if(view==='maxes')renderMaxes();else if(view==='history')renderHistory();else renderProgress();
 }
-setInterval(()=>{if(active)$('clockv').textContent=mmss((Date.now()-active.start)/1000)},1000);
+function elapsed(a){return Date.now()-a.start-(a.pausedMs||0)-(a.pausedAt?Date.now()-a.pausedAt:0)}
+function togglePause(){if(!active)return;if(active.pausedAt){active.pausedMs=(active.pausedMs||0)+(Date.now()-active.pausedAt);delete active.pausedAt}else active.pausedAt=Date.now();ls('lift_active',active);renderTrain();tickClock()}
+function tickClock(){if(!active)return;$('clockv').textContent=mmss(elapsed(active)/1000);$('clock').querySelector('small').textContent=active.pausedAt?'Paused':'Workout';$('clockv').style.color=active.pausedAt?'#a19f97':''}
+setInterval(tickClock,1000);
 
 let tEnd=0,tInt=null;
 function tick(){const left=Math.max(0,Math.round((tEnd-Date.now())/1000));$('tleft').textContent=left?mmss(left):'Go!';$('timer').classList.toggle('go',left===0);if(!left){clearInterval(tInt);tInt=null}}
@@ -528,6 +531,7 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.back){if(history.state&&history.state.p)history.back();else go('train',null)}
   else if(t.dataset.log)logEx(Number(t.dataset.log));
   else if(t.dataset.rest)startRest(Number(t.dataset.rest));
+  else if(t.dataset.pause)togglePause();
   else if(t.dataset.finish)arm(t,'Tap again to finish',finishWorkout);
   else if(t.dataset.discard)arm(t,'Tap again',discardWorkout);
   else if(t.dataset.custom){cq='';customSheet()}
