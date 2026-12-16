@@ -1,0 +1,50 @@
+{
+ "id": "2026-12-16-upper",
+ "title": "Upper, before vacation",
+ "note": "About 25 minutes. Legs are done for the week. Finish with the wrist holds: 5 holds of 30 to 45 seconds.",
+ "list": [
+  {
+   "n": "Incline DB Press",
+   "s": 3,
+   "lo": 8,
+   "hi": 8,
+   "w": 55,
+   "r": 120
+  },
+  {
+   "n": "Pull-up",
+   "s": 3,
+   "lo": 6,
+   "hi": 8,
+   "w": "",
+   "r": 120,
+   "how": "Bodyweight tonight, no vest. Smooth reps, stop 2 short of failure, no grinding. If the elbow twinges, stop and swap to chest-supported rows with 35s."
+  },
+  {
+   "n": "DB Lateral Raise",
+   "s": 3,
+   "lo": 15,
+   "hi": 20,
+   "w": 15,
+   "p": "P1"
+  },
+  {
+   "n": "Weighted Push-up",
+   "s": 3,
+   "lo": 8,
+   "hi": 12,
+   "w": 40,
+   "r": 90,
+   "p": "P1",
+   "how": "On the parallettes, handles turned out about 45 degrees, a little wider than your shoulders. Chest drops below your hands. Vest at 40 lb. If the first set is under 8 reps, drop the vest to 30."
+  },
+  {
+   "n": "Incline DB Curl",
+   "s": 3,
+   "lo": 10,
+   "hi": 12,
+   "w": 20,
+   "r": 90
+  }
+ ]
+}

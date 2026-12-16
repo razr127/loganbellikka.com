@@ -437,7 +437,7 @@ const volOf=x=>x.w?x.w*x.r.reduce((a,b)=>a+b,0)*(/each/.test((exByName(x.ex)||{}
 function exCard(e,role,other){
   const sid=active.id,cur=E.find(x=>x.s===sid&&x.ex===e.n),l=lastOf(e.n,sid),i=idxOf(e);
   const tr=trend(e,l),wt=!!e.u&&l&&l.w!=null;
-  const w=cur?(cur.w??''):(wt?Math.max(0,l.w+tr*5):(e.st??''));
+  const w=cur?(cur.w??''):e.w0!=null?e.w0:(wt?Math.max(0,l.w+tr*5):(e.st??''));
   const full=!!cur&&cur.r.length>=e.s,rest=restTxt(e.r);
   const cue=!l?(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:e.u?'First time. Pick a weight you can do for the reps.':'Bodyweight'):
     (tr>0?`<span class="up">Go up${wt?' 5 lb':' to a harder version'}.</span> `:tr<0?`<span class="down">Go down${wt?' 5 lb':' to an easier version'}.</span> `:'')+`Last time (${esc(nice(l.d))}): ${esc(entText(l))}`;
@@ -484,7 +484,7 @@ function renderTrain(){
     const tr=bwTrend(),lt=tr[tr.length-1],rate=bwRate(tr),bwT=E.find(x=>x.type==='bw'&&x.d===today()),warn=recoveryNote(nd),stk=streak();
     v.innerHTML=`<div class="week" aria-label="Last 7 days">${wk}</div>
       <p class="small mut" style="margin:0 2px 10px"><i class="dot l"></i> lifting &nbsp; <i class="dot c"></i> CrossFit</p>
-      <section class="card start"><div class="lab">Up next</div><h2>Day ${nd}<br>${DAYS[nd]}</h2><p>Warm-up plus ${EX.filter(e=>e.d===nd).length} exercises, about 40 min</p>
+      ${presetCard()}<section class="card start"><div class="lab">Up next</div><h2>Day ${nd}<br>${DAYS[nd]}</h2><p>Warm-up plus ${EX.filter(e=>e.d===nd).length} exercises, about 40 min</p>
       <button class="btn wide" data-preview="${nd}">View Day ${nd}</button>
       <div class="daypick">${Object.keys(DAYS).map(k=>`<button data-preview="${k}"><b>Day ${k}</b><span>${DAYS[k]}</span></button>`).join('')}</div>${warn?`<p class="note" style="color:#f0a35e">${esc(warn)}</p>`:''}</section>
       <div class="tiles"><button data-go="history"><b>${sess}</b><span>session${sess===1?'':'s'} in the last 7 days</span></button><button data-go="history"><b>${stk}</b><span>week${stk===1?'':'s'} in a row</span></button><button data-go="weight"><b>${lt?fmt1(lt.t):'–'}</b><span>${lt?'lb trend'+(rate!=null?', '+(rate>0?'+':'')+fmt1(rate)+' a week':''):'no weigh-ins yet'}</span></button></div>
@@ -540,6 +540,7 @@ let armed=null;
 function arm(btn,label,fn){if(armed===btn){armed=null;fn();return}if(armed){armed.textContent=armed.dataset.orig}armed=btn;btn.dataset.orig=btn.textContent;btn.textContent=label;setTimeout(()=>{if(armed===btn){btn.textContent=btn.dataset.orig;armed=null}},3500)}
 async function finishWorkout(){
   const a=active,end=Date.now(),min=Math.max(1,Math.round(elapsed(a)/60000));
+  if(a.preset)ls('lift_preset_done',a.preset);
   const mine=E.filter(x=>x.s===a.id);const sets=mine.reduce((t,x)=>t+x.r.length,0),reps=mine.reduce((t,x)=>t+x.r.reduce((p,q)=>p+q,0),0);
   const sess={id:a.id,d:a.d,day:a.day,start:a.start,end,min};S=S.filter(s=>s.id!==a.id).concat(sess);
   active=null;ls('lift_active',null);ls('lift_draft',null);ls('lift_cache',{E,S});renderAll();
@@ -585,6 +586,21 @@ function cRemove(k){if(!editing()){cpick.splice(k,1);return}
   const d=ls('lift_draft'),i=100+e.k;if(d&&d.sid===active.id){for(const id in d.vals)if(id==='w'+i||id.startsWith('r'+i+'_'))delete d.vals[id];ls('lift_draft',d)}
   active.list.splice(k,1)}
 function cSaved(){if(editing()){ls('lift_active',active);renderTrain()}else saveCpick();customSheet()}
+// A workout the coach loaded for you: preset.json on the site. Shows as a card on the home screen until you do it or dismiss it.
+let PRESET=ls('lift_preset')||null;
+function loadPreset(){fetch('preset.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(R=>{if(!R||!R.id||!Array.isArray(R.list)||!R.list.length||!R.list.every(x=>x&&typeof x.n==='string'))return;if(PRESET&&PRESET.id===R.id&&JSON.stringify(PRESET)===JSON.stringify(R))return;PRESET=R;ls('lift_preset',R);if(view==='train'&&!active)renderTrain()}).catch(()=>{})}
+const presetOn=()=>!!PRESET&&ls('lift_preset_done')!==PRESET.id;
+function presetCard(){if(!presetOn())return'';const P0=PRESET;
+  return`<section class="card" style="border-color:var(--red)"><div class="mut">Loaded by your coach</div><h3 style="margin:2px 0 6px;font-size:26px">${esc(P0.title||'Custom workout')}</h3>${P0.note?`<p class="small mut" style="margin:0 0 8px">${esc(P0.note)}</p>`:''}
+  ${P0.list.map(x=>{const m=movDef(x.n),lo=x.lo||m.lo,hi=x.hi||m.hi;return`<div class="hrow"><div class="t"><b>${esc(x.n)}</b></div><span class="tgt">${x.s||m.s} × ${lo===hi?lo:lo+'–'+hi}${x.w!=null&&x.w!==''?' @ '+esc(x.w):''}</span></div>`}).join('')}
+  <div class="row2" style="margin-top:12px"><button class="btn" data-coach="start">Start it</button><button class="btn ghost" data-coach="skip">Dismiss</button></div></section>`}
+function startPreset(){
+  if(!presetOn()||active)return;const P0=PRESET;
+  preview=null;history.replaceState({v:'train',p:null},'','#train');view='train';
+  active={id:uid(),day:'X',start:Date.now(),d:today(),preset:P0.id,list:P0.list.map((x,k)=>{const m=movDef(x.n);m.s=x.s||m.s;if(x.lo)m.lo=x.lo;if(x.hi)m.hi=x.hi;if(x.r!=null)m.r=x.r||m.r;if(x.u)m.u=x.u;if(x.how)m.how=x.how;if(x.w!=null)m.w0=x.w;m.p=x.p;m.k=k;return m})};
+  ls('lift_active',active);renderAll();window.scrollTo(0,0);
+  api({action:'saveSession',session:{id:active.id,d:active.d,day:'X',start:active.start}}).catch(()=>{});
+}
 function startCustom(){
   if(!cpick.length)return;hideSheet();
   preview=null;history.replaceState({v:'train',p:null},'','#train');view='train';
@@ -1222,6 +1238,8 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.go)setView(t.dataset.go);
   else if(t.dataset.mtab){mTab=t.dataset.mtab;ls('lift_mtab',mTab);renderMaxes();window.scrollTo(0,0)}
   else if(t.dataset.runsave)saveRun();
+  else if(t.dataset.coach==='start')startPreset();
+  else if(t.dataset.coach==='skip'){arm(t,'Dismiss it?',()=>{ls('lift_preset_done',PRESET.id);renderTrain()})}
   else if(t.dataset.tapesave)saveTape();
   else if(t.dataset.rdist){rDist=t.dataset.rdist;ls('lift_rdist',rDist);renderRuns()}
   else if(t.dataset.run){mTab='runs';ls('lift_mtab',mTab);if(view!=='maxes')setView('maxes');else renderMaxes()}
@@ -1257,7 +1275,7 @@ $('v-train').addEventListener('change',ev=>{const m=/^w(\d+)$/.exec(ev.target.id
 
 function load(){
   if(!tok()){fetch(API,{method:'POST',body:JSON.stringify({action:'status'})}).then(r=>r.json()).then(r=>showGate(!r.hasPassword)).catch(()=>showGate(false));return}
-  unlock();const c=ls('lift_cache');if(c){E=c.E||[];S=c.S||[]}renderAll();loadPhotos().then(syncPhotos);loadRules();
+  unlock();const c=ls('lift_cache');if(c){E=c.E||[];S=c.S||[]}renderAll();loadPhotos().then(syncPhotos);loadRules();loadPreset();
   api({action:'getLog'}).then(r=>{E=(r.entries||[]).map(norm);S=r.sessions||[];online=true;ls('lift_cache',{E,S});if(!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName))renderAll()}).catch(e=>{if(e.message!=='signin'){const s=$('status');if(s)s.textContent='Could not load your log. Showing what is saved on this phone.'}});
 }
 {const st=fromHash();view=st.v;preview=active?null:st.p;history.replaceState({v:view,p:preview},'',hashFor(view,preview));VIEWS.forEach(k=>$('v-'+k).hidden=k!==view);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'))}
