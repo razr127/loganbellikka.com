@@ -1,7 +1,7 @@
 {
  "id": "2026-12-16-upper",
  "title": "Upper, before vacation",
- "note": "About 25 minutes. Legs are done for the week. Finish with the wrist holds: 5 holds of 30 to 45 seconds.",
+ "note": "About 30 minutes. Legs are done for the week. Finish with the wrist holds: 5 holds of 30 to 45 seconds.",
  "list": [
   {
    "n": "Incline DB Press",
@@ -44,7 +44,17 @@
    "lo": 10,
    "hi": 12,
    "w": 20,
-   "r": 90
+   "p": "P2"
+  },
+  {
+   "n": "Band Triceps Pushdown",
+   "s": 3,
+   "lo": 15,
+   "hi": 20,
+   "w": "",
+   "r": 90,
+   "p": "P2",
+   "how": "Band looped over the pull-up bar. Elbows pinned to your sides, push down to full lockout, slow on the way up. Stop 1 to 2 reps short of failure. If the inside of the elbow complains, skip it."
   }
  ]
 }
