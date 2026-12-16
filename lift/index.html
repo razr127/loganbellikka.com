@@ -73,7 +73,7 @@ h2.sec{font-size:26px;margin:22px 0 4px}
 .start .lab{font-size:13px;font-weight:600;color:#ff6b63;text-transform:none}
 .start h2{font-size:40px;margin:2px 0 2px}
 .start p{margin:0 0 14px;color:#bdbab1}
-.daypick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.daypick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .daypick button{background:#262626;border:0;border-radius:10px;padding:10px 6px;color:#d6d3cb;min-height:56px;text-align:center}
 .daypick b{display:block;font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:20px;color:#fff}
 .daypick span{font-size:12px}
@@ -266,6 +266,7 @@ h3.sub{font-size:20px;margin:22px 0 8px;color:var(--mut)}
 .prl li b{flex:1;font-weight:600}.prl li span{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:20px;font-weight:700;color:var(--gold)}
 .badge{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:light-dark(#fbefd2,#3a2c0c);color:var(--gold);margin-left:6px;vertical-align:2px}
 
+.ex .top{gap:10px}.ex .top h3{min-width:0}.ex .top .tgt{flex:none;white-space:nowrap}
 /* maxes */
 .rmh,.rmrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center}
 .rmh{font-size:12px;color:var(--mut);margin:16px 0 -10px;text-align:right}
@@ -340,13 +341,19 @@ const EX=[
 {d:'C',n:'Incline DB Curl',s:4,lo:10,hi:12,st:20,u:'lb each',r:90,p:'C1',how:'The only curl this week. Lie back on the bench at about 45° with arms hanging straight down. Curl up without moving your elbows forward, lower slowly.'},
 {d:'C',n:'Overhead DB Triceps Ext',s:4,lo:10,hi:15,st:35,u:'lb, one DB',r:90,p:'C1',how:'Sit upright, hold one dumbbell overhead with both hands. Lower it behind your head, then straighten your arms.'},
 {d:'C',n:'Eccentric Wrist Curl',s:3,lo:15,hi:15,st:10,u:'lb, one DB',r:45,how:'Elbow rehab. Forearm on your knee, palm up, wrist hanging off. Use your other hand to lift the dumbbell up, then lower it slowly over 3–4 seconds with the sore arm. Light weight; mild discomfort is OK, sharp pain is not.'},
-{d:'C',n:'Light Lateral Raise',s:3,lo:15,hi:20,st:10,u:'lb each',r:60,how:'Same as Day A, lighter weight, more reps. Chase the burn.'}
+{d:'C',n:'Light Lateral Raise',s:3,lo:15,hi:20,st:10,u:'lb each',r:60,how:'Same as Day A, lighter weight, more reps. Chase the burn.'},
+{d:'D',n:'Bulgarian Split Squat',s:3,lo:8,hi:10,st:35,u:'lb each',r:120,how:'Your heavy squat without a rack. Stand a big step in front of the bench with the top of your back foot resting on it. Drop straight down until the front thigh is about level, then drive up through the front heel. Do all reps on one leg, then the other. The reps you log are per leg. If gripping the dumbbells bothers your elbow, wear the vest and hold one dumbbell at your chest.'},
+{d:'D',n:'Barbell Romanian Deadlift',s:3,lo:10,hi:12,st:135,u:'lb',r:120,how:'Start standing with the bar. Push your hips back with a slight knee bend and slide the bar down your thighs to just below the knees, back flat. Take 3 seconds on the way down, feel the hamstrings stretch, then stand up by driving the hips forward. Light for you, so the slow lowering is what makes it work.'},
+{d:'D',n:'Heels-Elevated Goblet Squat',s:3,lo:12,hi:15,st:45,u:'lb, one DB',r:90,how:'Heels on a plate, one dumbbell held at your chest, vest on at 20 lb. Stay upright and squat as deep as you can, knees travelling forward over the toes. This puts the work on the quads. When 15 reps gets easy, add vest weight.'},
+{d:'D',n:'Barbell Hip Thrust',s:3,lo:10,hi:12,st:135,u:'lb',r:90,how:'Upper back against the side of the bench, bar across your hips with a towel or pad under it. Feet flat, drive the hips up until your body is level from shoulders to knees, squeeze for a second, lower under control.'},
+{d:'D',n:'Single-Leg Calf Raise',s:3,lo:12,hi:15,st:35,u:'lb, one DB',r:60,how:'Ball of one foot on a plate or step, dumbbell in the same-side hand, other hand on something for balance. Lower the heel all the way, pause, then rise as high as you can. All reps on one leg, then the other. The reps you log are per leg.'}
 ];
-const DAYS={A:'Shoulders & Chest',B:'Back & Biceps',C:'Arms & Delts'};
+const DAYS={A:'Shoulders & Chest',B:'Back & Biceps',C:'Arms & Delts',D:'Legs'};
 const WU={
 A:['2 min easy row or bike','10 arm circles forward, 10 back','10 push-ups (no vest)','10 light DB lateral raises','Incline DB press: 10 reps at about half weight, then 5 at about 3/4'],
 B:['2 min easy row or bike','10 scap pull-ups (hang, pull shoulders down without bending arms)','10 ring rows','15 light band face pulls','5 bodyweight pull-ups, then 2–3 with the vest'],
-C:['2 min easy row or bike','10 push-ups (no vest)','15 slow light wrist curls each arm','10 light DB curls','Floor press: 10 reps at about half weight']};
+C:['2 min easy row or bike','10 push-ups (no vest)','15 slow light wrist curls each arm','10 light DB curls','Floor press: 10 reps at about half weight'],
+D:['3 min easy row, bike or brisk walk','10 bodyweight squats, then 10 walking lunges','10 leg swings front to back, each leg','10 glute bridges','Split squat: 5 each leg with no weight. Romanian deadlift: 8 with the empty bar']};
 // Movement library for maxes. k = default record kind
 const MOV=[
 ['Barbell',['Back Squat','Front Squat','Overhead Squat','Deadlift','Sumo Deadlift','Romanian Deadlift','Bench Press','Strict Press','Push Press','Push Jerk','Split Jerk','Power Clean','Squat Clean','Clean & Jerk','Power Snatch','Squat Snatch','Thruster','Barbell Row','Hip Thrust'],'1RM'],
@@ -373,10 +380,10 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');cl
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
 const VIEWS=['train','load','weight','maxes','history','progress'];
-const isLift=x=>x.type!=='track'&&x.type!=='bw'&&x.type!=='cf'&&x.type!=='run';
+const isLift=x=>x.type!=='track'&&x.type!=='bw'&&x.type!=='cf'&&x.type!=='run'&&x.type!=='tape';
 // Body weight and CrossFit rows ride in the log as type "max" with Day BW / CF.
-function norm(x){if(x.type==='max'&&x.day==='BW')return Object.assign({},x,{type:'bw',s:''});if(x.type==='max'&&x.day==='CF')return Object.assign({},x,{type:'cf',text:x.s||'',s:''});if(x.type==='max'&&x.day==='RUN')return Object.assign({},x,{type:'run',s:''});return x}
-function wire(x){if(x.type==='bw')return{id:x.id,d:x.d,day:'BW',ex:'Body Weight',w:x.w,r:[],s:'',type:'max'};if(x.type==='cf')return{id:x.id,d:x.d,day:'CF',ex:'CrossFit',w:null,r:x.r,s:x.text||'',type:'max'};if(x.type==='run')return{id:x.id,d:x.d,day:'RUN',ex:x.ex,w:null,r:x.r,s:'',type:'max'};return x}
+function norm(x){if(x.type==='max'&&x.day==='BW')return Object.assign({},x,{type:'bw',s:''});if(x.type==='max'&&x.day==='CF')return Object.assign({},x,{type:'cf',text:x.s||'',s:''});if(x.type==='max'&&x.day==='RUN')return Object.assign({},x,{type:'run',s:''});if(x.type==='max'&&x.day==='TAPE')return Object.assign({},x,{type:'tape',s:''});return x}
+function wire(x){if(x.type==='bw')return{id:x.id,d:x.d,day:'BW',ex:'Body Weight',w:x.w,r:[],s:'',type:'max'};if(x.type==='cf')return{id:x.id,d:x.d,day:'CF',ex:'CrossFit',w:null,r:x.r,s:x.text||'',type:'max'};if(x.type==='run')return{id:x.id,d:x.d,day:'RUN',ex:x.ex,w:null,r:x.r,s:'',type:'max'};if(x.type==='tape')return{id:x.id,d:x.d,day:'TAPE',ex:'Tape',w:x.w,r:x.r,s:'',type:'max'};return x}
 const dnum=d=>{const [y,m,dd]=String(d).split('-').map(Number);return Math.round(Date.UTC(y,m-1,dd)/864e5)};
 const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
 const fmt1=n=>(Math.round(n*10)/10).toFixed(1);
@@ -397,7 +404,7 @@ function lastOf(n,skipSession){const h=entriesFor(n).filter(x=>x.type!=='max'&&(
 const dayName=d=>DAYS[d]?'Day '+d+' · '+DAYS[d]:'Custom workout';
 const wkStart=n=>n-((new Date(n*864e5).getUTCDay()+6)%7);
 function streak(){const wks=new Set(E.filter(x=>x.type==='cf'||isLift(x)&&x.type!=='max').map(x=>wkStart(dnum(x.d))));let w=wkStart(dnum(today())),c=0;if(!wks.has(w))w-=7;while(wks.has(w)){c++;w-=7}return c}
-function nextDay(){const done=S.filter(s=>s.end&&DAYS[s.day]).sort((a,b)=>(a.end||0)-(b.end||0));const l=done[done.length-1];return l?{A:'B',B:'C',C:'A'}[l.day]||'A':'A'}
+function nextDay(){const done=S.filter(s=>s.end&&'ABC'.includes(s.day)).sort((a,b)=>(a.end||0)-(b.end||0));const l=done[done.length-1];return l?{A:'B',B:'C',C:'A'}[l.day]||'A':'A'}
 function entText(x){
   if(x.type==='max'){const k=x.day;if(k==='1RM')return x.w+' lb · 1-rep max';if(k==='RM')return (x.r[0]||0)+' reps @ '+x.w+' lb';if(k==='Time')return mmss(x.r[0]||0)+' hold';return (x.r[0]||0)+' reps'+(x.w?' +'+x.w+' lb':'')+' unbroken'}
   const e=exByName(x.ex);return (x.w!=null&&x.w!==''?x.w+' '+(e?e.u:'lb')+' × ':'')+x.r.join(' / ');
@@ -715,6 +722,47 @@ function renderMaxes(){
   <p class="small mut">Estimates use two standard formulas (Epley and Brzycki) on your best recent set, so they are tighter from heavy sets of 2 to 6 than from sets of 12 or more. Sets over 15 reps are ignored.</p>`;
   $('v-maxes').innerHTML=html;
 }
+/* ---------- BODY COMPOSITION ---------- */
+// Estimates only. With a waist and neck measurement it uses the US Navy tape formula for men; without one it falls back to a rougher
+// height-weight-age formula. Tape rows ride in the log as type "max" with Day TAPE: Weight is waist (in), Set 1 is neck (in).
+let ME=Object.assign({h:68,age:33},ls('lift_me')||{});
+const navyBF=(waist,neck,h)=>86.010*Math.log10(waist-neck)-70.041*Math.log10(h)+36.76;
+const bmiBF=(lb,h,age)=>1.2*(703*lb/(h*h))+.23*age-16.2;
+function compAt(d,tape){const b=bwAt(d),w=b.t!=null?b.t:b.w;if(w==null)return null;
+  const bf=Math.max(3,Math.min(50,tape?navyBF(tape.w,tape.r[0],ME.h):bmiBF(w,ME.h,ME.age))),fat=w*bf/100,lean=w-fat;
+  return{w,bf,fat,lean,ffmi:lean*.4536/Math.pow(ME.h*.0254,2),err:tape?3:5}}
+function renderComp(){
+  const tapes=E.filter(x=>x.type==='tape'&&x.w>0&&x.r[0]>0&&x.w>x.r[0]).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0),T=tapes[tapes.length-1],now=compAt(today(),T);
+  const lab=f=>f<18?'below average for men':f<20?'about average for men':f<22?'above average, clearly trained':f<24?'very muscular':'near the natural ceiling';
+  let html=bodySeg()+`<section class="card" style="margin-top:10px"><div class="fgrid"><div><label for="cwa">Waist (in)</label><input class="field" id="cwa" type="number" inputmode="decimal" step="0.1" placeholder="${T?fmt1(T.w):'34.0'}"></div>
+  <div><label for="cne">Neck (in)</label><input class="field" id="cne" type="number" inputmode="decimal" step="0.1" placeholder="${T?fmt1(T.r[0]):'15.5'}"></div>
+  <div class="full"><label for="cdt">Date</label><input class="field" id="cdt" type="date" value="${today()}" max="${today()}"></div></div>
+  <p id="cerr" class="small" style="color:var(--red);margin:6px 0 0"></p><button class="btn wide" data-tapesave="1" style="margin-top:8px">Save measurement</button>
+  <p class="small mut" style="margin:10px 0 0">Tape around your waist at the belly button, standing relaxed, not sucked in. Neck just below the Adam's apple. Same time of day each time, before eating.</p></section>`;
+  if(!now)html+=`<section class="card"><h3 style="margin:0 0 6px;font-size:24px">Log a weigh-in first</h3><p class="mut" style="margin:0">Body fat is worked out from your weight, so it needs at least one weigh-in on the Weight tab.</p></section>`;
+  else{
+    html+=`<section class="card"><div class="mut">Estimated body fat</div><div class="big">${Math.round(now.bf)}<small> %</small></div>
+    <div class="mut">Likely between ${Math.max(3,Math.round(now.bf-now.err))} and ${Math.round(now.bf+now.err)}%. ${T?'From your tape measurement on '+esc(nice(T.d).replace(/^\w+, /,''))+' and today\'s trend weight.':'Rough guess from height, weight and age only. A tape measurement tightens this a lot.'}</div>
+    <div class="stats"><div><b>${fmt1(now.lean)}</b>lb lean mass</div><div><b>${fmt1(now.fat)}</b>lb fat</div><div><b>${fmt1(now.ffmi)}</b>lean mass index</div></div>
+    <p style="margin:12px 0 0;font-weight:600">Lean mass index ${fmt1(now.ffmi)}: ${lab(now.ffmi)}.</p>
+    <p class="small mut" style="margin:6px 0 0">Lean mass is everything that isn't fat: muscle, bone, organs and water. When it moves over months, that is mostly muscle. The index is lean mass scaled for height, so it compares fairly between people.</p></section>`;
+    if(tapes.length>1){const a=compAt(tapes[0].d,tapes[0]),days=dnum(T.d)-dnum(tapes[0].d);
+      if(a){const z=compAt(T.d,T);html+=`<section class="card"><h3 style="margin:0 0 4px;font-size:22px">Since ${esc(nice(tapes[0].d).replace(/^\w+, /,''))}</h3><div class="stats"><div><b>${sgn(z.lean-a.lean)}</b>lb lean mass</div><div><b>${sgn(z.fat-a.fat)}</b>lb fat</div><div><b>${sgn(z.bf-a.bf)}</b>body fat points</div></div><p class="small mut" style="margin:8px 0 0">Over ${days} days. Changes smaller than about 2 lb are inside the error of a tape measure.</p></section>`}}
+    if(tapes.length)html+=`<section class="card"><h3 style="margin:0 0 4px;font-size:22px">Measurements</h3>${tapes.slice().reverse().map(t=>{const c=compAt(t.d,t);return`<div class="hrow"><div class="t"><b>${c?Math.round(c.bf)+'% · '+fmt1(c.lean)+' lb lean':'No weigh-in near this date'}</b><span>${esc(nice(t.d))}, waist ${fmt1(t.w)}, neck ${fmt1(t.r[0])}</span></div><button class="mini danger" data-del="${esc(t.id)}">Delete</button></div>`}).join('')}</section>`;
+  }
+  html+=`<details class="card"><summary style="font-size:18px;color:var(--ink)">Height and age used</summary><div class="fgrid" style="margin-top:8px"><div><label for="chh">Height (in)</label><input class="field" id="chh" type="number" inputmode="decimal" step="0.5" value="${ME.h}"></div><div><label for="cag">Age</label><input class="field" id="cag" type="number" inputmode="numeric" value="${ME.age}"></div></div>
+  <p class="small mut" style="margin:8px 0 0">Formula: US Navy tape method for men when you have a measurement, otherwise a height, weight and age estimate. Both are estimates. A tape reading is usually within 3 to 4 points of a scan; the no-tape guess can be off by more, and reads high on muscular people.</p></details>`;
+  $('v-weight').innerHTML=html;
+  const upd=()=>{const h=Number($('chh').value),a=Number($('cag').value);if(h>48&&h<90&&a>12&&a<100){ME={h,age:a};ls('lift_me',ME);renderComp()}};$('chh').addEventListener('change',upd);$('cag').addEventListener('change',upd);
+}
+async function saveTape(){
+  const w=Number($('cwa').value),n=Number($('cne').value),d=$('cdt').value||today();
+  if(!(w>20&&w<70)||!(n>10&&n<25)||w<=n){$('cerr').textContent='Enter waist and neck in inches, like 34 and 15.5.';return}
+  const x={id:'tape-'+d,d,day:'TAPE',ex:'Tape',w:Math.round(w*10)/10,r:[Math.round(n*10)/10],s:'',type:'tape'};
+  E=E.filter(y=>y.id!==x.id).concat(x);ls('lift_cache',{E,S});renderAll();toast('Measurement saved');
+  try{await api({action:'save',entry:wire(x)})}catch(e){if(e.message!=='signin')toast('Not saved. Check signal and save it again.')}
+}
+
 /* ---------- RUNNING ---------- */
 // Run times ride in the log as type "max" rows with Day RUN: Exercise is the distance, Set 1 is seconds. Lower is better.
 const RDIST=['400 m','800 m','Mile','5K','10K'],RMILES={'400 m':.2485,'800 m':.497,'Mile':1,'5K':3.107,'10K':6.214};
@@ -764,9 +812,10 @@ function saveBW(d,w){
   api({action:'save',entry:wire(y)}).then(()=>toast('Weight saved')).catch(e=>{if(e.message!=='signin')toast('Not saved — check signal')});
 }
 let bwRange=ls('lift_bwr')||90,bodyTab=ls('lift_body')||'weight';
-const bodySeg=()=>`<h2 class="sec">Body</h2><div class="seg" style="margin-top:4px">${[['weight','Weight'],['photos','Photos']].map(o=>`<button data-body="${o[0]}" aria-pressed="${bodyTab===o[0]}">${o[1]}</button>`).join('')}</div>`;
+const bodySeg=()=>`<h2 class="sec">Body</h2><div class="seg" style="margin-top:4px">${[['weight','Weight'],['photos','Photos'],['comp','Body fat']].map(o=>`<button data-body="${o[0]}" aria-pressed="${bodyTab===o[0]}">${o[1]}</button>`).join('')}</div>`;
 function renderWeight(){
   if(bodyTab==='photos'){renderPhotos();return}
+  if(bodyTab==='comp'){renderComp();return}
   const tr=bwTrend(),last=tr[tr.length-1],t0=dnum(today()),rate=bwRate(tr);
   const ch=n=>{if(!last)return null;const r=trendAt(tr,last.n-n);return r==null?null:last.t-r},sg=v=>v==null?'–':(v>0?'+':'')+fmt1(v);
   const read=rate==null?'':rate<-1?'Dropping fast. Eat a bit more to protect muscle.':rate<-0.25?'Slow cut. Good pace for losing fat while keeping muscle.':rate<=0.25?'Holding steady.':rate<=0.75?'Lean gain. Good pace for adding muscle.':'Gaining fast. Some of this is likely fat.';
@@ -1167,6 +1216,7 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.go)setView(t.dataset.go);
   else if(t.dataset.mtab){mTab=t.dataset.mtab;ls('lift_mtab',mTab);renderMaxes();window.scrollTo(0,0)}
   else if(t.dataset.runsave)saveRun();
+  else if(t.dataset.tapesave)saveTape();
   else if(t.dataset.rdist){rDist=t.dataset.rdist;ls('lift_rdist',rDist);renderRuns()}
   else if(t.dataset.run){mTab='runs';ls('lift_mtab',mTab);if(view!=='maxes')setView('maxes');else renderMaxes()}
   else if(t.dataset.body){bodyTab=t.dataset.body;ls('lift_body',bodyTab);renderWeight()}
