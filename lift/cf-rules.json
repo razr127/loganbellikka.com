@@ -1,6 +1,6 @@
 {
- "v": 3,
- "updated": "2026-12-15",
+ "v": 4,
+ "updated": "2026-12-16",
  "how": "Rules the /lift page uses to turn pasted CrossFit text into hard-set equivalents per muscle. move: [regex (matched against the lowercased line, first match wins), {muscle: share}, reps that equal one hard set, optional 'erg' for machines/running]. A line's sets = reps x rounds / reps-per-set, capped at 6. Erg lines use erg.cal / erg.m (calories or metres that equal one set). mods multiply reps-per-set when the line contains the word. loaded applies when the line names a weight and the movement's reps-per-set is 20 or more (bodyweight squats, lunges, step-ups, sit-ups). Muscles: Chest, Back, Shoulders, Biceps, Triceps, Core, Quads, Glutes & hams. Bump v and add a log line on every change.",
  "erg": {
   "cal": 30,
@@ -31,8 +31,9 @@
   [
    "(\\d+\\s*(m|meters?|cals?|calories?)\\b\\W*row)|\\brow\\s*\\d|\\browing\\b|\\brower\\b",
    {
-    "Back": 0.2,
-    "Quads": 0.2
+    "Back": 0.3,
+    "Quads": 0.3,
+    "Glutes & hams": 0.15
    },
    15,
    "erg"
@@ -291,6 +292,10 @@
   {
    "d": "2026-12-15",
    "why": "Added dead bugs and bird dogs as core work (20 reps per set). They sit ahead of the handstand rule so a line like 'dead bugs (scaled from handstand push-ups)' counts as core."
+  },
+  {
+   "d": "2026-12-16",
+   "why": "Rowing raised from 0.2 to 0.3 for back and quads, plus a small glutes and hams share. Logan reported sore legs and back the day after short hard row intervals (peaked at 1460 cal/hr), so interval rowing was being undercounted."
   }
  ]
 }
