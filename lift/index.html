@@ -267,6 +267,10 @@ h3.sub{font-size:20px;margin:22px 0 8px;color:var(--mut)}
 .badge{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:light-dark(#fbefd2,#3a2c0c);color:var(--gold);margin-left:6px;vertical-align:2px}
 
 .ex .top{gap:10px}.ex .top h3{min-width:0}.ex .top .tgt{flex:none;white-space:nowrap}
+.scrub{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0 0 6px;background:none;touch-action:none}
+.scrub::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:var(--red);border:3px solid var(--card)}
+.scrub::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}.scrub::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--red);border:3px solid var(--card)}
 /* maxes */
 .rmh,.rmrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center}
 .rmh{font-size:12px;color:var(--mut);margin:16px 0 -10px;text-align:right}
@@ -956,10 +960,12 @@ function renderPhotos(){
   html+=`<section class="card"><div class="pimg" id="pimg"><img id="pbig" alt="">
     <button class="pnav l" data-pstep="-1" aria-label="Older photo">‹</button><button class="pnav r" data-pstep="1" aria-label="Newer photo">›</button>
     <div class="pcap"><b id="pcd"></b><span id="pcs"></span></div></div>
+  ${L.length>1?`<label for="pscrub" class="small mut" style="display:block;margin:-2px 0 0">Slide to flip through</label><input type="range" id="pscrub" class="scrub" min="0" max="${L.length-1}" step="1" value="${k}" aria-label="Slide through photos by date">`:''}
   <button class="btn ghost wide" data-pplay="1" id="pplay" ${L.length<2?'disabled':''} style="margin-bottom:12px">Play timelapse</button>
   <div id="pinfo"></div></section>
   <div class="pstrip" id="pstrip">${L.map(q=>`<button data-psel="${esc(q.id)}" aria-label="${esc(nice(q.d))}">${q.thumb?`<img src="${q.thumb}" alt="" loading="lazy">`:''}<small>${esc(q.d.slice(5).replace('-','/'))}</small></button>`).join('')}</div>`;
   v.innerHTML=html;paintPhoto(true);if(P.some(q=>q.al&&stale(q)))centerAll(true);
+  const sc=$('pscrub');if(sc){sc.addEventListener('input',()=>{if(pPlay){clearInterval(pPlay);pPlay=null;const b=$('pplay');if(b)b.textContent='Play timelapse'}const q=pList()[Number(sc.value)];if(q&&q.id!==pSel){pSel=q.id;paintPhoto(false)}});sc.addEventListener('change',()=>paintPhoto(true))}
   const box=$('pimg');let sx=null;box.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX},{passive:true});
   box.addEventListener('touchend',ev=>{if(sx==null)return;const dx=ev.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)stepPhoto(dx<0?1:-1)},{passive:true});
   const id=x.id;L.filter(q=>!q.thumb&&q.synced).slice(0,4).forEach(q=>fullOf(q).then(()=>{if(q.thumb&&pSel===id&&view==='weight'&&bodyTab==='photos'&&$('sheet').hidden)renderPhotos()}));
@@ -970,7 +976,7 @@ function paintPhoto(info){
   const L=pList(),k=L.findIndex(q=>q.id===pSel),x=L[k],im=$('pbig');if(!x||!im)return;
   im.style.cssText=alStyle(x);im.src=fullCache.get(x.id)||x.thumb||'';im.alt=(POSES[x.pose]||x.pose)+', '+nice(x.d);
   $('pcd').textContent=nice(x.d)+', '+x.d.slice(0,4);$('pcs').innerHTML=esc(POSES[x.pose]||x.pose)+'<br>'+(k+1)+' of '+L.length;
-  const nv=document.querySelectorAll('#pimg .pnav');nv[0].disabled=!k;nv[1].disabled=k>=L.length-1;
+  const nv=document.querySelectorAll('#pimg .pnav');nv[0].disabled=!k;nv[1].disabled=k>=L.length-1;{const sc=$('pscrub');if(sc&&Number(sc.value)!==k)sc.value=k}
   document.querySelectorAll('#pstrip button').forEach(b=>{const on=b.dataset.psel===x.id;b.setAttribute('aria-pressed',on);if(on){const st=$('pstrip'),r=b.getBoundingClientRect(),q=st.getBoundingClientRect();st.scrollLeft+=r.left-q.left-(q.width-r.width)/2}});
   if(info)$('pinfo').innerHTML=photoInfo(x,L,k);
   if(!fullCache.has(x.id)){const id=x.id;fullOf(x).then(d=>{const i2=$('pbig');if(i2&&pSel===id&&d){i2.style.cssText=alStyle(x);i2.src=d}})}
