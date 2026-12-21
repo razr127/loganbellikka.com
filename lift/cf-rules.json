@@ -1,6 +1,6 @@
 {
- "v": 5,
- "updated": "2026-12-16",
+ "v": 6,
+ "updated": "2026-12-21",
  "how": "Rules the /lift page uses to turn pasted CrossFit text into hard-set equivalents per muscle. move: [regex (matched against the lowercased line, first match wins), {muscle: share}, reps that equal one hard set, optional 'erg' for machines/running]. A line's sets = reps x rounds / reps-per-set, capped at 6. Erg lines use erg.cal / erg.m (calories or metres that equal one set). mods multiply reps-per-set when the line contains the word (so 'light' makes a line count for less, 'strict' for more). loaded applies when the line names a weight and the movement's reps-per-set is 20 or more (bodyweight squats, lunges, step-ups, sit-ups). Muscles: Chest, Back, Shoulders, Biceps, Triceps, Core, Quads, Glutes & hams. Bump v and add a log line on every change.",
  "erg": {
   "cal": 30,
@@ -111,6 +111,49 @@
     "Glutes & hams": 0.5
    },
    12
+  ],
+  [
+   "box jump|broad jump|tuck jump|jumping jack",
+   {
+    "Quads": 0.5,
+    "Glutes & hams": 0.25
+   },
+   40
+  ],
+  [
+   "(med.?ball|slam.?ball).*clean",
+   {
+    "Glutes & hams": 0.5,
+    "Quads": 0.5
+   },
+   20
+  ],
+  [
+   "(\\bdb\\b|dumbbell|\\bkb\\b|kettlebell).*snatch",
+   {
+    "Glutes & hams": 0.5,
+    "Shoulders": 0.5,
+    "Back": 0.25,
+    "Quads": 0.25
+   },
+   15
+  ],
+  [
+   "(\\bdb\\b|dumbbell|\\bkb\\b|kettlebell).*clean",
+   {
+    "Glutes & hams": 0.5,
+    "Quads": 0.25,
+    "Back": 0.25
+   },
+   15
+  ],
+  [
+   "goblet",
+   {
+    "Quads": 1,
+    "Glutes & hams": 0.5
+   },
+   30
   ],
   [
    "clean (and|&|\\+) jerk",
@@ -262,7 +305,7 @@
     "Glutes & hams": 1,
     "Back": 0.5
    },
-   15
+   20
   ],
   [
    "deadlift|\\brdl|good morning|hip thrust|glute|hamstring",
@@ -313,6 +356,10 @@
   {
    "d": "2026-12-16",
    "why": "Added man makers (push-up, rows, squat clean, press) at 8 reps per set, spread over chest, back, shoulders, quads. Added the word 'light' as a modifier (reps-per-set x1.6) so light dumbbell deadlifts and lunges in a metcon don't count like heavy sets."
+  },
+  {
+   "d": "2026-12-21",
+   "why": "Light conditioning leg work was overcounted for quads and glutes/hams. Box jumps, dumbbell/kettlebell snatches and cleans, medball cleans, goblet squats and swings now need more reps to equal a hard set and carry smaller leg shares."
   }
  ]
 }
