@@ -1063,7 +1063,7 @@ function ruleFor(name){const t=String(name).toLowerCase();for(const r of MM)if(r
 function musclesFor(name){const r=ruleFor(name);return r?r[1]:null}
 // Estimate "hard set" equivalents per muscle from pasted workout text.
 function parseWod(text,effort){
-  const eff=[1,.75,1,1.25][effort||2]||1,load={},found=[],missed=[];let mult=1,scheme=0;
+  const eff=1,load={},found=[],missed=[];let mult=1,scheme=0;
   for(const raw of String(text||'').split(/\n+/)){let l=raw.trim().toLowerCase(),m;if(!l)continue;
     if(/^\d+(\s*[-–]\s*\d+)+$/.test(l)){scheme=l.split(/[-–]/).reduce((a,b)=>a+ +b,0);mult=1;continue}
     let hdr=1;if(m=/(\d+)\s*(rounds?|rft|sets)\b/.exec(l)){mult=Math.min(10,+m[1]);scheme=0;l=l.replace(m[0],' ')}
@@ -1101,7 +1101,7 @@ function cfSheet(x){
   <form id="cff" class="fgrid"><div class="full"><label for="cft">Workout</label><textarea class="field" id="cft" placeholder="For Time:&#10;30 Box Step-Ups&#10;4 Wall Walks&#10;20 Deadlifts">${x?esc(x.text):''}</textarea></div>
   <div><label for="cfd">Date</label><input class="field" id="cfd" type="date" value="${esc(x?x.d:today())}"></div>
   <div><label for="cfm">Minutes (optional)</label><input class="field" id="cfm" type="number" inputmode="numeric" value="${x&&x.r[0]?esc(x.r[0]):''}"></div>
-  <div class="full"><label for="cfe">How hard was it</label><select class="field" id="cfe">${[[1,'Easy or scaled down'],[2,'Normal'],[3,'Brutal']].map(o=>`<option value="${o[0]}" ${(x?x.r[1]:2)==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+  <input type="hidden" id="cfe" value="2">
   <div class="full card" style="margin:0;background:var(--soft)"><div class="small mut">Estimated sets</div><div id="cfp" style="font-weight:600">Paste a workout to see the estimate</div></div>
   <p id="serr" class="full"></p><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button></form>`);
   const prev=()=>{const t=$('cft').value;if(!t.trim()){$('cfp').textContent='Paste a workout to see the estimate';return}const ms=parseWod(t,+$('cfe').value).missed;$('cfp').innerHTML=esc(cfSummary({text:t,r:[0,+$('cfe').value]}))+(ms.length?`<div class="small" style="font-weight:400;color:var(--mut);margin-top:4px">Not counted: ${esc(ms.join('; '))}</div>`:'')};
