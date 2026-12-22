@@ -1,60 +1,63 @@
 {
- "id": "2026-12-16-upper",
- "title": "Upper, before vacation",
- "note": "About 30 minutes. Legs are done for the week. Finish with the wrist holds: 5 holds of 30 to 45 seconds.",
+ "id": "2026-12-23-pull",
+ "title": "Pull and delts, after class",
+ "note": "About 20 minutes after the shuttle runs and squats. No pressing, no dips. Four days off after this, so take sets close to failure.",
  "list": [
   {
-   "n": "Incline DB Press",
+   "n": "Single-Arm DB Row",
    "s": 3,
-   "lo": 8,
-   "hi": 8,
-   "w": 55,
-   "r": 120
+   "lo": 10,
+   "hi": 12,
+   "w": 40,
+   "r": 90,
+   "u": "lb",
+   "how": "One hand and knee on a bench, back flat. Pull the dumbbell to your hip, elbow close to your side, pause at the top, lower slowly. If you can't pause at the top, go lighter."
   },
   {
    "n": "Pull-up",
-   "s": 3,
-   "lo": 6,
-   "hi": 8,
-   "w": "",
-   "r": 120,
-   "how": "Bodyweight tonight, no vest. Smooth reps, stop 2 short of failure, no grinding. If the elbow twinges, stop and swap to chest-supported rows with 35s."
+   "s": 4,
+   "lo": 4,
+   "hi": 6,
+   "w": 20,
+   "r": 150,
+   "how": "Strict, with about 20 lb: a vest, or a dumbbell held between your feet. Only if the inside of your elbow feels fine. If it's cranky, do ring rows with your feet up on a box instead, 3 sets of 10 to 12."
   },
   {
    "n": "DB Lateral Raise",
    "s": 3,
-   "lo": 15,
-   "hi": 20,
-   "w": 15,
-   "p": "P1"
-  },
-  {
-   "n": "Weighted Push-up",
-   "s": 3,
-   "lo": 8,
-   "hi": 12,
-   "w": 40,
-   "r": 90,
+   "lo": 12,
+   "hi": 15,
+   "w": 12,
    "p": "P1",
-   "how": "On the parallettes, handles turned out about 45 degrees, a little wider than your shoulders. Chest drops below your hands. Vest at 40 lb. If the first set is under 8 reps, drop the vest to 30."
+   "how": "Use 12s if the gym has them. If it only has 10s, do 15 to 20 reps."
   },
   {
-   "n": "Incline DB Curl",
-   "s": 3,
-   "lo": 10,
-   "hi": 12,
-   "w": 20,
-   "p": "P2"
-  },
-  {
-   "n": "Band Triceps Pushdown",
+   "n": "Band Face Pull",
    "s": 3,
    "lo": 15,
    "hi": 20,
    "w": "",
+   "r": 60,
+   "p": "P1",
+   "how": "Light band around a rig upright at face height. Step back until it's tight with arms straight. Pull to your forehead with hands apart and elbows high and wide, until your hands are beside your ears. Pause a second, return slowly."
+  },
+  {
+   "n": "Hammer Curl",
+   "s": 3,
+   "lo": 8,
+   "hi": 12,
+   "w": 20,
    "r": 90,
-   "p": "P2",
-   "how": "Band looped over the pull-up bar. Elbows pinned to your sides, push down to full lockout, slow on the way up. Stop 1 to 2 reps short of failure. If the inside of the elbow complains, skip it."
+   "how": "Palms facing each other the whole way. Easier on the inside of the elbow than regular curls."
+  },
+  {
+   "n": "Band Triceps Pushdown",
+   "s": 2,
+   "lo": 15,
+   "hi": 20,
+   "w": "",
+   "r": 90,
+   "how": "Only if your elbows feel quiet. Heavy band over the pull-up bar. Elbows pinned to your sides, push down to full lockout, rise slowly to chest height. Grab higher on the band or kneel so you fail around 15 to 20."
   }
  ]
 }
