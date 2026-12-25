@@ -1,63 +1,68 @@
 {
- "id": "2026-12-23-pull",
- "title": "Pull and delts, after class",
- "note": "About 20 minutes after the shuttle runs and squats. No pressing, no dips. Four days off after this, so take sets close to failure.",
+ "id": "2026-12-26-machine",
+ "title": "Back from being sick: machine day",
+ "note": "About 25 minutes on the home gym machine. Every set stops 2 to 3 reps short of failure. If you feel dizzy or wiped out, cut it to 2 sets each and call it good.",
  "list": [
   {
-   "n": "Single-Arm DB Row",
+   "n": "Lat Pulldown",
    "s": 3,
    "lo": 10,
    "hi": 12,
-   "w": 40,
+   "w": "",
    "r": 90,
-   "u": "lb",
-   "how": "One hand and knee on a bench, back flat. Pull the dumbbell to your hip, elbow close to your side, pause at the top, lower slowly. If you can't pause at the top, go lighter."
+   "u": "plates",
+   "how": "Wide bar on the top pulley, knees under the pads. Pull to your upper chest, elbows down and back, slow on the way up. First day back: pick a weight you could do for 3 more reps than the target, and stop there."
   },
   {
-   "n": "Pull-up",
-   "s": 4,
-   "lo": 4,
-   "hi": 6,
-   "w": 20,
-   "r": 150,
-   "how": "Strict, with about 20 lb: a vest, or a dumbbell held between your feet. Only if the inside of your elbow feels fine. If it's cranky, do ring rows with your feet up on a box instead, 3 sets of 10 to 12."
+   "n": "Machine Chest Press",
+   "s": 3,
+   "lo": 10,
+   "hi": 12,
+   "w": "",
+   "r": 90,
+   "u": "plates",
+   "how": "Seat set so the handles line up with mid-chest. Press out without locking hard, lower slowly. Back off if the elbows complain."
   },
   {
-   "n": "DB Lateral Raise",
+   "n": "Seated Cable Row",
+   "s": 3,
+   "lo": 10,
+   "hi": 12,
+   "w": "",
+   "r": 90,
+   "u": "plates",
+   "how": "Low pulley at the bottom of the machine. Sit on the floor facing it, feet braced on the frame, knees slightly bent. Pull to your stomach, chest tall, pause, return slowly."
+  },
+  {
+   "n": "Leg Extension",
    "s": 3,
    "lo": 12,
    "hi": 15,
-   "w": 12,
-   "p": "P1",
-   "how": "Use 12s if the gym has them. If it only has 10s, do 15 to 20 reps."
+   "w": "",
+   "r": 60,
+   "u": "plates",
+   "how": "Shins behind the lower roller pads. Straighten fully, pause a second, lower slowly."
   },
   {
-   "n": "Band Face Pull",
-   "s": 3,
-   "lo": 15,
-   "hi": 20,
+   "n": "Cable Curl",
+   "s": 2,
+   "lo": 10,
+   "hi": 12,
+   "w": "",
+   "p": "P1",
+   "u": "plates",
+   "how": "Low pulley with a bar or the strap handle. Elbows pinned to your sides."
+  },
+  {
+   "n": "Cable Triceps Pushdown",
+   "s": 2,
+   "lo": 12,
+   "hi": 15,
    "w": "",
    "r": 60,
    "p": "P1",
-   "how": "Light band around a rig upright at face height. Step back until it's tight with arms straight. Pull to your forehead with hands apart and elbows high and wide, until your hands are beside your ears. Pause a second, return slowly."
-  },
-  {
-   "n": "Hammer Curl",
-   "s": 3,
-   "lo": 8,
-   "hi": 12,
-   "w": 20,
-   "r": 90,
-   "how": "Palms facing each other the whole way. Easier on the inside of the elbow than regular curls."
-  },
-  {
-   "n": "Band Triceps Pushdown",
-   "s": 2,
-   "lo": 15,
-   "hi": 20,
-   "w": "",
-   "r": 90,
-   "how": "Only if your elbows feel quiet. Heavy band over the pull-up bar. Elbows pinned to your sides, push down to full lockout, rise slowly to chest height. Grab higher on the band or kneel so you fail around 15 to 20."
+   "u": "plates",
+   "how": "Top pulley with the lat bar, hands shoulder width. Elbows pinned to your sides, push down to full lockout, rise slowly to chest height."
   }
  ]
 }
