@@ -1,27 +1,27 @@
 {
  "id": "2026-12-29-chest",
  "title": "Chest day and bench test",
- "note": "About 30 minutes, best done before class while you're fresh. Get a spotter or set the safety arms for the bench. No dips.",
+ "note": "About 30 minutes, best done before class while you're fresh. Ask the coach or someone in class to spot the bench. No dips.",
  "list": [
   {
    "n": "Bench Press",
    "s": 3,
    "lo": 1,
-   "hi": 1,
+   "hi": 3,
    "w": 155,
    "r": 180,
    "u": "lb",
-   "how": "Warm up first: bar x 10, 95 x 5, 115 x 3, 135 x 2, 145 x 1. Then three heavy singles: 155, then 165 if that moved well, then 170 or 175. Stop at the first slow grind; don't fail a rep. Feet planted, shoulder blades pinched back, bar to the lower chest, press up and slightly back. Log the weight of each single."
+   "how": "Warm up first: bar x 10, 95 x 5, 115 x 3, 135 x 2, 145 x 1. With a spotter: three heavy singles at 155, then 165 if that moved well, then 170 or 175; stop at the first slow grind. No spotter: leave the clips off and do not go for a true max. Work up to one hard set of 3 instead (try 150 or 155) and stop with a rep in the tank; I'll estimate your max from it. Full grip with thumbs around the bar. Feet planted, shoulder blades pinched back, bar to the lower chest, press up and slightly back. Log the weight and reps you actually did."
   },
   {
-   "n": "Incline DB Press",
+   "n": "DB Bench Press",
    "s": 3,
    "lo": 8,
    "hi": 10,
    "w": 55,
    "r": 120,
    "u": "lb each",
-   "how": "Bench at about 30 degrees. Drop to 50s if the heavy singles took a lot out of you."
+   "how": "Flat bench. 55s; the 45s for 12 were too light. Go to 60s if the first set hits 10 easily."
   },
   {
    "n": "DB Fly",
