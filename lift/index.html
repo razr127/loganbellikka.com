@@ -1154,13 +1154,14 @@ const growHours=v=>v>=7?60:v>=3.5?48:36;
 function growthState(now){
   const HR=36e5,t0=dnum(today()),acc={};FNAMES.forEach(f=>acc[f]={});
   for(const x of E){const n=dnum(x.d);if(!(n>=t0-45&&n<=t0))continue;const c=fineContrib(x);if(!c)continue;const t=whenDone(x,now);
-    for(const f in c){if(!acc[f]||!(c[f]>0))continue;const a=acc[f][n]||(acc[f][n]={v:0,t:0,top:'',tv:0});a.v+=c[f];if(t>a.t)a.t=t;if(c[f]>a.tv){a.tv=c[f];a.top=x.type==='cf'?'CrossFit':x.ex}}}
+    for(const f in c){if(!acc[f]||!(c[f]>0))continue;const a=acc[f][n]||(acc[f][n]={v:0,c:0,t:0,top:'',tv:0});a.v+=c[f];if(x.type==='cf')a.c+=c[f];if(t>a.t)a.t=t;if(c[f]>a.tv){a.tv=c[f];a.top=x.type==='cf'?'CrossFit':x.ex}}}
   const st={};
-  for(const f of FNAMES){let end=0,W=0,last=null,week=0;
-    for(const k in acc[f]){const n=+k,a=acc[f][k];if(n>=t0-6)week+=a.v;if(a.v<1.5)continue;if(!last||n>last.n)last={n,v:a.v,t:a.t,top:a.top};const w=growHours(a.v),e=a.t+w*HR;if(e>end){end=e;W=w}}
-    const left=(end-now)/HR,days=last?t0-last.n:99;
-    const s=left>12?['ok','Growing',3]:left>0?['gold','Almost done',2]:days>=4?['hi','Due',0]:['mid','Ready',1];
-    st[f]={left,W,end,days,last,week,st:s}}
+  for(const f of FNAMES){let end=0,endL=0,W=0,last=null,week=0;
+    for(const k in acc[f]){const n=+k,a=acc[f][k];if(n>=t0-6)week+=a.v;if(a.v<1.5)continue;if(!last||n>last.n)last={n,v:a.v,t:a.t,top:a.top};const w=growHours(a.v),e=a.t+w*HR;if(e>end){end=e;W=w}if(a.v-a.c>=1.5&&e>endL)endL=e}
+    // est: the growth call rests on a CrossFit estimate, with no logged lifting sets behind it
+    const left=(end-now)/HR,days=last?t0-last.n:99,est=left>0&&!(endL>now);
+    const s=left>12?['ok',est?'Probably growing':'Growing',3]:left>0?['gold','Almost done',2]:days>=4?['hi','Due',0]:['mid','Ready',1];
+    st[f]={left,W,end,days,last,week,est,st:s}}
   return st}
 // Movements that target each muscle. h = garage, g = CrossFit gym.
 const SUG={'Upper chest':[['Incline DB Press','h'],['Feet-Elevated Push-up','hg'],['Low-to-High Band Fly','hg']],
@@ -1204,8 +1205,8 @@ function startSuggested(){
   api({action:'saveSession',session:{id:active.id,d:active.d,day:'X',start:active.start}}).catch(()=>{});
 }
 function rollUp(list){const s=new Set(list),out=[];for(const [g,ms] of FROLL)if(ms.every(m=>s.has(m))){out.push(g);ms.forEach(m=>s.delete(m))}return out.concat(FNAMES.filter(m=>s.has(m)).map(flab))}
-function bodySvg(side,st){const B=window.BODYMAP;if(!B)return'';let defs='',out='',n=0;
-  const fill=m=>{const f=st[m],k=f.st[2];return k===3?`fill="var(--ok)" fill-opacity="${(.55+.45*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--red)"':'fill="var(--mut)" fill-opacity=".38"'};
+function bodySvg(side,st){const B=window.BODYMAP;if(!B)return'';let out='',n=0,defs=['ok','gold'].map(c=>`<pattern id="gp${c}${side[0]}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="var(--${c})" fill-opacity=".22"/><rect width="7" height="16" fill="var(--${c})" fill-opacity=".85"/></pattern>`).join('');
+  const fill=m=>{const f=st[m],k=f.st[2];return k>=2&&f.est?`fill="url(#gp${k===3?'ok':'gold'}${side[0]})"`:k===3?`fill="var(--ok)" fill-opacity="${(.55+.45*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--red)"':'fill="var(--mut)" fill-opacity=".38"'};
   for(const p of B.parts[side]){const m=p[0];let a='';if(p[2]){const id='bc'+side[0]+(n++);defs+=`<clipPath id="${id}"><rect x="${p[2][0]}" y="${p[2][1]}" width="${p[2][2]}" height="${p[2][3]}"/></clipPath>`;a=` clip-path="url(#${id})"`}
     out+=m&&st[m]?`<path d="${p[1]}"${a} ${fill(m)} data-mus="${esc(m)}" class="bm${gSel===m?' sel':''}"><title>${esc(flab(m))}: ${st[m].st[1]}</title></path>`:`<path d="${p[1]}" class="bn"/>`}
   return `<svg viewBox="${side==='front'?'40 150 644 1215':'764 150 644 1215'}" role="img" aria-label="${side==='front'?'Front':'Back'} of the body, muscles colored by growth status"><defs>${defs}</defs><path d="${B.outline[side]}" class="bo"/>${out}</svg>`}
@@ -1220,11 +1221,11 @@ function renderLoad(){
   let det='<p class="small mut" style="margin:10px 0 0;text-align:center">Tap a muscle to see when to hit it again and what to do for it.</p>';
   if(gSel&&st[gSel]){const f=st[gSel],on=f.left>0,picks=picksFor(gSel,st,t0).slice(0,3);
     det=`<div class="gdet"><div class="mtop"><b>${esc(flab(gSel))}${chip(f)}</b></div>
-    <p style="margin:6px 0">${on?`Growing for about ${hrs(f.left)} more. Hit it again ${when(f.end)}.`:f.days>=99?'No hard work logged for it yet. Hit it.':f.days>=4?`Not growing, and it has been ${f.days} days. Hit it.`:'Not growing right now. Good to hit.'}</p>
+    <p style="margin:6px 0">${on?`${f.est?'Probably growing':'Growing'} for about ${hrs(f.left)} more. Hit it again ${when(f.end)}.${f.est?' This rests on a CrossFit estimate, not logged lifting sets, so treat it as a maybe.':''}`:f.days>=99?'No hard work logged for it yet. Hit it.':f.days>=4?`Not growing, and it has been ${f.days} days. Hit it.`:'Not growing right now. Good to hit.'}</p>
     <div class="small mut">${f.last?`Last hard session: ${esc(nice(dstr(f.last.n)))}, about ${half(f.last.v)} hard sets, mostly from ${esc(f.last.top)}. `:''}Last 7 days: ${half(f.week)} hard sets.</div>
     ${picks.length?`<div style="margin-top:8px"><b>Best moves for it</b>${picks.map(p=>`<div class="hrow"><div class="t"><b>${esc(p.n)}</b><span>${p.hits.length?'Also works '+esc(p.hits.map(flab).join(', ').toLowerCase())+', trained hard recently':p.ago<=0?'Done today':p.ago===1?'Done yesterday':p.ago<99?'Last done '+p.ago+' days ago':'Not logged yet'}</span></div></div>`).join('')}</div>`:''}</div>`}
   const row=m=>{const f=st[m],on=f.left>0,k=f.st[2];
-    return `<div class="grow${gSel===m?' sel':''}" data-mus="${esc(m)}" role="button" tabindex="0"><b>${esc(flab(m))}</b><div class="bar"><div class="f" style="width:${on?Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1):0}%;background:var(--${k===2?'gold':'ok'})"></div></div><span${k===0?' style="color:var(--red);font-weight:700"':k===1?'':' style="color:var(--ink)"'}>${on?hrs(f.left)+' left':k===0?(f.days>=99?'Due':'Due · '+f.days+' d'):'Ready'}</span></div>`};
+    return `<div class="grow${gSel===m?' sel':''}" data-mus="${esc(m)}" role="button" tabindex="0"><b>${esc(flab(m))}</b><div class="bar"><div class="f" style="width:${on?Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1):0}%;background:${f.est?`repeating-linear-gradient(135deg,var(--${k===2?'gold':'ok'}) 0 4px,transparent 4px 8px)`:`var(--${k===2?'gold':'ok'})`}"></div></div><span${k===0?' style="color:var(--red);font-weight:700"':k===1?'':' style="color:var(--ink)"'}>${on?hrs(f.left)+' left':k===0?(f.days>=99?'Due':'Due · '+f.days+' d'):'Ready'}</span></div>`};
   const groups=[...new Set(FM.map(x=>x[1]))];
   const wrow=m=>{const tot=sum(cur[m]),s=tot<5?['low','Low']:tot<10?['mid','Under target']:tot<=20?['ok','On target']:['hi','Very high'];
     return `<div class="mrow" style="display:flex;justify-content:space-between;align-items:center"><b>${m}<span class="st ${s[0]}">${s[1]}</span></b><span class="small mut">${half(tot)} sets</span></div>`};
@@ -1233,8 +1234,8 @@ function renderLoad(){
   const cfs=E.filter(x=>x.type==='cf').sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
   $('v-load').innerHTML=`<h2 class="sec">What's growing</h2>
   <section class="card"><div class="bmap"><figure>${bodySvg('front',st)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',st)}<figcaption>Back</figcaption></figure></div>
-  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--mut);opacity:.5"></i> ready</span><span><i class="dot" style="background:var(--red)"></i> due</span></div>${det}</section>
-  <section class="card" style="background:var(--soft)">${line('Due:',due)||''}${line('Ready:',ready)}${line('Almost done growing:',soon)}${line('Growing, leave alone:',grow)}</section>
+  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--mut);opacity:.5"></i> ready</span><span><i class="dot" style="background:var(--red)"></i> due</span><span>striped = CrossFit estimate</span></div>${det}</section>
+  <section class="card" style="background:var(--soft)">${line('Due:',due)||''}${line('Ready:',ready)}${line('Almost done growing:',soon)}${line('Growing, leave alone:',grow.filter(m=>!st[m].est))}${line('Probably growing (CrossFit estimate):',grow.filter(m=>st[m].est))}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3><div class="small mut" style="margin-top:2px">Where are you training? This changes which movements get picked.</div><div class="seg" style="margin-top:4px">${[['h','Garage'],['g','CrossFit gym']].map(o=>`<button data-place="${o[0]}" aria-pressed="${gPlace===o[0]}">${o[1]}</button>`).join('')}</div>${ses.length?`<div class="small mut">Built from what is due or ready. It leaves out movements that would hit a muscle you trained hard in the last day or two.</div>${ses.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.n)}</b><span>For ${esc(flab(x.f).toLowerCase())}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span></div>`).join('')}<button class="btn wide" style="margin-top:12px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Every muscle</h3><div class="small mut">The bar drains as the growth window runs out.</div>${groups.map(g=>`<div class="ggrp">${g}</div>${FM.filter(x=>x[1]===g).map(x=>row(x[0])).join('')}`).join('')}</section>
   <div class="small mut">A hard session keeps a muscle growing for roughly 36 hours after 2 or 3 hard sets, 48 after 4 or more, and 60 after 7 or more. These are rules of thumb from research averages, not a measurement of your muscles. Logged lifting sets are the solid part; CrossFit is an estimate from the workout text. Times come from when you finished the workout in the app; anything logged without a time is assumed to be 5 pm.</div>
