@@ -49,7 +49,7 @@ header h1{margin:0;font-size:24px;flex:1}
 .mut{color:var(--mut)}.small{font-size:14px}
 h2.sec{font-size:26px;margin:22px 0 4px}
 </style>
-<div id="safet"></div><header><div class="wrap"><h1 id="htitle">Home Lifting</h1><div id="clock" hidden><small>Workout</small><span id="clockv">0:00</span></div><span id="sync" hidden></span><button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div><div id="wbar" hidden><i id="wfill"></i></div></header>
+<div id="safet"></div><header><div class="wrap"><h1 id="htitle">Home Lifting</h1><div id="clock" hidden><small>Workout</small><span id="clockv">0:00</span></div><button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div><div id="wbar" hidden><i id="wfill"></i></div></header>
 
 <style>
 #gate{max-width:420px;margin:28px auto;padding:0 14px}
@@ -342,7 +342,28 @@ h3.sub{font-size:20px;margin:22px 0 8px;color:var(--mut)}
 .banner{font-size:14px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0}
 .sw{font-size:16px;color:var(--ink);display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.sw span{flex:1}.sw small{display:block;color:var(--mut)}
 .sw input{width:24px;height:24px;accent-color:var(--red)}
+body.idle:not(.locked) header{display:none}
+body.idle:not(.locked) main{padding-top:calc(6px + env(safe-area-inset-top))}
+main>.seg:first-child{margin-top:8px}
+#sync{position:fixed;right:10px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:6;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.gearb{background:none;border:0;color:var(--mut);width:40px;height:32px;margin:-6px -8px -6px auto;display:grid;place-items:center;border-radius:10px}.gearb svg{width:22px;height:22px}
+.wkleg{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
+nav{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 14px))}
+nav button{height:54px}
+nav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+@media (min-width:800px){body.idle main.wrap{max-width:1100px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+.cols>.stick{position:sticky;top:calc(6px + env(safe-area-inset-top));max-height:calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none}
+.cols>.stick::-webkit-scrollbar{display:none}
+.cols>.stick .bmap.big figure{max-width:min(250px,calc((100dvh - 330px)*.46))}}
+details.inf{margin:8px 0 0}details.inf summary{list-style:none;cursor:pointer;font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}details.inf summary::-webkit-details-marker{display:none}
+details.inf summary::before{content:"i";display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid var(--mut);border-radius:50%;font:italic 700 12px Georgia,serif}
+details.inf p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.hrow.tap{cursor:pointer}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;justify-content:center}.mchips button{font-size:13px;font-weight:600;border-radius:999px;padding:4px 11px;border:1px solid var(--line);background:var(--okbg);color:var(--ok)}.mchips button.d{border-color:var(--ok)}
 </style>
+<div id="sync" hidden></div>
 <nav id="nav">
   <button data-v="train" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Today</button>
   <button data-v="load"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20v-7M11 20V5M16 20v-10M21 20v-4"/></svg>Muscles</button>
@@ -368,6 +389,7 @@ const EX=[
 {d:'B',n:'Chest-Supported DB Row',s:4,lo:10,hi:12,st:40,u:'lb each',r:120,how:'Lie face down on the incline bench. Row the dumbbells up toward your hips and squeeze your shoulder blades together.'},
 {d:'B',n:'Ring Row',s:3,lo:12,hi:15,st:null,u:'',r:60,p:'B1',how:'Rings about belly to chest height, feet under the bar, lean back and pull your chest to the rings. Walk your feet forward to make it harder.'},
 {d:'B',n:'DB Rear Delt Fly',s:3,lo:15,hi:20,st:10,u:'lb each',r:90,p:'B1',how:'Chest on the incline bench, arms hanging down. Raise the dumbbells out to the sides, thumbs pointing down. Keep it light.'},
+{d:'B',n:'Band Straight-Arm Pulldown',s:3,lo:12,hi:15,st:null,u:'',r:75,how:'Loop a band over the pull-up bar and stand back a step with a slight forward lean. Arms straight, sweep your hands down to your thighs, pause, and let them rise slowly. Do not bend the elbows. This is the top half of the muscle-up pull. Use a heavier band when 15 is easy.'},
 {d:'B',n:'Band Face Pull',s:3,lo:15,hi:20,st:null,u:'',r:60,how:'Anchor a band at face height (rack, door anchor or pull-up bar). Pull the band to your face with elbows high, pulling the ends apart so your hands finish beside your ears. Squeeze your upper back for a second. Use a heavier band when 20 is easy.'},
 {d:'C',n:'Close-Grip DB Floor Press',s:3,lo:8,hi:12,st:35,u:'lb each',r:120,how:'Lie on the floor, dumbbells over your chest with palms facing each other and elbows tucked. Lower until your upper arms touch the floor, pause, press up. Easy on the elbow.'},
 {d:'C',n:'Incline DB Curl',s:4,lo:10,hi:12,st:20,u:'lb each',r:90,p:'C1',how:'The only curl this week. Lie back on the bench at about 45° with arms hanging straight down. Curl up without moving your elbows forward, lower slowly.'},
@@ -379,9 +401,15 @@ const EX=[
 {d:'D',n:'Heels-Elevated Goblet Squat',s:3,lo:12,hi:15,st:45,u:'lb, one DB',r:90,how:'Heels on a plate, one dumbbell held at your chest, vest on at 20 lb. Stay upright and squat as deep as you can, knees travelling forward over the toes. This puts the work on the quads. When 15 reps gets easy, add vest weight.'},
 {d:'D',n:'Barbell Hip Thrust',s:3,lo:10,hi:12,st:135,u:'lb',r:90,how:'Upper back against the side of the bench, bar across your hips with a towel or pad under it. Feet flat, drive the hips up until your body is level from shoulders to knees, squeeze for a second, lower under control.'},
 {d:'D',n:'Single-Leg Calf Raise',s:3,lo:12,hi:15,st:35,u:'lb, one DB',r:60,how:'Ball of one foot on a plate or step, dumbbell in the same-side hand, other hand on something for balance. Lower the heel all the way, pause, then rise as high as you can. All reps on one leg, then the other. The reps you log are per leg.'}
+,
+{d:'E',n:'Pull-up',s:4,lo:3,hi:5,st:25,u:'lb vest',r:180,how:'Heavy and strict. Load the vest so 5 reps is hard. Dead hang to chin over the bar, lower all the way. Add weight once all four sets reach 5.'},
+{d:'E',n:'Chest-to-Bar Pull-up',s:3,lo:3,hi:6,st:null,u:'',r:150,how:'No vest. Strict pull until your chest touches the bar, elbows driving down and back. End the set when the bar stops reaching your chest.'},
+{d:'E',n:'Band Straight-Arm Pulldown',s:3,lo:12,hi:15,st:null,u:'',r:75,how:'Loop a band over the pull-up bar and stand back a step with a slight forward lean. Arms straight, sweep your hands down to your thighs, pause, and let them rise slowly. Do not bend the elbows. This is the top half of the muscle-up pull.'},
+{d:'E',n:'Hanging Straight Leg Raise',s:3,lo:6,hi:10,st:null,u:'',r:60,how:'Hang from the bar. Raise straight legs to hip height or higher, lower over 2 seconds, no swing.'}
 ];
-const DAYS={A:'Shoulders & Chest',B:'Back & Biceps',C:'Arms & Delts',D:'Legs'};
+const DAYS={A:'Shoulders & Chest',B:'Back & Biceps',C:'Arms & Delts',D:'Legs',E:'Pull & Muscle-up'};
 const WU={
+E:['3 min easy row, bike or jump rope','10 scap pull-ups and a 20 second dead hang','5 easy pull-ups with no vest, then 2 with half the vest weight'],
 A:['2 min easy row or bike','10 arm circles forward, 10 back','10 push-ups (no vest)','10 light DB lateral raises','Incline DB press: 10 reps at about half weight, then 5 at about 3/4'],
 B:['2 min easy row or bike','10 scap pull-ups (hang, pull shoulders down without bending arms)','10 ring rows','15 light band face pulls','5 bodyweight pull-ups, then 2–3 with the vest'],
 C:['2 min easy row or bike','10 push-ups (no vest)','15 slow light wrist curls each arm','10 light DB curls','Floor press: 10 reps at about half weight'],
@@ -511,8 +539,8 @@ function previewCard(e,role,other){
 function renderPreview(day){
   const list=EX.filter(e=>e.d===day);
   let html=`<div class="sessbar"><button class="btn ghost" data-back="1" style="flex:0 0 auto">‹ Back</button><button class="btn" data-start="${day}">Start workout</button></div>
-  <h2 class="sec" style="margin-top:8px">${esc(DAYS[day])}</h2><p class="small mut">${list.length} exercises · about 40 min. Nothing is logged until you tap Start.</p>
-  <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><ol>${WU[day].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
+  <h2 class="sec" style="margin-top:8px">${esc(DAYS[day])}</h2><p class="small mut">${list.length} exercises · about ${Math.round((5+list.reduce((a,e)=>a+e.s*(e.r+45)/60,0))/5)*5} min. Nothing is logged until you tap Start.</p>
+  <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><ol>${(WU[day]||WU.B||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair</p>${previewCard(e,'first',list[i+1].n)}${previewCard(list[i+1],'second',e.n)}</div>`;i++}else html+=previewCard(e)}
   html+=`<div class="sessbar"><button class="btn wide" data-start="${day}">Start workout</button></div>`;
   $('v-train').innerHTML=html;
@@ -531,20 +559,19 @@ function renderTrain(){
     for(let k=6;k>=0;k--){const o=info[dstr(t0-k)]||{},dt=new Date((t0-k)*864e5);sess+=(o.l?1:0)+(o.c?1:0);wk+=`<div class="${k?'':'now'}">${'SMTWTFS'[dt.getUTCDay()]}<b>${dt.getUTCDate()}</b><i class="${o.l?'l':''}"></i><i class="${o.c?'c':''}"></i></div>`}
     const tr=bwTrend(),lt=tr[tr.length-1],rate=bwRate(tr),bwT=E.find(x=>x.type==='bw'&&x.d===today()),warn=recoveryNote(nd),stk=streak();
     const now=Date.now(),gst=growthState(now),gk=k=>FNAMES.filter(m=>gst[m].st[2]===k),hit=rollUp(gk(0).concat(gk(1))),growing=rollUp(FNAMES.filter(m=>gst[m].left>0)),ses=sessionList(gst,t0),mins=Math.round(ses.reduce((a,x)=>a+movMin(x.n),0)/5)*5;
-    v.innerHTML=`<div class="week" aria-label="Last 7 days">${wk}</div>
-      <p class="small mut" style="margin:0 2px 10px"><i class="dot l"></i> lifting &nbsp; <i class="dot c"></i> CrossFit</p>
-      <section class="card tdy"><div class="tgrid"><button class="tmap" data-go="load" aria-label="Open the muscle map"><div class="bmap"><figure>${bodySvg('front',gst,'t')}</figure><figure>${bodySvg('back',gst,'t')}</figure></div></button>
+    const pOn=presetOn();v.innerHTML=`<div class="cols"><div><div class="week" aria-label="Last 7 days">${wk}</div>
+      <div class="small mut wkleg"><span><i class="dot l"></i> lifting</span><span><i class="dot c"></i> CrossFit</span><button class="gearb" data-gear="1" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+      ${pOn?presetCard():''}<section class="card tdy"><div class="tgrid"><button class="tmap" data-go="load" aria-label="Open the muscle map"><div class="bmap"><figure>${bodySvg('front',gst,'t')}</figure><figure>${bodySvg('back',gst,'t')}</figure></div></button>
       <div><div class="lab">Train today</div><h2>${hit.length?esc(hit.slice(0,3).join(', '))+(hit.length>3?`<span class="more"> +${hit.length-3} more</span>`:''):'Rest day'}</h2>
-      <p class="small mut" style="margin:6px 0 0">${growing.length?'Still growing: '+esc(growing.slice(0,4).join(', ').toLowerCase())+(growing.length>4?' and '+(growing.length-4)+' more':''):'Nothing is still growing.'}</p></div></div>
-      ${ses.length?`<button class="btn wide" style="margin-top:12px" data-gstart="1">Start suggested session</button><p class="small mut" style="margin:6px 0 0;text-align:center">${ses.length} movement${ses.length===1?'':'s'}, about ${mins} min · <a href="#load" data-golink="load">see or change it</a></p>`:`<button class="btn ghost wide" style="margin-top:12px" data-go="load">Open the muscle map</button>`}</section>
-      ${presetCard()}
+      <p class="small mut" style="margin:6px 0 0">${growing.length?'Repairing: '+esc(growing.slice(0,4).join(', ').toLowerCase())+(growing.length>4?' and '+(growing.length-4)+' more':''):'Nothing is repairing.'}</p></div></div>
+      ${ses.length?`<button class="${pOn?'btn ghost wide':'btn wide'}" style="margin-top:12px" data-gstart="1">Start suggested session</button><p class="small mut" style="margin:6px 0 0;text-align:center">${ses.length} movement${ses.length===1?'':'s'}, about ${mins} min · <a href="#load" data-golink="load">see or change it</a></p>`:`<button class="btn ghost wide" style="margin-top:12px" data-go="load">Open the muscle map</button>`}</section></div><div>
       <section class="card"><div class="top"><h3 style="margin:0;font-size:20px">Quick workouts</h3><span class="small mut">Built for the garage</span></div>
       ${Object.keys(DAYS).map(k=>{const ex=EX.filter(e=>e.d===k),tg=new Set();ex.forEach(e=>{const sh=moveShares(e.n);for(const m in sh)if(sh[m]>=.8)tg.add(m)});const hot=[...tg].filter(m=>gst[m]&&gst[m].left>0&&!gst[m].est);return{k,ex,hot,min:Math.round((5+ex.reduce((a,e)=>a+e.s*(e.r+45)/60,0))/5)*5}}).sort((a,b)=>a.hot.length-b.hot.length).map(o=>`<button class="pr qw" data-preview="${o.k}"><span class="rn"><b>${esc(DAYS[o.k])}</b><small>${o.ex.length} movements · about ${o.min} min${o.hot.length?' · '+esc(rollUp(o.hot).slice(0,2).join(', ').toLowerCase())+' still recovering':''}</small></span><span class="st ${o.hot.length?'hi':'ok'}">${o.hot.length?'Wait':'Fresh'}</span></button>`).join('')}</section>
       <div class="tiles"><button data-go="history"><b>${sess}</b><span>session${sess===1?'':'s'} in the last 7 days</span></button><button data-go="history"><b>${stk}</b><span>week${stk===1?'':'s'} in a row</span></button><button data-go="weight"><b>${lt?fmt1(lt.t):'–'}</b><span>${lt?'lb trend'+(rate!=null?', '+(rate>0?'+':'')+fmt1(rate)+' a week':''):'no weigh-ins yet'}</span></button></div>
       <section class="card"><div class="top"><h3 style="margin:0 0 8px;font-size:20px">Weigh-in</h3><span class="small mut">${bwT?'Logged today':'Not logged today'}</span></div>
-      <div class="bwrow"><input class="field" id="bwq" type="number" inputmode="decimal" step="0.1" aria-label="Today's weight in pounds" placeholder="${lt?fmt1(lt.w)+' lb last time':'Weight in lb'}" value="${bwT?esc(bwT.w):''}"><button class="btn" data-bwsave="q">${bwT?'Update':'Save'}</button></div></section>
+      <div class="bwrow"><input class="field" id="bwq" type="number" inputmode="decimal" step="0.1" aria-label="Today's weight in pounds" placeholder="${lt?fmt1(lt.w)+' lb last time':'Weight in lb'}" value="${bwT?esc(bwT.w):''}"><button class="btn ghost" data-bwsave="q">${bwT?'Update':'Save'}</button></div></section>
       <div class="row2"><button class="btn ghost" data-logsheet="1">Log something</button><button class="btn ghost" data-recap="1">Week recap</button></div>
-      <p class="small mut" id="status">${online?'Synced with your log.':'Loading your log…'}</p>`;
+      <p class="small mut" id="status">${online?'':'Loading your log…'}</p></div></div>`;
     return;
   }
   const list=curList(),pg=wProgress(),focus=ls('lift_focus')!==0,blocks=[];
@@ -700,7 +727,7 @@ function cSaved(){if(editing()){ls('lift_active',active);renderTrain()}else save
 // A workout the coach loaded for you: preset.json on the site. Shows as a card on the home screen until you do it or dismiss it.
 let PRESET=ls('lift_preset')||null;
 function loadPreset(){fetch('preset.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(R=>{if(!R||!R.id||!Array.isArray(R.list)||!R.list.length||!R.list.every(x=>x&&typeof x.n==='string'))return;if(PRESET&&PRESET.id===R.id&&JSON.stringify(PRESET)===JSON.stringify(R))return;PRESET=R;ls('lift_preset',R);if(view==='train'&&!active)renderTrain()}).catch(()=>{})}
-const presetOn=()=>!!PRESET&&ls('lift_preset_done')!==PRESET.id;
+const presetOn=()=>{if(!PRESET||ls('lift_preset_done')===PRESET.id)return false;const m=/^(\d{4}-\d{2}-\d{2})/.exec(PRESET.d||PRESET.id||'');return!(m&&m[1]<today())};
 function presetCard(){if(!presetOn())return'';const P0=PRESET;
   return`<section class="card" style="border-color:var(--red)"><div class="mut">Loaded by your coach</div><h3 style="margin:2px 0 6px;font-size:26px">${esc(P0.title||'Custom workout')}</h3>${P0.note?`<p class="small mut" style="margin:0 0 8px">${esc(P0.note)}</p>`:''}
   ${P0.list.map(x=>{const m=movDef(x.n),lo=x.lo||m.lo,hi=x.hi||m.hi;return`<div class="hrow"><div class="t"><b>${esc(x.n)}</b></div><span class="tgt">${x.s||m.s} × ${lo===hi?lo:lo+'–'+hi}${x.w!=null&&x.w!==''?' @ '+esc(x.w):''}</span></div>`}).join('')}
@@ -758,7 +785,7 @@ function editor(mode,x){ // mode: quick | max | edit
   ${Array.from({length:setsN},(_,k)=>`<div><label for="es${k}">Set ${k+1} reps</label><input class="field" id="es${k}" type="number" inputmode="numeric" value="${x&&x.r[k]!=null?esc(x.r[k]):''}"></div>`).join('')}`}
   ${x?`<div class="full"><label for="ed">Date</label><input class="field" id="ed" type="date" value="${esc(x.d)}"></div>`:`<div><label for="ed">Date</label><input class="field" id="ed" type="date" value="${esc(today())}"></div><div><label for="et">Time</label><input class="field" id="et" type="time" value="${nowHM()}"></div>`}
   <p id="serr" class="full"></p>
-  <button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button></form>`);
+  <button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button>${mode==='edit'&&x?`<button class="btn ghost full" type="button" data-del="${esc(x.id)}" style="color:var(--red);grid-column:1/-1;margin-top:8px">Delete</button>`:''}</form>`);
   const sync=()=>{if(!isMax)return;const k=$('ekind').value;$('ewrap').hidden=k==='Time';$('evwrap').hidden=k==='1RM';$('evlab').textContent=k==='Time'?'Seconds':'Reps';$('ew').previousElementSibling.textContent=k==='Reps'?'Added weight (lb, optional)':'Weight (lb)'};
   if(isMax){$('emov').addEventListener('change',()=>{if($('emov').value==='__add'){closeSheet();addMovSheet();return}$('ekind').value=movKind($('emov').value);sync()});$('ekind').addEventListener('change',sync);sync()}
   $('ef').addEventListener('submit',async ev=>{
@@ -819,7 +846,7 @@ function testedRM(n,reps){const h=E.filter(x=>x.ex===n&&x.type==='max'&&x.w!=nul
 function estRM(n){
   const t0=dnum(today());let bw=0;if(BWMOVE.test(n)){const tr=bwTrend();if(!tr.length)return null;bw=tr[tr.length-1].t*bwShare(n)}
   const pick=win=>{let best=null;
-    for(const x of E){if(x.ex!==n||!isLift(x)||x.w==null||!x.r.length)continue;const age=t0-dnum(x.d);if(age<0||age>win)continue;
+    for(const x of E){if(x.ex!==n||!isLift(x)||x.w==null||!x.r.length||(!bw&&!(x.w>0)))continue;const age=t0-dnum(x.d);if(age<0||age>win)continue;
       for(const r of(x.type==='max'&&x.day==='1RM'?[1]:x.r)){if(!(r>=1&&r<=15))continue;const tot=x.w+bw,a=r===1?tot:tot*(1+r/30),b=r===1?tot:tot*36/(37-Math.min(r,30)),sl=r===1?0:r>12?.05:r>8?.03:r>5?.02:.015;
         const lo=Math.min(a,b)*(1-sl),hi=Math.max(a,b)*(1+sl),mid=(lo+hi)/2;if(!best||mid>best.mid)best={lo,hi,mid,x,r,age}}}
     return best};
@@ -834,23 +861,22 @@ function rmCell(n,reps,est){
   return`<div class="rm none"><b>–</b><small>no data yet</small></div>`;
 }
 let mTab=ls('lift_mtab')||'lifts';
-const maxSeg=()=>`<h2 class="sec">Maxes</h2><div class="seg" style="margin-top:4px">${[['lifts','Lifts'],['runs','Running']].map(o=>`<button data-mtab="${o[0]}" aria-pressed="${mTab===o[0]}">${o[1]}</button>`).join('')}</div>`;
+const maxSeg=()=>`<div class="seg">${[['lifts','Lifts'],['runs','Running']].map(o=>`<button data-mtab="${o[0]}" aria-pressed="${mTab===o[0]}">${o[1]}</button>`).join('')}</div>`;
 function renderMaxes(){
   if(mTab==='runs'){renderRuns();return}
-  const t0=dnum(today()),names=new Set(tracked());E.forEach(x=>{if(isLift(x)&&x.w!=null&&x.r.length&&t0-dnum(x.d)<=120)names.add(x.ex)});
+  const t0=dnum(today()),names=new Set(tracked());E.forEach(x=>{if(isLift(x)&&(x.w>0||(x.w!=null&&BWMOVE.test(x.ex)))&&x.r.length&&t0-dnum(x.d)<=120)names.add(x.ex)});
   const rows=[],other=[];
   for(const n of[...names].sort()){const est=estRM(n),has=est||testedRM(n,1)||testedRM(n,3),kd=trackInfo(n).k;if(has||kd==='1RM'||kd==='RM')rows.push({n,est});else other.push(n)}
-  const plan=new Set(EX.map(e=>e.n)),grp=n=>{const g=trackInfo(n).g;return g==='Other'&&plan.has(n)?'From your workouts':g},by={};rows.forEach(o=>(by[grp(o.n)]=by[grp(o.n)]||[]).push(o));
-  let html=maxSeg()+`<p class="small mut" style="margin-top:10px">A tested max shows for 30 days. After that, or if you never tested it, you get a range worked out from your recent sets. It moves as you log.</p>
-  <div class="row2"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div>${muCard()}`;
+  const grp=n=>{const sh=moveShares(n);let b=null,bv=0;for(const m in sh)if(sh[m]>bv){bv=sh[m];b=m}const f=FM.find(q=>q[0]===b);return f?f[1]:'Other'},by={};rows.forEach(o=>(by[grp(o.n)]=by[grp(o.n)]||[]).push(o));
+  let html=maxSeg()+`<div class="cols"><div><div class="row2" style="margin-top:10px"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div>${muCard()}</div><div>`;
   if(!rows.length&&!other.length)html+=`<p class="mut">Nothing to show yet. Log a workout or a max and your numbers appear here.</p>`;
   if(rows.length)html+=`<div class="rmh"><span></span><span>1-rep max</span><span>3-rep max</span></div>`;
-  for(const g of GROUPS.concat(['From your workouts'])){if(!by[g])continue;
+  for(const g of['Chest','Back','Shoulders','Arms','Legs','Core','Other']){if(!by[g])continue;
     html+=`<div class="prgroup"><h3>${esc(g)}</h3>${by[g].map(o=>{const u=(exByName(o.n)||{}).u||'',src=o.est&&!(o.est.x.type==='max'&&o.est.old)?`from ${o.est.x.w} × ${o.est.r} on ${esc(nice(o.est.x.d).replace(/^\w+, /,''))}${o.est.old?', getting old':''}`:'';
       return`<button class="pr rmrow" data-prog="${esc(o.n)}"><span class="rn"><b>${esc(o.n)}</b><small>${esc(BWMOVE.test(o.n)?'lb added to bodyweight':/each/.test(u)?'lb per dumbbell':'lb')}${src?' · '+src:''}</small></span>${rmCell(o.n,1,o.est)}${rmCell(o.n,3,o.est)}</button>`}).join('')}</div>`}
   if(other.length)html+=`<div class="prgroup"><h3>Reps and holds</h3>${other.map(n=>{const b=bestOf(n);return`<button class="pr" data-prog="${esc(n)}"><b>${esc(n)}</b><span class="v">${b?esc(b.day==='Time'?mmss(b.r[0]):b.r[0]+(b.w?' +'+b.w:''))+`<small>${esc(nice(b.d))}</small>`:'<small>not logged yet</small>'}</span></button>`}).join('')}</div>`;
   html+=`<button class="btn ghost wide" data-go="progress" style="margin-top:14px">Progress charts for every lift</button>
-  <p class="small mut">Estimates use two standard formulas (Epley and Brzycki) on your best recent set, so they are tighter from heavy sets of 2 to 6 than from sets of 12 or more. Sets over 15 reps are ignored.</p>`;
+  <details class="inf"><summary>How these numbers work</summary><p>A tested max shows for 30 days. After that, or if you never tested it, you get a range worked out from your recent sets, and it moves as you log. Estimates use two standard formulas (Epley and Brzycki) on your best recent set, so they are tighter from heavy sets of 2 to 6 than from sets of 12 or more. Sets over 15 reps are ignored.</p></details></div></div>`;
   $('v-maxes').innerHTML=html;
 }
 /* ---------- BODY COMPOSITION ---------- */
@@ -869,7 +895,7 @@ function renderComp(){
   <div><label for="cne">Neck (in)</label><input class="field" id="cne" type="number" inputmode="decimal" step="0.1" placeholder="${T?fmt1(T.r[0]):'15.5'}"></div>
   <div class="full"><label for="cdt">Date</label><input class="field" id="cdt" type="date" value="${today()}" max="${today()}"></div></div>
   <p id="cerr" class="small" style="color:var(--red);margin:6px 0 0"></p><button class="btn wide" data-tapesave="1" style="margin-top:8px">Save measurement</button>
-  <p class="small mut" style="margin:10px 0 0">Tape around your waist at the belly button, standing relaxed, not sucked in. Neck just below the Adam's apple. Same time of day each time, before eating.</p></section>`;
+  <details class="inf"><summary>How to measure</summary><p>Tape around your waist at the belly button, standing relaxed, not sucked in. Neck just below the Adam's apple. Same time of day each time, before eating.</p></details></section>`;
   if(!now)html+=`<section class="card"><h3 style="margin:0 0 6px;font-size:24px">Log a weigh-in first</h3><p class="mut" style="margin:0">Body fat is worked out from your weight, so it needs at least one weigh-in on the Weight tab.</p></section>`;
   else{
     html+=`<section class="card"><div class="mut">Estimated body fat</div><div class="big">${Math.round(now.bf)}<small> %</small></div>
@@ -942,18 +968,18 @@ function saveBW(d,w){
   E=E.filter(z=>z.id!==y.id).concat(y);ls('lift_cache',{E,S});renderAll();
   api({action:'save',entry:wire(y)}).then(()=>toast('Weight saved')).catch(e=>{if(e.message!=='signin')toast('Not saved — check signal')});
 }
-let bwRange=ls('lift_bwr')||90,bodyTab=ls('lift_body')||'weight';
-const bodySeg=()=>`<h2 class="sec">Body</h2><div class="seg" style="margin-top:4px">${[['weight','Weight'],['photos','Photos'],['comp','Body fat']].map(o=>`<button data-body="${o[0]}" aria-pressed="${bodyTab===o[0]}">${o[1]}</button>`).join('')}</div>`;
+let bwAll=false,bwRange=ls('lift_bwr')||90,bodyTab=ls('lift_body')||'weight';
+const bodySeg=()=>`<div class="seg">${[['weight','Weight'],['photos','Photos'],['comp','Body fat']].map(o=>`<button data-body="${o[0]}" aria-pressed="${bodyTab===o[0]}">${o[1]}</button>`).join('')}</div>`;
 function renderWeight(){
   if(bodyTab==='photos'){renderPhotos();return}
   if(bodyTab==='comp'){renderComp();return}
   const tr=bwTrend(),last=tr[tr.length-1],t0=dnum(today()),rate=bwRate(tr);
   const ch=n=>{if(!last)return null;const r=trendAt(tr,last.n-n);return r==null?null:last.t-r},sg=v=>v==null?'–':(v>0?'+':'')+fmt1(v);
   const read=rate==null?'':rate<-1?'Dropping fast. Eat a bit more to protect muscle.':rate<-0.25?'Slow cut. Good pace for losing fat while keeping muscle.':rate<=0.25?'Holding steady.':rate<=0.75?'Lean gain. Good pace for adding muscle.':'Gaining fast. Some of this is likely fat.';
-  let html=bodySeg()+`
+  let html=bodySeg()+`<div class="cols"><div>
   <section class="card"><div class="bwrow"><div style="flex:1 1 110px"><label for="bwv">Weight (lb)</label><input class="field" id="bwv" type="number" inputmode="decimal" step="0.1" placeholder="${last?fmt1(last.w):''}"></div><div style="flex:1 1 150px"><label for="bwd">Date</label><input class="field" id="bwd" type="date" value="${today()}"></div></div><button class="btn wide" data-bwsave="w" style="margin-top:10px">Save weigh-in</button>
-  <p class="small mut" style="margin:8px 0 0">Weigh in first thing in the morning. Logging the same date again replaces it.</p></section>`;
-  if(!last)html+=`<p class="mut">No weigh-ins yet. After a few days you'll get a trend line that smooths out daily water and food swings.</p>`;
+  <details class="inf"><summary>Tips</summary><p>Weigh in first thing in the morning. Logging the same date again replaces it. Judge progress by the trend line, not one weigh-in.</p></details></section>`;
+  if(!last)html+=`<p class="mut">No weigh-ins yet. After a few days you'll get a trend line that smooths out daily water and food swings.</p></div></div>`;
   else{
     const pts=tr.filter(p=>bwRange==='all'||p.n>=t0-bwRange);
     html+=`<section class="card"><div class="small mut">Trend weight</div><div class="big">${fmt1(last.t)} <span style="font-size:20px">lb</span></div>
@@ -962,11 +988,12 @@ function renderWeight(){
     ${read?`<p class="small" style="margin:8px 0 0"><b>${esc(read)}</b></p>`:''}
     <div class="seg">${[[30,'30 days'],[90,'90 days'],['all','All']].map(o=>`<button data-bwr="${o[0]}" aria-pressed="${String(bwRange)===String(o[0])}">${o[1]}</button>`).join('')}</div>
     <div class="fig"><svg id="bwchart" role="img" aria-label="Body weight trend"></svg></div>
-    <div class="small mut"><i class="dot" style="background:var(--mut)"></i> scale reading &nbsp; <i class="dot l"></i> trend. Judge progress by the trend, not one weigh-in.</div></section>
-    <section class="card"><h3 style="margin:0;font-size:20px">Weigh-ins</h3>${tr.slice().reverse().slice(0,60).map(p=>`<div class="hrow"><div class="t"><b>${esc(nice(p.d))}</b><span>${fmt1(p.w)} lb · trend ${fmt1(p.t)}</span></div><button class="mini danger" data-del="${esc(p.id)}">Delete</button></div>`).join('')}</section>`;
+    <div class="small mut"><i class="dot" style="background:var(--mut)"></i> scale reading &nbsp; <i class="dot l"></i> trend</div></section></div><div>
+    <section class="card"><div class="top"><h3 style="margin:0;font-size:20px">Weigh-ins</h3><span class="small mut">Swipe left to remove</span></div>${tr.slice().reverse().slice(0,bwAll?400:7).map(p=>`<div class="swr" data-sw="1"><div class="swc hrow"><div class="t"><b>${esc(nice(p.d))}</b><span>${fmt1(p.w)} lb · trend ${fmt1(p.t)}</span></div></div><button class="swx" data-del="${esc(p.id)}">Remove</button></div>`).join('')}
+    ${tr.length>7?`<button class="btn ghost wide" data-bwall="1" style="margin-top:10px">${bwAll?'Show the last 7':'Show all '+tr.length}</button>`:''}</section></div></div>`;
     $('v-weight').innerHTML=html;
     const svg=$('bwchart'),draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!pts.length){svg.innerHTML='';return}
-      const L=40,R=12,T=12,B=26,vs=pts.flatMap(p=>[p.w,p.t]);let lo=Math.min(...vs),hi=Math.max(...vs);const st=[2,4,10,20,40,100].find(q=>(Math.ceil(hi/q)-Math.floor(lo/q))<=5)||200;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(hi===lo)hi+=st;
+      const L=40,R=12,T=12,B=26,vs=pts.flatMap(p=>[p.w,p.t]);let lo=Math.min(...vs),hi=Math.max(...vs);const st=[.5,1,2,4,10,20,40,100].find(q=>(Math.ceil(hi/q)-Math.floor(lo/q))<=5)||200;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(hi===lo)hi+=st;
       const n0=pts[0].n,n1=Math.max(pts[pts.length-1].n,n0+1),X=n=>pts.length===1?(L+W-R)/2:L+(n-n0)*(W-L-R)/(n1-n0),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
       const css=getComputedStyle(document.body),ink=css.getPropertyValue('--mut'),ln=css.getPropertyValue('--line');let g='';
       for(let v=lo;v<=hi;v+=st){const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${ln}"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${ink}">${v}</text>`}
@@ -1079,8 +1106,8 @@ function renderPhotos(){
   const L=pList(),v=$('v-weight'),poses=[...new Set(P.map(x=>x.pose))];
   let k=L.findIndex(x=>x.id===pSel);if(k<0)k=L.length-1;const x=L[k];pSel=x?x.id:null;
   const pend=P.filter(q=>!q.synced).length,loose=P.filter(q=>!q.al).length;
-  const tools=`<div class="row2" style="margin-top:10px"><button class="btn" data-photo="1">Add photos</button><button class="btn ghost" data-pcmp="1" ${L.length<2?'disabled':''}>Compare two</button></div>`+
-    (P.length?`<p class="banner">${pBack===1?(pend?`Backing up ${pend} photo${pend===1?'':'s'} to your Google Drive…`:'Backed up to a private folder in your Google Drive.'):'Saved on this phone only for now. Keep the originals in your camera roll until Drive backup is switched on.'}</p>`:'')+
+  const tools=`<div class="row2" style="margin-top:10px"><button class="btn ghost" data-photo="1">Add photos</button><button class="btn ghost" data-pcmp="1" ${L.length<2?'disabled':''}>Compare two</button></div>`+
+    (P.length&&(pBack!==1||pend)?`<p class="banner">${pBack===1?(pend?`Backing up ${pend} photo${pend===1?'':'s'} to your Google Drive…`:'Backed up to a private folder in your Google Drive.'):'Saved on this phone only for now. Keep the originals in your camera roll until Drive backup is switched on.'}</p>`:'')+
     (loose?`<p class="banner">${loose} photo${loose===1?" isn't":"s aren't"} centered yet, so ${loose===1?'it jumps':'they jump'} around when you flip through. <button class="mini" data-pauto="1" style="margin-left:4px">Center ${loose===1?'it':'them'}</button></p>`:'');
   let html=bodySeg();
   if(poses.length>1)html+=`<div class="chips">${[['all','All']].concat(poses.map(q=>[q,POSES[q]||q])).map(o=>`<button class="chip" data-pf="${o[0]}" aria-pressed="${pFilter===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
@@ -1220,7 +1247,8 @@ function recoveryNote(day){
   const hot=[...prim].filter(k=>ld[k].l+ld[k].c>=4);return hot.length?`Heads up: ${hot.map(k=>k.toLowerCase()+' ('+Math.round(ld[k].l+ld[k].c)+' sets)').join(', ')} worked in the last 2 days. Go lighter or pick another day if still sore.`:'';
 }
 function cfSummary(x){const p=parseWod(x.text,x.r[1]),top=Object.entries(p.load).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0]+' '+half(e[1]));return top.length?top.join(' · '):'No movements recognized'}
-function cfRow(x){return `<div class="hrow"><div class="t"><b>CrossFit<span class="tag">${esc(nice(x.d))}</span></b><span>${x.r[0]?esc(x.r[0])+' min · ':''}${esc(cfSummary(x))}</span></div><button class="mini" data-cfedit="${esc(x.id)}">Edit</button><button class="mini danger" data-del="${esc(x.id)}">Delete</button></div>`}
+function cfLine(x){const t=String(x.text||'').split('\n').map(q=>q.trim()).filter(q=>q&&!/^adj:/i.test(q)).join(' · ');return t.length>90?t.slice(0,88)+'…':t}
+function cfRow(x,date){return `<div class="swr" data-rowcf="${esc(x.id)}"><div class="swc hrow tap"><div class="t"><b>CrossFit${date?`<span class="tag">${esc(nice(x.d))}</span>`:''}</b><span>${x.r[0]?esc(x.r[0])+' min · ':''}${esc(date?cfSummary(x):cfLine(x)||cfSummary(x))}</span></div></div><button class="swx" data-del="${esc(x.id)}">Remove</button></div>`}
 function cfSheet(x){
   const adj=x?cfAdj(x.text):{};
   openSheet(`<h2>${x?'Edit CrossFit':'Log CrossFit'}</h2><p class="small mut" style="margin-top:-6px">Paste the workout from the gym app. It works out which muscles got hit.</p>
@@ -1229,7 +1257,7 @@ function cfSheet(x){
   ${x?'':`<div><label for="cfh">Time you finished</label><input class="field" id="cfh" type="time" value="${nowHM()}"></div>`}
   <div><label for="cfm">Minutes (optional)</label><input class="field" id="cfm" type="number" inputmode="numeric" value="${x&&x.r[0]?esc(x.r[0]):''}"></div>
   <div class="full card" style="margin:0;background:var(--soft)"><div class="small mut">Estimated hard sets. Tap a muscle if it is off.</div><div id="cfp" style="margin-top:6px">Paste a workout to see the estimate</div></div>
-  <p id="serr" class="full"></p><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button></form>`);
+  <p id="serr" class="full"></p><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button>${x?`<button class="btn ghost full" type="button" data-del="${esc(x.id)}" style="color:var(--red);grid-column:1/-1;margin-top:8px">Delete</button>`:''}</form>`);
   const lab=v=>v===0?'none':v===.5?'half':v===1.5?'more':'';
   const prev=()=>{const t=$('cft').value;if(!t.trim()){$('cfp').textContent='Paste a workout to see the estimate';return}const base=parseWod(t),ks=Object.keys(base.load).filter(k=>base.load[k]>0).sort((a,b)=>base.load[b]-base.load[a]);
     $('cfp').innerHTML=(ks.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${ks.map(k=>{const a=adj[k]==null?1:adj[k];return `<button type="button" class="mini" data-cfadj="${esc(k)}" style="${a!==1?'border-color:var(--red);':''}${a===0?'text-decoration:line-through;':''}">${esc(k)} <b>${half(base.load[k]*a)}</b>${a!==1?` <span class="mut">${lab(a)}</span>`:''}</button>`}).join('')}</div><div class="small mut" style="margin-top:6px">Each tap cycles: half, none, more, back to normal.</div>`:'No movements recognized')+(base.missed.length?`<div class="small mut" style="margin-top:4px">Not counted: ${esc(base.missed.join('; '))}</div>`:'')};
@@ -1281,7 +1309,7 @@ function growthState(now){
     for(const k in acc[f]){const n=+k,a=acc[f][k];if(n>=t0-6)week+=a.v;if(a.v<1.5)continue;if(!last||n>last.n)last={n,v:a.v,t:a.t,top:a.top};const w=growHours(a.v),e=a.t+w*HR;if(e>end){end=e;W=w}if(a.v-a.c>=1.5&&e>endL)endL=e}
     // est: the growth call rests on a CrossFit estimate, with no logged lifting sets behind it
     const left=(end-now)/HR,days=last?t0-last.n:99,est=left>0&&!(endL>now);
-    const s=left>12?['hi',est?'Probably growing':'Growing',3]:left>0?['gold','Almost done',2]:days>=4?['due','Due',0]:['rdy','Ready',1];
+    const s=left>12?['hi',est?'Probably repairing':'Repairing',3]:left>0?['gold','Almost done',2]:days>=4?['due','Due',0]:['rdy','Ready',1];
     st[f]={left,W,end,days,last,week,est,st:s}}
   return st}
 // Movements that target each muscle. h = garage, g = CrossFit gym.
@@ -1359,7 +1387,7 @@ function muscleSheet(m){
   const now=Date.now(),t0=dnum(today()),st=growthState(now),f=st[m];if(!f)return;const on=f.left>0,picks=picksFor(m,st,t0).slice(0,4),inS=new Set(sessionList(st,t0,true).map(x=>x.n));
   openSheet(`<h2 style="margin-bottom:4px">${esc(flab(m))}</h2><div>${gChip(f)}</div>
   ${on?`<div class="bar" style="margin:12px 0 4px;height:10px"><div class="f" style="width:${Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1)}%;background:${f.est?`repeating-linear-gradient(135deg,var(--${f.st[2]===2?'gold':'red'}) 0 4px,transparent 4px 8px)`:`var(--${f.st[2]===2?'gold':'red'})`}"></div></div>`:''}
-  <p style="margin:10px 0 6px;font-size:17px">${on?`${f.est?'Probably growing':'Growing'} for about ${gHrs(f.left)} more. Hit it again ${gWhen(f.end,now)}.`:f.days>=99?'No hard work logged for it yet. Hit it.':f.days>=4?`Not growing, and it has been ${f.days} days. Hit it.`:'Not growing right now. Good to hit.'}</p>
+  <p style="margin:10px 0 6px;font-size:17px">${on?`${f.est?'Probably repairing':'Repairing'} for about ${gHrs(f.left)} more. Hit it again ${gWhen(f.end,now)}.`:f.days>=99?'No hard work logged for it yet. Hit it.':f.days>=4?`Recovered, and it has been ${f.days} days. Hit it.`:'Recovered. Good to hit.'}</p>
   ${on&&f.est?'<p class="small mut" style="margin:0 0 6px">This rests on a CrossFit estimate, not logged lifting sets, so treat it as a maybe.</p>':''}
   <div class="small mut">${f.last?`Last hard session: ${esc(nice(dstr(f.last.n)))}, about ${half(f.last.v)} hard sets, mostly from ${esc(f.last.top)}. `:''}Last 7 days: ${half(f.week)} hard sets.</div>
   ${picks.length?`<h3 style="margin:16px 0 0;font-size:18px">Best moves for it</h3>${picks.map(p=>`<div class="hrow"><div class="t"><b>${esc(p.n)}</b><span>${p.hits.length?'Also works '+esc(p.hits.map(flab).join(', ').toLowerCase())+', trained hard recently':p.ago<=0?'Done today':p.ago===1?'Done yesterday':p.ago<99?'Last done '+p.ago+' days ago':'Not logged yet'}</span></div><button class="mini" data-movinfo="${esc(p.n)}">History</button></div>`).join('')}`:''}
@@ -1377,26 +1405,26 @@ function renderLoad(){
   const seg=(attr,cur,opts)=>`<div class="seg">${opts.map(o=>`<button ${attr}="${o[0]}" aria-pressed="${String(cur)===String(o[0])}">${o[1]}</button>`).join('')}</div>`;
   const wks=[3,2,1,0].map(k=>{const o=loadFor(t0-7*k-6,t0-7*k);let l=0,c=0;MUS.forEach(m=>{l+=o[m].l;c+=o[m].c});return{k,l,c}}),mx=Math.max(1,...wks.map(w=>w.l+w.c));
   const cfs=E.filter(x=>x.type==='cf').sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
-  const head=`<h2 class="sec">Muscles</h2>${seg('data-ltab',gTab,[['map','Map'],['more','Details']])}`;
+  const head=seg('data-ltab',gTab,[['map','Map'],['more','Details']]);
   if(gTab==='more'){$('v-load').innerHTML=`${head}
-  <section class="card"><h3 style="margin:0;font-size:20px">Every muscle</h3><div class="small mut">The bar drains as the growth window runs out. Tap a muscle for more.</div>${groups.map(g=>`<div class="ggrp">${g}</div>${FM.filter(x=>x[1]===g).map(x=>row(x[0])).join('')}`).join('')}</section>
+  <section class="card"><h3 style="margin:0;font-size:20px">Every muscle</h3><div class="small mut">The bar drains as the repair window runs out. Tap a muscle for more.</div>${groups.map(g=>`<div class="ggrp">${g}</div>${FM.filter(x=>x[1]===g).map(x=>row(x[0])).join('')}`).join('')}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Last 7 days</h3><div class="small mut">Hard sets per muscle group. 10 to 20 a week is the range that builds muscle.</div>${MUS.map(wrow).join('')}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Last 4 weeks</h3><div class="small mut">Total sets across all muscles</div><div class="wk4">${wks.map(w=>`<div><b>${Math.round(w.l+w.c)}</b><i class="c" style="height:${(w.c/mx*70).toFixed(1)}px"></i><i style="height:${(w.l/mx*70).toFixed(1)}px"></i>${w.k?w.k+' wk ago':'This week'}</div>`).join('')}</div></section>
-  <section class="card"><h3 style="margin:0;font-size:20px">Recent CrossFit</h3>${cfs.length?cfs.map(cfRow).join(''):'<p class="mut" style="margin:6px 0 0">Nothing logged yet.</p>'}<button class="btn ghost wide" style="margin-top:10px" data-cf="1">Log CrossFit</button></section>
+  <section class="card"><h3 style="margin:0;font-size:20px">Recent CrossFit</h3>${cfs.length?cfs.map(x=>cfRow(x,1)).join(''):'<p class="mut" style="margin:6px 0 0">Nothing logged yet.</p>'}<button class="btn ghost wide" style="margin-top:10px" data-cf="1">Log CrossFit</button></section>
   <div class="small mut">A hard session keeps a muscle growing for roughly 36 hours after 2 or 3 hard sets, 48 after 4 or more, and 60 after 7 or more. These are rules of thumb from research averages, not a measurement of your muscles. Logged lifting sets are the solid part; CrossFit is an estimate from the workout text. Times come from when you finished or logged the work; anything without a time is assumed to be 5 pm.</div>`;return}
-  $('v-load').innerHTML=`${head}
+  $('v-load').innerHTML=`${head}<div class="cols"><div class="stick">
   <section class="card"><div class="bmap big"><figure>${bodySvg('front',st,'m')}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',st,'m')}<figcaption>Back</figcaption></figure></div>
-  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--red)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--ok);opacity:.4"></i> fresh</span><span><i class="dot" style="background:var(--ok)"></i> fresh and due</span><span>striped = CrossFit estimate</span></div>
-  <p class="small mut" style="margin:8px 0 0;text-align:center">Tap a muscle for details.</p></section>
-  <section class="card" style="background:var(--soft)">${line('Due:',due)||''}${line('Ready:',ready)}${line('Almost done growing:',soon)}${line('Growing, leave alone:',grow.filter(m=>!st[m].est))}${line('Probably growing (CrossFit estimate):',grow.filter(m=>st[m].est))}</section>
+  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--red)"></i> repairing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--ok);opacity:.4"></i> fresh</span><span><i class="dot" style="background:var(--ok)"></i> fresh and due</span><span>striped = CrossFit estimate</span></div>
+  ${due.length||ready.length?`<div class="mchips" aria-label="Fresh muscles">${due.map(m=>`<button class="d" data-mus="${esc(m)}">${esc(flab(m))}</button>`).join('')}${ready.map(m=>`<button data-mus="${esc(m)}">${esc(flab(m))}</button>`).join('')}</div>`:''}
+  <p class="small mut" style="margin:8px 0 0;text-align:center">${due.length||ready.length?'Fresh and ready to train. ':''}Tap a muscle for details.</p></section></div><div>
   <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3>
   <div class="small mut" style="margin-top:6px">How long do you have?</div>${seg('data-gmin',gMin,[[20,'20 min'],[40,'40 min'],[60,'60 min'],[0,'Everything']])}
   <div class="small mut" style="margin-top:6px">Where are you training?</div>${seg('data-place',gPlace,[['h','Garage'],['g','CrossFit gym']])}
   ${ses.length?`<div class="small" style="margin:10px 0 2px"><b>${ses.length} movement${ses.length===1?'':'s'} · ${ses.length*3} sets · about ${mins} min</b>${cut>0?`<span class="mut"> · ${cut} more left out to fit the time</span>`:''}</div>
   ${ses.map(x=>`<div class="swr" data-sw="1"><div class="swc hrow"><div class="t"><b>${esc(x.n)}</b><span>${hitsHtml(x.n)||(x.f?'For '+esc(flab(x.f).toLowerCase()):'')}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span></div><button class="swx" data-gdel="${esc(x.n)}">Remove</button></div>`).join('')}
-  <div class="small mut" style="margin-top:8px">Most important first. Swipe a movement left to remove it.</div>`:'<p class="mut" style="margin:10px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}
+  <div class="small mut" style="margin-top:8px">Most important first. Swipe left to remove.</div>`:'<p class="mut" style="margin:10px 0 0">Everything is still repairing. Rest today, or keep it to easy conditioning.</p>'}
   ${gEdit().skip.length||gEdit().add.length?'<div class="row2" style="margin-top:12px"><button class="btn ghost" data-gaddsheet="1">Add</button><button class="btn ghost" data-greset="1">Reset</button></div>':'<button class="btn ghost wide" style="margin-top:12px" data-gaddsheet="1">Add movements</button>'}
-  ${ses.length?`<button class="btn wide" style="margin-top:10px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:''}</section>`;
+  ${ses.length?`<button class="btn wide" style="margin-top:10px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:''}</section></div></div>`;
 }
 $('v-load').addEventListener('click',ev=>{const b=ev.target.closest('[data-place],[data-gmin],[data-ltab],[data-gdel],[data-gaddsheet],[data-greset],[data-mus],[data-sw]');if(!b)return;const y=window.scrollY,keep=()=>{renderLoad();window.scrollTo(0,y)};
   if(b.dataset.place){gPlace=b.dataset.place;ls('lift_place',gPlace);keep()}
@@ -1430,18 +1458,30 @@ function renderHistory(){
   for(let q=1;q<=dim;q++){const d=ym+'-'+pad(q),g=days[d]||[],l=g.some(o=>o.kind!=='cf'&&o.kind!=='run'),c=g.some(o=>o.kind==='cf'),rn=g.some(o=>o.kind==='run');nl+=l?1:0;nc+=c?1:0;
     cells+=`<button class="cd${g.length?' has':''}${d===today()?' now':''}${hsel===d?' sel':''}" ${g.length?`data-hday="${d}"`:'disabled'} aria-label="${esc(nice(d))}${l?', lifting':''}${c?', CrossFit':''}">${q}<em>${l?'<i class="l"></i>':''}${c?'<i class="c"></i>':''}${rn?'<i class="r"></i>':''}${pd.has(d)?'<i class="p"></i>':''}</em></button>`}
   const keys=Object.keys(days).filter(d=>hsel?d===hsel:d.startsWith(ym)).sort().reverse();
-  let html=`<h2 class="sec">History</h2><section class="card"><div class="calh"><button class="mini" data-hm="-1" aria-label="Previous month">‹</button><h3>${esc(f.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h3><button class="mini" data-hm="1" aria-label="Next month" ${hm>=0?'disabled':''}>›</button></div>
+  let html=`<div class="cols"><div class="stick"><section class="card"><div class="calh"><button class="mini" data-hm="-1" aria-label="Previous month">‹</button><h3>${esc(f.toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</h3><button class="mini" data-hm="1" aria-label="Next month" ${hm>=0?'disabled':''}>›</button></div>
   <div class="cal">${cells}</div><p class="small mut" style="margin:10px 0 0">${nl} lifting day${nl===1?'':'s'} and ${nc} CrossFit day${nc===1?'':'s'} this month. <i class="dot l"></i> lifting <i class="dot c"></i> CrossFit <i class="dot" style="background:var(--gold)"></i> photo</p></section>`;
   if(hsel)html+=`<button class="btn ghost wide" data-hday="${hsel}">Show the whole month</button>`;
-  if(!keys.length)html+=`<p class="mut">${Object.keys(days).length?'Nothing logged this month.':'Nothing logged yet. Start a workout from Train.'}</p>`;
+  html+=`</div><div>`;
+  if(!keys.length)html+=`<p class="mut">${Object.keys(days).length?'Nothing logged this month.':'Nothing logged yet. Start a workout from Today.'}</p>`;
+  else html+=`<p class="small mut" style="margin:10px 2px -4px">Tap an entry to edit it. Swipe left to remove.</p>`;
+  const erow=x=>x.type==='cf'?cfRow(x):x.type==='run'?`<div class="swr" data-sw="1"><div class="swc hrow"><div class="t"><b>${esc(x.ex)} run</b><span>${esc(mmss(x.r[0]))}</span></div></div><button class="swx" data-del="${esc(x.id)}">Remove</button></div>`:`<div class="swr" data-rowedit="${esc(x.id)}"><div class="swc hrow tap"><div class="t"><b>${esc(x.ex)}</b><span>${x.type==='max'?'Max · ':''}${esc(entText(x))}</span></div></div><button class="swx" data-del="${esc(x.id)}">Remove</button></div>`;
   for(const d of keys){html+=`<section class="card hday"><h3>${esc(nice(d))}</h3>`;
     for(const g of days[d]){
-      if(g.kind==='sess'){const day=g.s?g.s.day:(g.items[0]||{}).day;const st=g.s&&g.s.end?g.s.min+' min':active&&active.id===g.id?'in progress':'not finished';
-        html+=`<div class="hrow"><div class="t"><b>${esc(dayName(day))}</b><span>${esc(st)}, ${g.items.length} exercise${g.items.length===1?'':'s'}${(v=>v?', '+v.toLocaleString()+' lb lifted':'')(Math.round(g.items.reduce((t,x)=>t+volOf(x),0)))}</span></div>${active&&active.id===g.id?'':`<button class="mini danger" data-delsess="${esc(g.id)}">Delete</button>`}</div>`}
-      for(const x of g.items)html+=x.type==='cf'?cfRow(x):x.type==='run'?`<div class="hrow"><div class="t"><b>${esc(x.ex)} run<span class="tag">run</span></b><span>${esc(mmss(x.r[0]))}</span></div><button class="mini danger" data-del="${esc(x.id)}">Delete</button></div>`:`<div class="hrow"><div class="t"><b>${esc(x.ex)}${x.type==='quick'?'<span class="tag">quick</span>':x.type==='max'?'<span class="tag">max</span>':''}</b><span>${esc(entText(x))}</span></div><button class="mini" data-edit="${esc(x.id)}">Edit</button><button class="mini danger" data-del="${esc(x.id)}">Delete</button></div>`}
+      if(g.kind==='sess'){const day=g.s?g.s.day:(g.items[0]||{}).day,fin=g.s&&g.s.end,act=active&&active.id===g.id;
+        if(fin||act){const inner=`<div class="t"><b>${esc(dayName(day))}</b><span>${fin?g.s.min+' min':'in progress'}, ${g.items.length} exercise${g.items.length===1?'':'s'}${(v=>v?', '+v.toLocaleString()+' lb lifted':'')(Math.round(g.items.reduce((t,x)=>t+volOf(x),0)))}</span></div>`;
+          html+=act?`<div class="hrow">${inner}</div>`:`<div class="swr" data-sw="1"><div class="swc hrow">${inner}</div><button class="swx" data-delsess="${esc(g.id)}">Remove</button></div>`}}
+      for(const x of g.items)html+=erow(x)}
     html+=`</section>`}
+  html+=`</div></div>`;
   $('v-history').innerHTML=html;
 }
+
+// Rows: tap to edit, swipe (or tap, where there is nothing to edit) to uncover Remove.
+for(const id of ['v-history','v-weight','v-load'])$(id).addEventListener('click',ev=>{if(ev.target.closest('button'))return;const r=ev.target.closest('.swr');if(!r||Date.now()-swAt<400||(id==='v-load'&&r.dataset.sw))return;
+  if(r.classList.contains('open')){r.classList.remove('open');return}
+  if(r.dataset.rowedit){const x=E.find(y=>y.id===r.dataset.rowedit);if(x)editor('edit',x)}
+  else if(r.dataset.rowcf){const x=E.find(y=>y.id===r.dataset.rowcf);if(x)cfSheet(x)}
+  else if(r.dataset.sw){document.querySelectorAll('.swr.open').forEach(q=>q.classList.remove('open'));r.classList.add('open')}});
 
 /* ---------- PROGRESS ---------- */
 function metricOf(x){
@@ -1479,7 +1519,7 @@ function go(v,p){history.pushState({v,p:p||null},'',hashFor(v,p));preview=p||nul
 function setView(v){go(v,null)}
 function showView(v){if(pPlay){clearInterval(pPlay);pPlay=null}view=v;VIEWS.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='progress'&&b.dataset.v==='maxes')?'page':'false'));renderAll();window.scrollTo(0,0)}
 function renderAll(){
-  wake();$('clock').hidden=!active;$('wbar').hidden=!active;$('htitle').textContent=active?(DAYS[active.day]||'Custom'):'Home Lifting';
+  wake();document.body.classList.toggle('idle',!active);$('clock').hidden=!active;$('wbar').hidden=!active;$('htitle').textContent=active?(DAYS[active.day]||'Custom'):'Home Lifting';
   if(view==='train')renderTrain();else if(view==='maxes')renderMaxes();else if(view==='history')renderHistory();else if(view==='load')renderLoad();else if(view==='weight')renderWeight();else renderProgress();
 }
 function elapsed(a){return Date.now()-a.start-(a.pausedMs||0)-(a.pausedAt?Date.now()-a.pausedAt:0)}
@@ -1500,7 +1540,7 @@ async function wake(){try{const want=!!active&&!active.pausedAt&&document.visibi
 document.addEventListener('visibilitychange',wake);
 
 $('nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;if(b.dataset.v===view&&!(view==='train'&&preview)){window.scrollTo(0,0);return}setView(b.dataset.v)});
-function fromHash(){const h=location.hash.slice(1);const m=/^day-([ABC])$/.exec(h);if(m)return{v:'train',p:m[1]};return{v:VIEWS.includes(h)?h:'train',p:null}}
+function fromHash(){const h=location.hash.slice(1);const m=/^day-([A-E])$/.exec(h);if(m)return{v:'train',p:m[1]};return{v:VIEWS.includes(h)?h:'train',p:null}}
 window.addEventListener('popstate',ev=>{if(!$('sheet').hidden){hideSheet();return}const st=ev.state&&ev.state.v?ev.state:fromHash();preview=active?null:(st.p||null);showView(st.v)});
 $('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'||ev.target.closest('[data-close]'))closeSheet()});
 document.addEventListener('click',ev=>{
@@ -1539,6 +1579,7 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.tapesave)saveTape();
   else if(t.dataset.rdist){rDist=t.dataset.rdist;ls('lift_rdist',rDist);renderRuns()}
   else if(t.dataset.run){mTab='runs';ls('lift_mtab',mTab);if(view!=='maxes')setView('maxes');else renderMaxes()}
+  else if(t.dataset.bwall){bwAll=!bwAll;renderWeight()}
   else if(t.dataset.body){bodyTab=t.dataset.body;ls('lift_body',bodyTab);renderWeight()}
   else if(t.dataset.photo){if(!$('sheet').hidden)hideSheet();if(view!=='weight'||bodyTab!=='photos'){bodyTab='photos';ls('lift_body',bodyTab);if(view!=='weight')setView('weight');else renderWeight()}$('pfile').click()}
   else if(t.dataset.psave)saveNewPhotos();
@@ -1561,9 +1602,9 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.track){const n=t.dataset.track,ci=catInfo(n),on=t.textContent.includes('Add')&&!t.textContent.includes('✓');setTrack(n,ci?ci.g:'Other',ci?ci.k:'RM',on);addMovSheet()}
   else if(t.dataset.prog){progSel=t.dataset.prog;ls('lift_prog',progSel);if(E.some(x=>x.ex===progSel&&isLift(x)))setView('progress');else editor('max')}
   else if(t.dataset.edit){const x=E.find(y=>y.id===t.dataset.edit);if(x)editor('edit',x)}
-  else if(t.dataset.del){const id=t.dataset.del;arm(t,'Sure?',()=>{E=E.filter(x=>x.id!==id);ls('lift_cache',{E,S});renderAll();api({action:'delete',id}).then(()=>toast('Deleted')).catch(e=>{if(e.message!=='signin')toast('Not deleted — check signal')})})}
-  else if(t.dataset.delsess){const id=t.dataset.delsess;arm(t,'Delete workout?',()=>{E=E.filter(x=>x.s!==id);S=S.filter(s=>s.id!==id);ls('lift_cache',{E,S});renderAll();api({action:'deleteSession',id}).then(()=>toast('Workout deleted')).catch(()=>{})})}
-  else if(t.id==='gear')settingsSheet();
+  else if(t.dataset.del){const id=t.dataset.del;arm(t,'Confirm?',()=>{E=E.filter(x=>x.id!==id);ls('lift_cache',{E,S});if(!$('sheet').hidden)closeSheet();renderAll();api({action:'delete',id}).then(()=>toast('Deleted')).catch(e=>{if(e.message!=='signin')toast('Not deleted — check signal')})})}
+  else if(t.dataset.delsess){const id=t.dataset.delsess;arm(t,'Confirm?',()=>{E=E.filter(x=>x.s!==id);S=S.filter(s=>s.id!==id);ls('lift_cache',{E,S});renderAll();api({action:'deleteSession',id}).then(()=>toast('Workout deleted')).catch(()=>{})})}
+  else if(t.id==='gear'||t.dataset.gear)settingsSheet();
   else if(t.id==='signout'){hideSheet();const tk=tok();ls('lift_token',null);ls('lift_cache',null);E=[];S=[];fetch(API,{method:'POST',body:JSON.stringify({action:'logout',token:tk})}).catch(()=>{});showGate(false)}
 });
 $('v-train').addEventListener('input',ev=>{if(ev.target.id&&ev.target.closest('.ex'))saveDraft(ev.target.id,ev.target.value);const r=ev.target.closest('.srow');if(r)r.classList.remove('done')});
@@ -1576,6 +1617,10 @@ function load(){
 }
 {const st=fromHash();view=st.v;preview=active?null:st.p;history.replaceState({v:view,p:preview},'',hashFor(view,preview));VIEWS.forEach(k=>$('v-'+k).hidden=k!==view);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'))}
 load();
+// Bump VER together with version.json on every publish; an open page reloads itself when they differ.
+const VER='2026-12-30a';
+function verCheck(){if(active||!$('sheet').hidden)return;fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;let tried=null;try{tried=sessionStorage.getItem('lift_vtry')}catch(e){}if(tried===j.v)return;try{sessionStorage.setItem('lift_vtry',j.v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v)+location.hash)}).catch(()=>{})}
+verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 }
 </script>
 </body>
