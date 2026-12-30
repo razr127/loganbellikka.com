@@ -34,10 +34,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </head>
 <body class="locked">
 <style>
-header{background:#121212;color:#f1efe9;padding:calc(14px + env(safe-area-inset-top)) 0 14px;position:sticky;top:0;z-index:5}
+header{background:#121212;color:#f1efe9;padding:calc(8px + env(safe-area-inset-top)) 0 8px;z-index:5}
+header:has(#clock:not([hidden])){position:sticky;top:0}
+#safet{position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);pointer-events:none;visibility:hidden}
 header .wrap{display:flex;align-items:center;gap:12px}
-@media (min-width:600px){header{padding:max(10px,calc(env(safe-area-inset-top) - 62px)) 0 10px}}
-header h1{margin:0;font-size:30px;flex:1}
+header h1{margin:0;font-size:24px;flex:1}
 #clock{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-size:26px;font-weight:700;color:#4cc98a;white-space:nowrap}
 #clock small{font:600 12px Barlow,system-ui,sans-serif;color:#a19f97;display:block;text-align:right;line-height:1}
 .btn{border:0;border-radius:10px;height:48px;padding:0 18px;font-weight:600;background:var(--red);color:#fff}
@@ -48,7 +49,7 @@ header h1{margin:0;font-size:30px;flex:1}
 .mut{color:var(--mut)}.small{font-size:14px}
 h2.sec{font-size:26px;margin:22px 0 4px}
 </style>
-<header><div class="wrap"><h1 id="htitle">Home Lifting</h1><div id="clock" hidden><small>Workout</small><span id="clockv">0:00</span></div><span id="sync" hidden></span><button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div><div id="wbar" hidden><i id="wfill"></i></div></header>
+<div id="safet"></div><header><div class="wrap"><h1 id="htitle">Home Lifting</h1><div id="clock" hidden><small>Workout</small><span id="clockv">0:00</span></div><span id="sync" hidden></span><button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div><div id="wbar" hidden><i id="wfill"></i></div></header>
 
 <style>
 #gate{max-width:420px;margin:28px auto;padding:0 14px}
@@ -1094,14 +1095,15 @@ function renderPhotos(){
   <div id="pinfo"></div></div></div></section>
   <div class="pstrip" id="pstrip">${L.map(q=>`<button data-psel="${esc(q.id)}" aria-label="${esc(nice(q.d))}">${q.thumb?`<img src="${q.thumb}" alt="" loading="lazy">`:''}<small>${esc(q.d.slice(5).replace('-','/'))}</small></button>`).join('')}</div>`+tools;
   v.innerHTML=html;fitPv();paintPhoto(true);if(P.some(q=>q.al&&stale(q)))centerAll(true);
-  const sc=$('pscrub');if(sc){sc.addEventListener('input',()=>{if(pPlay){clearInterval(pPlay);pPlay=null;const b=$('pplay');if(b)b.textContent='Play timelapse'}const q=pList()[Number(sc.value)];if(q&&q.id!==pSel){pSel=q.id;paintPhoto(false)}});sc.addEventListener('change',()=>paintPhoto(true));sc.addEventListener('pointerdown',()=>{const c=$('pcard'),im=$('pimg').getBoundingClientRect();if(im.bottom>$('nav').getBoundingClientRect().top+2||im.top<document.querySelector('header').getBoundingClientRect().bottom-2)c.scrollIntoView({block:'start'})})}
+  const sc=$('pscrub');if(sc){sc.addEventListener('input',()=>{if(pPlay){clearInterval(pPlay);pPlay=null;const b=$('pplay');if(b)b.textContent='Play timelapse'}const q=pList()[Number(sc.value)];if(q&&q.id!==pSel){pSel=q.id;paintPhoto(false)}});sc.addEventListener('change',()=>paintPhoto(true));sc.addEventListener('pointerdown',()=>{const c=$('pcard'),im=$('pimg').getBoundingClientRect();if(im.bottom>$('nav').getBoundingClientRect().top+2||im.top<topBar()-2)c.scrollIntoView({block:'start'})})}
   const box=$('pimg');let sx=null;box.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX},{passive:true});
   box.addEventListener('touchend',ev=>{if(sx==null)return;const dx=ev.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)stepPhoto(dx<0?1:-1)},{passive:true});
   const id=x.id;L.filter(q=>!q.thumb&&q.synced).slice(0,4).forEach(q=>fullOf(q).then(()=>{if(q.thumb&&pSel===id&&view==='weight'&&bodyTab==='photos'&&$('sheet').hidden)renderPhotos()}));
   (async()=>{for(const q of L.slice().reverse()){if(view!=='weight'||bodyTab!=='photos')break;await fullOf(q)}})();
 }
 // Give the photo every pixel between the header and the tab bar, less the slider when it sits underneath.
-function fitPv(){const c=$('pcard');if(!c)return;const hb=document.querySelector('header').getBoundingClientRect().height,nt=$('nav').getBoundingClientRect().height,
+function topBar(){const h=document.querySelector('header');return getComputedStyle(h).position==='sticky'?h.getBoundingClientRect().height:$('safet').getBoundingClientRect().height}
+function fitPv(){const c=$('pcard');if(!c)return;const hb=topBar(),nt=$('nav').getBoundingClientRect().height,
   land=matchMedia('(orientation:landscape) and (min-width:700px)').matches,sc=$('pscrub');
   c.style.setProperty('--pvh',Math.max(240,innerHeight-hb-nt-34-(land||!sc?0:52))+'px');c.style.scrollMarginTop=(hb+6)+'px'}
 addEventListener('resize',fitPv);
