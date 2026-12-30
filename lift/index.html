@@ -135,7 +135,8 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 
 .bmap{display:flex;gap:4px;justify-content:center}.bmap figure{margin:0;flex:1;max-width:220px;text-align:center}.bmap svg{width:100%;height:auto;display:block}.bmap figcaption{font-size:12px;color:var(--mut)}
 .bm{stroke:var(--card);stroke-width:2.5;cursor:pointer}.bm.sel{stroke:var(--ink);stroke-width:7}.bn{fill:var(--line);stroke:var(--card);stroke-width:2}.bo{fill:none;stroke:var(--line);stroke-width:3}
-.swr .swx{display:none}.swr.open .swx{display:inline-block}.swr.open>.tgt{display:none}.hrow.swr{cursor:pointer}
+.swr{position:relative;overflow:hidden;touch-action:pan-y}.swr>.swc{position:relative;z-index:1;background:var(--card);transition:transform .2s ease}.swr.drag>.swc{transition:none}.swr.open>.swc{transform:translateX(-96px)}
+.swr>.swx{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px}.swr[data-sw]{cursor:pointer}.ex.swr{padding:0}.ex.swr>.swc{padding:16px}
 .st.gold{background:light-dark(#fbf0d2,#33290f);color:var(--gold)}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.grow b{font-weight:600;font-size:15px}.grow .bar{margin:0;height:8px}.grow>span{font-size:13px;text-align:right;color:var(--mut);white-space:nowrap}.grow.sel b{color:var(--red)}
 .ggrp{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:14px 0 2px}.gdet{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
@@ -453,13 +454,13 @@ function exCard(e,role,other){
   for(let k=0;k<e.s;k++){const sv=!!cur&&cur.r[k]!=null,pv=!!l&&l.r[k]!=null;
     rows+=`<div class="srow${sv?' done':''}"><span class="sn">${k+1}</span><span class="sp">${pv?(l.w!=null?l.w+' × ':'')+l.r[k]:'–'}</span><input class="num" type="number" inputmode="numeric" id="r${i}_${k}" aria-label="Set ${k+1} reps" placeholder="${pv?l.r[k]:''}" value="${sv?esc(cur.r[k]):''}"><button class="chk" type="button" data-set="${i}|${k}" aria-label="Log set ${k+1}">${CHK}</button></div>`}
   const hh=hitsHtml(e.n),rm=active.day==='X'&&!cur;
-  return `<article class="card ex${full?' done':''}${rm?' swr':''}" id="ex${i}">
+  return `<article class="card ex${full?' done':''}${rm?' swr':''}" id="ex${i}">${rm?'<div class="swc">':''}
   <div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>${hh?`<div class="meta" style="margin-bottom:0">${hh}</div>`:''}
   <div class="meta">${role==='first'?'<b>No rest.</b> Go straight to '+esc(other):role==='second'?'Rest '+rest+', then back to '+esc(other):'Rest '+rest+' between sets'}</div>
   <div class="last">${cue}</div>
   ${e.how?`<details><summary>How to do it</summary><p>${esc(e.how)}</p></details>`:''}
   ${e.u?`<div class="wrow"><label for="w${i}">Weight<small>${esc(e.u)}, same every set</small></label><button class="step" type="button" data-wstep="${i}|-5" aria-label="5 lb less">−</button><input class="num w" type="number" inputmode="decimal" id="w${i}" value="${esc(w)}"><button class="step" type="button" data-wstep="${i}|5" aria-label="5 lb more">+</button></div>`:''}
-  <div class="shead"><span>Set</span><span>Last time</span><span>Reps</span><span></span></div>${rows}${rm?`<button class="btn wide swx" style="margin-top:10px;background:var(--red)" type="button" data-xdel="${e.k}">Remove ${esc(e.n)}</button>`:''}</article>`;
+  <div class="shead"><span>Set</span><span>Last time</span><span>Reps</span><span></span></div>${rows}${rm?`</div><button class="swx" type="button" data-xdel="${e.k}">Remove</button>`:''}</article>`;
 }
 function previewCard(e,role,other){
   const l=lastOf(e.n),rest=e.r>=120?e.r/60+' min':e.r+'s';
@@ -1257,8 +1258,8 @@ function renderLoad(){
   <section class="card" style="background:var(--soft)">${line('Due:',due)||''}${line('Ready:',ready)}${line('Almost done growing:',soon)}${line('Growing, leave alone:',grow.filter(m=>!st[m].est))}${line('Probably growing (CrossFit estimate):',grow.filter(m=>st[m].est))}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3><div class="small mut" style="margin-top:2px">Where are you training? This changes which movements get picked.</div><div class="seg" style="margin-top:4px">${[['h','Garage'],['g','CrossFit gym']].map(o=>`<button data-place="${o[0]}" aria-pressed="${gPlace===o[0]}">${o[1]}</button>`).join('')}</div>${ses.length?`<div class="small mut">Covers everything that is due or ready, plus anything that is only probably growing. It leaves out movements that would hit a muscle you trained hard in the last day or two.</div>
   <div class="small" style="margin:8px 0 2px"><b>${ses.length} movements · ${ses.length*3} sets · about ${Math.round(ses.length*3*2.4/5)*5} min</b></div>
-  ${ses.map(x=>`<div class="hrow swr" data-sw="1"><div class="t"><b>${esc(x.n)}</b><span>${hitsHtml(x.n)||(x.f?'For '+esc(flab(x.f).toLowerCase()):'')}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span><button class="mini danger swx" data-gdel="${esc(x.n)}">Remove</button></div>`).join('')}
-  <div class="small mut" style="margin-top:8px">Swipe a movement left, or tap it, to remove it.</div>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}
+  ${ses.map(x=>`<div class="swr" data-sw="1"><div class="swc hrow"><div class="t"><b>${esc(x.n)}</b><span>${hitsHtml(x.n)||(x.f?'For '+esc(flab(x.f).toLowerCase()):'')}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span></div><button class="swx" data-gdel="${esc(x.n)}">Remove</button></div>`).join('')}
+  <div class="small mut" style="margin-top:8px">Swipe a movement left to remove it. Swipe all the way across to remove it in one go.</div>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}
   <div class="row2" style="margin-top:12px"><button class="btn ghost" data-gaddsheet="1">Add movements</button>${gEdit().skip.length||gEdit().add.length?'<button class="btn ghost" data-greset="1">Reset</button>':'<span></span>'}</div>
   ${ses.length?`<button class="btn wide" style="margin-top:10px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:''}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Every muscle</h3><div class="small mut">The bar drains as the growth window runs out.</div>${groups.map(g=>`<div class="ggrp">${g}</div>${FM.filter(x=>x[1]===g).map(x=>row(x[0])).join('')}`).join('')}</section>
@@ -1275,11 +1276,18 @@ $('v-load').addEventListener('click',ev=>{const b=ev.target.closest('[data-place
   else if(b.dataset.gdel){const ed=gEdit(),n=b.dataset.gdel;if(ed.add.includes(n))ed.add=ed.add.filter(x=>x!==n);else ed.skip.push(n);gSave();keep()}
   else if(b.dataset.gaddsheet)gAddSheet();
   else if(b.dataset.greset){gSes={d:today(),skip:[],add:[]};gSave();keep()}
-  else if(b.dataset.sw){const was=b.classList.contains('open');document.querySelectorAll('.swr.open').forEach(x=>x.classList.remove('open'));if(!was)b.classList.add('open')}
+  else if(b.dataset.sw){if(Date.now()-swAt<400)return;const was=b.classList.contains('open');document.querySelectorAll('.swr.open').forEach(x=>x.classList.remove('open'));if(!was)b.classList.add('open')}
   else{gSel=gSel===b.dataset.mus?null:b.dataset.mus;renderLoad();if(gSel&&!b.closest('.bmap')){const m=document.querySelector('#v-load .bmap');if(m)m.scrollIntoView({block:'start',behavior:'smooth'})}else window.scrollTo(0,y)}});
-// Swipe left on a row or a workout card to show its Remove button; swipe right to hide it.
-{let sw=null;document.addEventListener('touchstart',e=>{const r=e.target.closest('.swr');sw=r?{r,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
-document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,r=sw.r;sw=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;document.querySelectorAll('.swr.open').forEach(x=>{if(x!==r)x.classList.remove('open')});r.classList.toggle('open',dx<0)},{passive:true})}
+// Swipe a row or a workout card left: it follows your finger and uncovers Remove. Past halfway it removes in one go.
+let swAt=0;
+{let sw=null;const W=96,setX=(r,x)=>{const c=r.querySelector(':scope>.swc');if(c)c.style.transform=x?`translateX(${x}px)`:''};
+document.addEventListener('touchstart',e=>{const r=e.target.closest('.swr');if(!r||e.target.closest('.swx')){sw=null;return}sw={r,x:e.touches[0].clientX,y:e.touches[0].clientY,base:r.classList.contains('open')?-W:0,lock:0,cur:0}},{passive:true});
+document.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+  if(!sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;sw.lock=Math.abs(dx)>Math.abs(dy)?1:2;if(sw.lock===1){document.querySelectorAll('.swr.open').forEach(x=>{if(x!==sw.r)x.classList.remove('open')});sw.r.classList.add('drag')}}
+  if(sw.lock!==1)return;if(e.cancelable)e.preventDefault();sw.cur=Math.max(-sw.r.offsetWidth,Math.min(0,sw.base+dx));setX(sw.r,sw.cur)},{passive:false});
+const end=()=>{if(!sw)return;const s=sw;sw=null;if(s.lock!==1)return;swAt=Date.now();s.r.classList.remove('drag');setX(s.r,0);
+  if(s.cur<-s.r.offsetWidth*.55){s.r.classList.add('open');const b=s.r.querySelector(':scope>.swx');if(b)b.click()}else s.r.classList.toggle('open',s.cur<-W/2)};
+document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true})}
 
 /* ---------- HISTORY ---------- */
 let hm=0,hsel=null;
