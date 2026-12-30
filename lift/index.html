@@ -135,6 +135,7 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 
 .bmap{display:flex;gap:4px;justify-content:center}.bmap figure{margin:0;flex:1;max-width:220px;text-align:center}.bmap svg{width:100%;height:auto;display:block}.bmap figcaption{font-size:12px;color:var(--mut)}
 .bm{stroke:var(--card);stroke-width:2.5;cursor:pointer}.bm.sel{stroke:var(--ink);stroke-width:7}.bn{fill:var(--line);stroke:var(--card);stroke-width:2}.bo{fill:none;stroke:var(--line);stroke-width:3}
+.swr .swx{display:none}.swr.open .swx{display:inline-block}.swr.open>.tgt{display:none}.hrow.swr{cursor:pointer}
 .st.gold{background:light-dark(#fbf0d2,#33290f);color:var(--gold)}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.grow b{font-weight:600;font-size:15px}.grow .bar{margin:0;height:8px}.grow>span{font-size:13px;text-align:right;color:var(--mut);white-space:nowrap}.grow.sel b{color:var(--red)}
 .ggrp{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:14px 0 2px}.gdet{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
@@ -451,18 +452,19 @@ function exCard(e,role,other){
   let rows='';
   for(let k=0;k<e.s;k++){const sv=!!cur&&cur.r[k]!=null,pv=!!l&&l.r[k]!=null;
     rows+=`<div class="srow${sv?' done':''}"><span class="sn">${k+1}</span><span class="sp">${pv?(l.w!=null?l.w+' × ':'')+l.r[k]:'–'}</span><input class="num" type="number" inputmode="numeric" id="r${i}_${k}" aria-label="Set ${k+1} reps" placeholder="${pv?l.r[k]:''}" value="${sv?esc(cur.r[k]):''}"><button class="chk" type="button" data-set="${i}|${k}" aria-label="Log set ${k+1}">${CHK}</button></div>`}
-  return `<article class="card ex${full?' done':''}" id="ex${i}">
-  <div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>
+  const hh=hitsHtml(e.n),rm=active.day==='X'&&!cur;
+  return `<article class="card ex${full?' done':''}${rm?' swr':''}" id="ex${i}">
+  <div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>${hh?`<div class="meta" style="margin-bottom:0">${hh}</div>`:''}
   <div class="meta">${role==='first'?'<b>No rest.</b> Go straight to '+esc(other):role==='second'?'Rest '+rest+', then back to '+esc(other):'Rest '+rest+' between sets'}</div>
   <div class="last">${cue}</div>
   ${e.how?`<details><summary>How to do it</summary><p>${esc(e.how)}</p></details>`:''}
   ${e.u?`<div class="wrow"><label for="w${i}">Weight<small>${esc(e.u)}, same every set</small></label><button class="step" type="button" data-wstep="${i}|-5" aria-label="5 lb less">−</button><input class="num w" type="number" inputmode="decimal" id="w${i}" value="${esc(w)}"><button class="step" type="button" data-wstep="${i}|5" aria-label="5 lb more">+</button></div>`:''}
-  <div class="shead"><span>Set</span><span>Last time</span><span>Reps</span><span></span></div>${rows}</article>`;
+  <div class="shead"><span>Set</span><span>Last time</span><span>Reps</span><span></span></div>${rows}${rm?`<button class="btn wide swx" style="margin-top:10px;background:var(--red)" type="button" data-xdel="${e.k}">Remove ${esc(e.n)}</button>`:''}</article>`;
 }
 function previewCard(e,role,other){
   const l=lastOf(e.n),rest=e.r>=120?e.r/60+' min':e.r+'s';
   const tr=trend(e,l),wt=e.st!=null&&l&&l.w!=null;
-  return `<article class="card ex"><div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>
+  return `<article class="card ex"><div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>${hitsHtml(e.n)?`<div class="meta" style="margin-bottom:0">${hitsHtml(e.n)}</div>`:''}
   <div class="meta">${role==='first'?'No rest · straight to '+esc(other):role==='second'?'Rest '+rest+', then back to '+esc(other):'Rest '+rest}${e.u?' · '+esc(e.u):''}</div>
   ${e.how?`<details><summary>How to do it</summary><p>${esc(e.how)}</p></details>`:''}
   <div class="last" style="margin:0">${l?`Last time (${esc(nice(l.d))}): ${esc(entText(l))}${tr>0?` <span class="up">· Next: ${wt?l.w+5+' '+esc(e.u):'harder version'}</span>`:tr<0?` <span class="down">· Next: ${wt?Math.max(0,l.w-5)+' '+esc(e.u):'easier version'}</span>`:''}`:(e.st!=null?`Start at ${e.st} ${esc(e.u)}`:e.u?'No history yet — pick a weight you can do for the reps':'Bodyweight')}</div></article>`;
@@ -508,7 +510,7 @@ function renderTrain(){
   <div class="wsum"><span><b>${pg.done} of ${pg.all}</b> sets done</span><span>Tap the check after each set. Rest starts on its own.</span></div>
   <section class="card wu"><details${pg.done?'':' open'} style="margin:0"><summary style="font-size:18px;color:var(--ink)">Warm-up, about 5 min</summary><p class="meta">Once, then start. No warm-up between exercises.</p><ol>${(WU[active.day]||['3 min easy row or bike','10 arm circles, 10 push-ups (no vest)','1–2 light sets of your first movement']).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair: one set of each, then rest</p>${exCard(e,'first',list[i+1].n)}${exCard(list[i+1],'second',e.n)}</div>`;i++}else html+=exCard(e)}
-  if(active.day==='X')html+=`${list.length?'':'<p class="mut">No movements in this workout yet.</p>'}<button class="btn ghost wide" data-custom="1" style="margin:4px 0 10px">Add or remove movements</button>`;
+  if(active.day==='X')html+=`${list.length?'':'<p class="mut">No movements in this workout yet.</p>'}<p class="small mut" style="margin:0 0 6px">Swipe a movement left to remove it.</p><button class="btn ghost wide" data-custom="1" style="margin:4px 0 10px">Add or remove movements</button>`;
   html+=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button></div><p class="small mut" id="status"></p>`;
   v.innerHTML=html;applyDraft();
 }
@@ -1188,22 +1190,39 @@ const SUG={'Upper chest':[['Incline DB Press','h'],['Feet-Elevated Push-up','hg'
 let gSel=null,gPlace=ls('lift_place')==='g'?'g':'h';
 const lastDoneN=n=>{const k=String(n).toLowerCase();let b=null;for(const x of E)if(isLift(x)&&String(x.ex).toLowerCase()===k){const v=dnum(x.d);if(b==null||v>b)b=v}return b};
 // Ranked movement picks for one muscle: right equipment, and anything that would hit a still-growing muscle drops to the bottom.
-function picksFor(f,st,t0){return (SUG[f]||[]).filter(s=>s[1].includes(gPlace)).map((s,i)=>{const sh=moveShares(s[0]),hits=Object.keys(sh).filter(m=>m!==f&&sh[m]>=.8&&st[m]&&st[m].st[2]===3),ld=lastDoneN(s[0]),ago=ld==null?99:t0-ld;
+function picksFor(f,st,t0){return (SUG[f]||[]).filter(s=>s[1].includes(gPlace)).map((s,i)=>{const sh=moveShares(s[0]),hits=Object.keys(sh).filter(m=>m!==f&&sh[m]>=.8&&st[m]&&st[m].left>0&&!st[m].est),ld=lastDoneN(s[0]),ago=ld==null?99:t0-ld;
   return{n:s[0],i,hits,ago,sh,score:(hits.length?10:0)+i}}).sort((a,b)=>a.score-b.score)}
 // Order muscles get picked for a session: the big upper-body movers first, small helpers last.
 const GPRI=['Upper chest','Lats','Side delts','Upper back','Biceps long head','Triceps long head','Lower chest','Rear delts','Abs','Biceps short head','Triceps lateral head','Front delts','Quads','Hamstrings','Glutes','Obliques','Forearms','Traps','Lower back','Calves','Adductors'];
 function suggestSession(st,t0){
-  const pr=f=>GPRI.indexOf(f)-(st[f].st[2]===0?3:0),want=FNAMES.filter(f=>st[f].st[2]<=1).sort((a,b)=>pr(a)-pr(b)),cover=new Set(),out=[];
-  for(const f of want){if(out.length>=6)break;if(cover.has(f))continue;const p=picksFor(f,st,t0).find(p=>!p.hits.length&&!out.some(o=>o.n===p.n));if(!p)continue;
+  // Everything that is due or ready, plus anything whose growth call is only a CrossFit estimate.
+  const pr=f=>GPRI.indexOf(f)-(st[f].st[2]===0?3:0),want=FNAMES.filter(f=>st[f].st[2]<=1||st[f].est).sort((a,b)=>pr(a)-pr(b)),cover=new Set(),out=[];
+  for(const f of want){if(cover.has(f))continue;const p=picksFor(f,st,t0).find(p=>!p.hits.length&&!out.some(o=>o.n===p.n));if(!p)continue;
     out.push({n:p.n,f,ago:p.ago});for(const m in p.sh)if(p.sh[m]>=.8)cover.add(m)}
   return out}
+// Your edits to today's suggested session: movements removed and added by hand.
+let gSes=ls('lift_gses')||{};
+const gEdit=()=>{if(gSes.d!==today())gSes={d:today(),skip:[],add:[]};return gSes};
+const gSave=()=>ls('lift_gses',gSes);
+function sessionList(st,t0){const ed=gEdit(),base=suggestSession(st,t0).filter(x=>!ed.skip.includes(x.n));
+  for(const n of ed.add)if(!base.some(x=>x.n===n)){const ld=lastDoneN(n);base.push({n,f:null,ago:ld==null?99:t0-ld})}return base}
+function hitsHtml(n){const sh=moveShares(n),ks=Object.keys(sh).sort((a,b)=>sh[b]-sh[a]),pri=rollUp(ks.filter(k=>sh[k]>=.8)),sec=rollUp(ks.filter(k=>sh[k]>=.4&&sh[k]<.8));
+  return pri.length||sec.length?`Hits <strong style="font-weight:600;color:var(--ink)">${esc(pri.join(', ').toLowerCase()||sec.shift().toLowerCase())}</strong>${sec.length?', plus '+esc(sec.join(', ').toLowerCase()):''}`:''}
 function startSuggested(){
-  if(active)return;const st=growthState(Date.now()),L=suggestSession(st,dnum(today()));if(!L.length)return;
+  if(active)return;const st=growthState(Date.now()),L=sessionList(st,dnum(today()));if(!L.length)return;
   preview=null;history.replaceState({v:'train',p:null},'','#train');view='train';
   active={id:uid(),day:'X',start:Date.now(),d:today(),list:L.map(x=>movDef(x.n)).map((m,k)=>Object.assign(m,{s:3,p:undefined,k}))};
   ls('lift_active',active);showView('train');
   api({action:'saveSession',session:{id:active.id,d:active.d,day:'X',start:active.start}}).catch(()=>{});
 }
+function gAddSheet(){
+  const st=growthState(Date.now()),t0=dnum(today()),cur=new Set(sessionList(st,t0).map(x=>x.n)),seen=new Set(),keep=$('sheet').hidden?0:$('pane').scrollTop;let html='';
+  for(const g of [...new Set(FM.map(x=>x[1]))]){let rows='';
+    for(const [f] of FM.filter(x=>x[1]===g))for(const sg of (SUG[f]||[])){if(!sg[1].includes(gPlace)||seen.has(sg[0]))continue;seen.add(sg[0]);
+      const sh=moveShares(sg[0]),hot=Object.keys(sh).filter(m=>sh[m]>=.8&&st[m]&&st[m].left>0&&!st[m].est),on=cur.has(sg[0]);
+      rows+=`<div class="hrow"><div class="t"><b>${esc(sg[0])}</b><span>${hitsHtml(sg[0])}${hot.length?`<br><span style="color:var(--red)">${esc(rollUp(hot).join(', '))} trained hard recently</span>`:''}</span></div><button class="mini${on?' danger':''}" data-gadd="${esc(sg[0])}">${on?'Remove':'Add'}</button></div>`}
+    if(rows)html+=`<div class="ggrp">${g}</div>${rows}`}
+  openSheet(`<h2>Add or remove movements</h2><p class="small mut" style="margin:0">Movements you can do with ${gPlace==='g'?'CrossFit gym':'garage'} equipment.</p>${html}<button class="btn wide" style="margin-top:14px" data-close="1">Done</button>`);$('pane').scrollTop=keep}
 function rollUp(list){const s=new Set(list),out=[];for(const [g,ms] of FROLL)if(ms.every(m=>s.has(m))){out.push(g);ms.forEach(m=>s.delete(m))}return out.concat(FNAMES.filter(m=>s.has(m)).map(flab))}
 function bodySvg(side,st){const B=window.BODYMAP;if(!B)return'';let out='',n=0,defs=['ok','gold'].map(c=>`<pattern id="gp${c}${side[0]}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="var(--${c})" fill-opacity=".22"/><rect width="7" height="16" fill="var(--${c})" fill-opacity=".85"/></pattern>`).join('');
   const fill=m=>{const f=st[m],k=f.st[2];return k>=2&&f.est?`fill="url(#gp${k===3?'ok':'gold'}${side[0]})"`:k===3?`fill="var(--ok)" fill-opacity="${(.55+.45*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--red)"':'fill="var(--mut)" fill-opacity=".38"'};
@@ -1217,7 +1236,7 @@ function renderLoad(){
   const hrs=h=>h>=10?Math.round(h)+' h':h>=1?half(h)+' h':'under 1 h';
   const names=k=>FNAMES.filter(m=>st[m].st[2]===k),due=names(0),ready=names(1),soon=names(2),grow=names(3);
   const chip=f=>`<span class="st ${f.st[0]}">${f.st[1]}</span>`;
-  const ses=suggestSession(st,t0);
+  const ses=sessionList(st,t0);
   let det='<p class="small mut" style="margin:10px 0 0;text-align:center">Tap a muscle to see when to hit it again and what to do for it.</p>';
   if(gSel&&st[gSel]){const f=st[gSel],on=f.left>0,picks=picksFor(gSel,st,t0).slice(0,3);
     det=`<div class="gdet"><div class="mtop"><b>${esc(flab(gSel))}${chip(f)}</b></div>
@@ -1236,7 +1255,12 @@ function renderLoad(){
   <section class="card"><div class="bmap"><figure>${bodySvg('front',st)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',st)}<figcaption>Back</figcaption></figure></div>
   <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--mut);opacity:.5"></i> ready</span><span><i class="dot" style="background:var(--red)"></i> due</span><span>striped = CrossFit estimate</span></div>${det}</section>
   <section class="card" style="background:var(--soft)">${line('Due:',due)||''}${line('Ready:',ready)}${line('Almost done growing:',soon)}${line('Growing, leave alone:',grow.filter(m=>!st[m].est))}${line('Probably growing (CrossFit estimate):',grow.filter(m=>st[m].est))}</section>
-  <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3><div class="small mut" style="margin-top:2px">Where are you training? This changes which movements get picked.</div><div class="seg" style="margin-top:4px">${[['h','Garage'],['g','CrossFit gym']].map(o=>`<button data-place="${o[0]}" aria-pressed="${gPlace===o[0]}">${o[1]}</button>`).join('')}</div>${ses.length?`<div class="small mut">Built from what is due or ready. It leaves out movements that would hit a muscle you trained hard in the last day or two.</div>${ses.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.n)}</b><span>For ${esc(flab(x.f).toLowerCase())}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span></div>`).join('')}<button class="btn wide" style="margin-top:12px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}</section>
+  <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3><div class="small mut" style="margin-top:2px">Where are you training? This changes which movements get picked.</div><div class="seg" style="margin-top:4px">${[['h','Garage'],['g','CrossFit gym']].map(o=>`<button data-place="${o[0]}" aria-pressed="${gPlace===o[0]}">${o[1]}</button>`).join('')}</div>${ses.length?`<div class="small mut">Covers everything that is due or ready, plus anything that is only probably growing. It leaves out movements that would hit a muscle you trained hard in the last day or two.</div>
+  <div class="small" style="margin:8px 0 2px"><b>${ses.length} movements · ${ses.length*3} sets · about ${Math.round(ses.length*3*2.4/5)*5} min</b></div>
+  ${ses.map(x=>`<div class="hrow swr" data-sw="1"><div class="t"><b>${esc(x.n)}</b><span>${hitsHtml(x.n)||(x.f?'For '+esc(flab(x.f).toLowerCase()):'')}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span><button class="mini danger swx" data-gdel="${esc(x.n)}">Remove</button></div>`).join('')}
+  <div class="small mut" style="margin-top:8px">Swipe a movement left, or tap it, to remove it.</div>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}
+  <div class="row2" style="margin-top:12px"><button class="btn ghost" data-gaddsheet="1">Add movements</button>${gEdit().skip.length||gEdit().add.length?'<button class="btn ghost" data-greset="1">Reset</button>':'<span></span>'}</div>
+  ${ses.length?`<button class="btn wide" style="margin-top:10px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:''}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Every muscle</h3><div class="small mut">The bar drains as the growth window runs out.</div>${groups.map(g=>`<div class="ggrp">${g}</div>${FM.filter(x=>x[1]===g).map(x=>row(x[0])).join('')}`).join('')}</section>
   <div class="small mut">A hard session keeps a muscle growing for roughly 36 hours after 2 or 3 hard sets, 48 after 4 or more, and 60 after 7 or more. These are rules of thumb from research averages, not a measurement of your muscles. Logged lifting sets are the solid part; CrossFit is an estimate from the workout text. Times come from when you finished the workout in the app; anything logged without a time is assumed to be 5 pm.</div>
   <button class="btn wide" style="margin-top:12px" data-cf="1">Log CrossFit</button>
@@ -1245,7 +1269,17 @@ function renderLoad(){
   <section class="card"><h3 style="margin:0;font-size:20px">Recent CrossFit</h3>${cfs.length?cfs.map(cfRow).join(''):'<p class="mut" style="margin:6px 0 0">Nothing logged yet. Paste a workout and it shows up here and in the bars above.</p>'}</section>`;
 }
 
-$('v-load').addEventListener('click',ev=>{const b=ev.target.closest('[data-place],[data-gstart],[data-mus]');if(!b)return;if(b.dataset.place){gPlace=b.dataset.place;ls('lift_place',gPlace);renderLoad()}else if(b.dataset.gstart)startSuggested();else{const y=window.scrollY;gSel=gSel===b.dataset.mus?null:b.dataset.mus;renderLoad();if(gSel&&!b.closest('.bmap')){const m=document.querySelector('#v-load .bmap');if(m)m.scrollIntoView({block:'start',behavior:'smooth'})}else window.scrollTo(0,y)}});
+$('v-load').addEventListener('click',ev=>{const b=ev.target.closest('[data-place],[data-gstart],[data-gdel],[data-gaddsheet],[data-greset],[data-mus],[data-sw]');if(!b)return;const y=window.scrollY,keep=()=>{renderLoad();window.scrollTo(0,y)};
+  if(b.dataset.place){gPlace=b.dataset.place;ls('lift_place',gPlace);keep()}
+  else if(b.dataset.gstart)startSuggested();
+  else if(b.dataset.gdel){const ed=gEdit(),n=b.dataset.gdel;if(ed.add.includes(n))ed.add=ed.add.filter(x=>x!==n);else ed.skip.push(n);gSave();keep()}
+  else if(b.dataset.gaddsheet)gAddSheet();
+  else if(b.dataset.greset){gSes={d:today(),skip:[],add:[]};gSave();keep()}
+  else if(b.dataset.sw){const was=b.classList.contains('open');document.querySelectorAll('.swr.open').forEach(x=>x.classList.remove('open'));if(!was)b.classList.add('open')}
+  else{gSel=gSel===b.dataset.mus?null:b.dataset.mus;renderLoad();if(gSel&&!b.closest('.bmap')){const m=document.querySelector('#v-load .bmap');if(m)m.scrollIntoView({block:'start',behavior:'smooth'})}else window.scrollTo(0,y)}});
+// Swipe left on a row or a workout card to show its Remove button; swipe right to hide it.
+{let sw=null;document.addEventListener('touchstart',e=>{const r=e.target.closest('.swr');sw=r?{r,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,r=sw.r;sw=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;document.querySelectorAll('.swr.open').forEach(x=>{if(x!==r)x.classList.remove('open')});r.classList.toggle('open',dx<0)},{passive:true})}
 
 /* ---------- HISTORY ---------- */
 let hm=0,hsel=null;
@@ -1348,6 +1382,8 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.cdel){cRemove(Number(t.dataset.cdel));cSaved()}
   else if(t.dataset.cnew){const n=$('cnew').value.trim();if(n&&!cList().some(x=>x.n.toLowerCase()===n.toLowerCase()))cAdd(n);cSaved()}
   else if(t.dataset.cstart)startCustom();
+  else if(t.dataset.gadd){const ed=gEdit(),n=t.dataset.gadd,st=growthState(Date.now()),inS=sessionList(st,dnum(today())).some(x=>x.n===n);if(inS){if(ed.add.includes(n))ed.add=ed.add.filter(x=>x!==n);else ed.skip.push(n)}else{ed.skip=ed.skip.filter(x=>x!==n);if(!sessionList(st,dnum(today())).some(x=>x.n===n))ed.add.push(n)}gSave();gAddSheet();if(view==='load')renderLoad()}
+  else if(t.dataset.xdel){const k=active?active.list.findIndex(x=>String(x.k)===t.dataset.xdel):-1;if(k<0)return;if(E.some(x=>x.s===active.id&&x.ex===active.list[k].n)){toast('It has sets logged. Delete them in History first.');return}cRemove(k);ls('lift_active',active);renderTrain()}
   else if(t.dataset.cf)cfSheet();
   else if(t.dataset.cfedit){const x=E.find(y=>y.id===t.dataset.cfedit);if(x)cfSheet(x)}
   else if(t.dataset.bwsave){if(t.dataset.bwsave==='q')saveBW(today(),parseFloat($('bwq').value));else saveBW($('bwd').value||today(),parseFloat($('bwv').value))}
