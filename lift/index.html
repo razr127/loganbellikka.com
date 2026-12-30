@@ -149,6 +149,7 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 @keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}main{animation:vin .2s ease}@keyframes bgin{from{background:#0000}to{background:#0009}}#sheet{animation:bgin .2s ease}
 .btn,.mini,.seg button,.chk,.step,nav button,.grow,.pr{transition:transform .08s ease,filter .08s ease,background-color .15s ease}.btn:active,.mini:active,.seg button:active,.chk:active,.step:active,nav button:active,.pr:active{transform:scale(.97);filter:brightness(.92)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lnk{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font:inherit}
 .st.gold{background:light-dark(#fbf0d2,#33290f);color:var(--gold)}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.grow b{font-weight:600;font-size:15px}.grow .bar{margin:0;height:8px}.grow>span{font-size:13px;text-align:right;color:var(--mut);white-space:nowrap}.grow.sel b{color:var(--red)}
 .ggrp{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:14px 0 2px}.gdet{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
@@ -486,7 +487,7 @@ function exCard(e,role,other){
     rows+=`<div class="srow${sv?' done':''}"><span class="sn">${k+1}</span><span class="sp">${pv?(l.w!=null?l.w+' × ':'')+l.r[k]:'–'}</span><input class="num" type="number" inputmode="numeric" id="r${i}_${k}" aria-label="Set ${k+1} reps" placeholder="${pv?l.r[k]:''}" value="${sv?esc(cur.r[k]):''}"><button class="chk" type="button" data-set="${i}|${k}" aria-label="Log set ${k+1}">${CHK}</button></div>`}
   const hh=hitsHtml(e.n),rm=active.day==='X'&&!cur;
   return `<article class="card ex${full?' done':''}${rm?' swr':''}" id="ex${i}">${rm?'<div class="swc">':''}
-  <div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div>${hh?`<div class="meta" style="margin-bottom:0">${hh}</div>`:''}
+  <div class="top"><h3>${esc(e.n)}</h3><span class="tgt">${e.s} × ${e.lo===e.hi?e.lo:e.lo+'–'+e.hi}</span></div><div class="meta" style="margin-bottom:0">${hh?hh+' · ':''}<button type="button" class="lnk" data-movinfo="${esc(e.n)}">History</button></div>
   <div class="meta">${role==='first'?'<b>No rest.</b> Go straight to '+esc(other):role==='second'?'Rest '+rest+', then back to '+esc(other):'Rest '+rest+' between sets'}</div>
   <div class="last">${cue}</div>
   ${e.how?`<details><summary>How to do it</summary><p>${esc(e.how)}</p></details>`:''}
