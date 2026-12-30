@@ -151,6 +151,8 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lnk{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font:inherit}
 .pr.qw{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left}.pr.qw .rn{flex:1;min-width:0}.pr.qw small{display:block}
+.pv .pimg{width:min(100%,calc((100dvh - 350px)*.75));min-width:200px;margin:-2px auto 10px}
+@media (orientation:landscape) and (min-width:700px){.pv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}.pv .pimg{width:max(200px,calc((100dvh - 290px)*.75));margin:0}}
 .st.gold{background:light-dark(#fbf0d2,#33290f);color:var(--gold)}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.grow b{font-weight:600;font-size:15px}.grow .bar{margin:0;height:8px}.grow>span{font-size:13px;text-align:right;color:var(--mut);white-space:nowrap}.grow.sel b{color:var(--red)}
 .ggrp{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:14px 0 2px}.gdet{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
@@ -1074,18 +1076,20 @@ function renderPhotos(){
   const L=pList(),v=$('v-weight'),poses=[...new Set(P.map(x=>x.pose))];
   let k=L.findIndex(x=>x.id===pSel);if(k<0)k=L.length-1;const x=L[k];pSel=x?x.id:null;
   const pend=P.filter(q=>!q.synced).length,loose=P.filter(q=>!q.al).length;
-  let html=bodySeg()+`<div class="row2" style="margin-top:10px"><button class="btn" data-photo="1">Add photos</button><button class="btn ghost" data-pcmp="1" ${L.length<2?'disabled':''}>Compare two</button></div>`;
-  if(P.length)html+=`<p class="banner">${pBack===1?(pend?`Backing up ${pend} photo${pend===1?'':'s'} to your Google Drive…`:'Backed up to a private folder in your Google Drive.'):'Saved on this phone only for now. Keep the originals in your camera roll until Drive backup is switched on.'}</p>`;
-  if(loose)html+=`<p class="banner">${loose} photo${loose===1?" isn't":"s aren't"} centered yet, so ${loose===1?'it jumps':'they jump'} around when you flip through. <button class="mini" data-pauto="1" style="margin-left:4px">Center ${loose===1?'it':'them'}</button></p>`;
+  const tools=`<div class="row2" style="margin-top:10px"><button class="btn" data-photo="1">Add photos</button><button class="btn ghost" data-pcmp="1" ${L.length<2?'disabled':''}>Compare two</button></div>`+
+    (P.length?`<p class="banner">${pBack===1?(pend?`Backing up ${pend} photo${pend===1?'':'s'} to your Google Drive…`:'Backed up to a private folder in your Google Drive.'):'Saved on this phone only for now. Keep the originals in your camera roll until Drive backup is switched on.'}</p>`:'')+
+    (loose?`<p class="banner">${loose} photo${loose===1?" isn't":"s aren't"} centered yet, so ${loose===1?'it jumps':'they jump'} around when you flip through. <button class="mini" data-pauto="1" style="margin-left:4px">Center ${loose===1?'it':'them'}</button></p>`:'');
+  let html=bodySeg();
   if(poses.length>1)html+=`<div class="chips">${[['all','All']].concat(poses.map(q=>[q,POSES[q]||q])).map(o=>`<button class="chip" data-pf="${o[0]}" aria-pressed="${pFilter===o[0]}">${esc(o[1])}</button>`).join('')}</div>`;
-  if(!x){v.innerHTML=html+`<section class="card"><h3 style="margin:0 0 6px;font-size:24px">${P.length?'No photos with this pose':'Start your timeline'}</h3><p class="mut" style="margin:0">Add progress photos from your camera roll, old ones included. Each one shows your trend weight that day and what you lifted that week, so you can flip back and see what changed.</p></section>`;return}
-  html+=`<section class="card"><div class="pimg" id="pimg"><img id="pbig" alt="">
+  if(!x){v.innerHTML=html+`<section class="card"><h3 style="margin:0 0 6px;font-size:24px">${P.length?'No photos with this pose':'Start your timeline'}</h3><p class="mut" style="margin:0">Add progress photos from your camera roll, old ones included. Each one shows your trend weight that day and what you lifted that week, so you can flip back and see what changed.</p></section>`+tools;return}
+  // The photo is sized to the screen so it and the slider are always visible together, on any size or fold.
+  html+=`<section class="card"><div class="pv"><div class="pimg" id="pimg"><img id="pbig" alt="">
     <button class="pnav l" data-pstep="-1" aria-label="Older photo">‹</button><button class="pnav r" data-pstep="1" aria-label="Newer photo">›</button>
     <div class="pcap"><b id="pcd"></b><span id="pcs"></span></div></div>
-  ${L.length>1?`<label for="pscrub" class="small mut" style="display:block;margin:-2px 0 0">Slide to flip through</label><input type="range" id="pscrub" class="scrub" min="0" max="${L.length-1}" step="1" value="${k}" aria-label="Slide through photos by date">`:''}
+  <div class="pside">${L.length>1?`<input type="range" id="pscrub" class="scrub" min="0" max="${L.length-1}" step="1" value="${k}" aria-label="Slide through photos by date"><div class="small mut" style="margin:-4px 0 8px;text-align:center">Slide to flip through</div>`:''}
   <button class="btn ghost wide" data-pplay="1" id="pplay" ${L.length<2?'disabled':''} style="margin-bottom:12px">Play timelapse</button>
-  <div id="pinfo"></div></section>
-  <div class="pstrip" id="pstrip">${L.map(q=>`<button data-psel="${esc(q.id)}" aria-label="${esc(nice(q.d))}">${q.thumb?`<img src="${q.thumb}" alt="" loading="lazy">`:''}<small>${esc(q.d.slice(5).replace('-','/'))}</small></button>`).join('')}</div>`;
+  <div id="pinfo"></div></div></div></section>
+  <div class="pstrip" id="pstrip">${L.map(q=>`<button data-psel="${esc(q.id)}" aria-label="${esc(nice(q.d))}">${q.thumb?`<img src="${q.thumb}" alt="" loading="lazy">`:''}<small>${esc(q.d.slice(5).replace('-','/'))}</small></button>`).join('')}</div>`+tools;
   v.innerHTML=html;paintPhoto(true);if(P.some(q=>q.al&&stale(q)))centerAll(true);
   const sc=$('pscrub');if(sc){sc.addEventListener('input',()=>{if(pPlay){clearInterval(pPlay);pPlay=null;const b=$('pplay');if(b)b.textContent='Play timelapse'}const q=pList()[Number(sc.value)];if(q&&q.id!==pSel){pSel=q.id;paintPhoto(false)}});sc.addEventListener('change',()=>paintPhoto(true))}
   const box=$('pimg');let sx=null;box.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX},{passive:true});
