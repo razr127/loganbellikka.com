@@ -511,7 +511,7 @@ function renderTrain(){
   <div class="wsum"><span><b>${pg.done} of ${pg.all}</b> sets done</span><span>Tap the check after each set. Rest starts on its own.</span></div>
   <section class="card wu"><details${pg.done?'':' open'} style="margin:0"><summary style="font-size:18px;color:var(--ink)">Warm-up, about 5 min</summary><p class="meta">Once, then start. No warm-up between exercises.</p><ol>${(WU[active.day]||['3 min easy row or bike','10 arm circles, 10 push-ups (no vest)','1–2 light sets of your first movement']).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair: one set of each, then rest</p>${exCard(e,'first',list[i+1].n)}${exCard(list[i+1],'second',e.n)}</div>`;i++}else html+=exCard(e)}
-  if(active.day==='X')html+=`${list.length?'':'<p class="mut">No movements in this workout yet.</p>'}<p class="small mut" style="margin:0 0 6px">Swipe a movement left to remove it.</p><button class="btn ghost wide" data-custom="1" style="margin:4px 0 10px">Add or remove movements</button>`;
+  if(active.day==='X')html+=`${list.length?'':'<p class="mut">No movements in this workout yet.</p>'}<p class="small mut" style="margin:0 0 6px">Swipe a movement left to remove it. It asks you to confirm.</p><button class="btn ghost wide" data-custom="1" style="margin:4px 0 10px">Add or remove movements</button>`;
   html+=`<div class="sessbar"><button class="btn ok" data-finish="1">Finish workout</button></div><p class="small mut" id="status"></p>`;
   v.innerHTML=html;applyDraft();
 }
@@ -1259,7 +1259,7 @@ function renderLoad(){
   <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3><div class="small mut" style="margin-top:2px">Where are you training? This changes which movements get picked.</div><div class="seg" style="margin-top:4px">${[['h','Garage'],['g','CrossFit gym']].map(o=>`<button data-place="${o[0]}" aria-pressed="${gPlace===o[0]}">${o[1]}</button>`).join('')}</div>${ses.length?`<div class="small mut">Covers everything that is due or ready, plus anything that is only probably growing. It leaves out movements that would hit a muscle you trained hard in the last day or two.</div>
   <div class="small" style="margin:8px 0 2px"><b>${ses.length} movements · ${ses.length*3} sets · about ${Math.round(ses.length*3*2.4/5)*5} min</b></div>
   ${ses.map(x=>`<div class="swr" data-sw="1"><div class="swc hrow"><div class="t"><b>${esc(x.n)}</b><span>${hitsHtml(x.n)||(x.f?'For '+esc(flab(x.f).toLowerCase()):'')}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span></div><button class="swx" data-gdel="${esc(x.n)}">Remove</button></div>`).join('')}
-  <div class="small mut" style="margin-top:8px">Swipe a movement left to remove it. Swipe all the way across to remove it in one go.</div>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}
+  <div class="small mut" style="margin-top:8px">Swipe a movement left, tap Remove, then tap Confirm.</div>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}
   <div class="row2" style="margin-top:12px"><button class="btn ghost" data-gaddsheet="1">Add movements</button>${gEdit().skip.length||gEdit().add.length?'<button class="btn ghost" data-greset="1">Reset</button>':'<span></span>'}</div>
   ${ses.length?`<button class="btn wide" style="margin-top:10px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:''}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Every muscle</h3><div class="small mut">The bar drains as the growth window runs out.</div>${groups.map(g=>`<div class="ggrp">${g}</div>${FM.filter(x=>x[1]===g).map(x=>row(x[0])).join('')}`).join('')}</section>
@@ -1273,12 +1273,12 @@ function renderLoad(){
 $('v-load').addEventListener('click',ev=>{const b=ev.target.closest('[data-place],[data-gstart],[data-gdel],[data-gaddsheet],[data-greset],[data-mus],[data-sw]');if(!b)return;const y=window.scrollY,keep=()=>{renderLoad();window.scrollTo(0,y)};
   if(b.dataset.place){gPlace=b.dataset.place;ls('lift_place',gPlace);keep()}
   else if(b.dataset.gstart)startSuggested();
-  else if(b.dataset.gdel){const ed=gEdit(),n=b.dataset.gdel;if(ed.add.includes(n))ed.add=ed.add.filter(x=>x!==n);else ed.skip.push(n);gSave();keep()}
+  else if(b.dataset.gdel){arm(b,'Confirm?',()=>{const ed=gEdit(),n=b.dataset.gdel;if(ed.add.includes(n))ed.add=ed.add.filter(x=>x!==n);else ed.skip.push(n);gSave();keep()})}
   else if(b.dataset.gaddsheet)gAddSheet();
   else if(b.dataset.greset){gSes={d:today(),skip:[],add:[]};gSave();keep()}
   else if(b.dataset.sw){if(Date.now()-swAt<400)return;const was=b.classList.contains('open');document.querySelectorAll('.swr.open').forEach(x=>x.classList.remove('open'));if(!was)b.classList.add('open')}
   else{gSel=gSel===b.dataset.mus?null:b.dataset.mus;renderLoad();if(gSel&&!b.closest('.bmap')){const m=document.querySelector('#v-load .bmap');if(m)m.scrollIntoView({block:'start',behavior:'smooth'})}else window.scrollTo(0,y)}});
-// Swipe a row or a workout card left: it follows your finger and uncovers Remove. Past halfway it removes in one go.
+// Swipe a row or a workout card left: it follows your finger and uncovers Remove, which needs a second tap to confirm.
 let swAt=0;
 {let sw=null;const W=96,setX=(r,x)=>{const c=r.querySelector(':scope>.swc');if(c)c.style.transform=x?`translateX(${x}px)`:''};
 document.addEventListener('touchstart',e=>{const r=e.target.closest('.swr');if(!r||e.target.closest('.swx')){sw=null;return}sw={r,x:e.touches[0].clientX,y:e.touches[0].clientY,base:r.classList.contains('open')?-W:0,lock:0,cur:0}},{passive:true});
@@ -1286,7 +1286,7 @@ document.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=
   if(!sw.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;sw.lock=Math.abs(dx)>Math.abs(dy)?1:2;if(sw.lock===1){document.querySelectorAll('.swr.open').forEach(x=>{if(x!==sw.r)x.classList.remove('open')});sw.r.classList.add('drag')}}
   if(sw.lock!==1)return;if(e.cancelable)e.preventDefault();sw.cur=Math.max(-sw.r.offsetWidth,Math.min(0,sw.base+dx));setX(sw.r,sw.cur)},{passive:false});
 const end=()=>{if(!sw)return;const s=sw;sw=null;if(s.lock!==1)return;swAt=Date.now();s.r.classList.remove('drag');setX(s.r,0);
-  if(s.cur<-s.r.offsetWidth*.55){s.r.classList.add('open');const b=s.r.querySelector(':scope>.swx');if(b)b.click()}else s.r.classList.toggle('open',s.cur<-W/2)};
+  s.r.classList.toggle('open',s.cur<-W/2)};
 document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true})}
 
 /* ---------- HISTORY ---------- */
@@ -1391,7 +1391,7 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.cnew){const n=$('cnew').value.trim();if(n&&!cList().some(x=>x.n.toLowerCase()===n.toLowerCase()))cAdd(n);cSaved()}
   else if(t.dataset.cstart)startCustom();
   else if(t.dataset.gadd){const ed=gEdit(),n=t.dataset.gadd,st=growthState(Date.now()),inS=sessionList(st,dnum(today())).some(x=>x.n===n);if(inS){if(ed.add.includes(n))ed.add=ed.add.filter(x=>x!==n);else ed.skip.push(n)}else{ed.skip=ed.skip.filter(x=>x!==n);if(!sessionList(st,dnum(today())).some(x=>x.n===n))ed.add.push(n)}gSave();gAddSheet();if(view==='load')renderLoad()}
-  else if(t.dataset.xdel){const k=active?active.list.findIndex(x=>String(x.k)===t.dataset.xdel):-1;if(k<0)return;if(E.some(x=>x.s===active.id&&x.ex===active.list[k].n)){toast('It has sets logged. Delete them in History first.');return}cRemove(k);ls('lift_active',active);renderTrain()}
+  else if(t.dataset.xdel){arm(t,'Confirm?',()=>{const k=active?active.list.findIndex(x=>String(x.k)===t.dataset.xdel):-1;if(k<0)return;if(E.some(x=>x.s===active.id&&x.ex===active.list[k].n)){toast('It has sets logged. Delete them in History first.');return}cRemove(k);ls('lift_active',active);renderTrain()})}
   else if(t.dataset.cf)cfSheet();
   else if(t.dataset.cfedit){const x=E.find(y=>y.id===t.dataset.cfedit);if(x)cfSheet(x)}
   else if(t.dataset.bwsave){if(t.dataset.bwsave==='q')saveBW(today(),parseFloat($('bwq').value));else saveBW($('bwd').value||today(),parseFloat($('bwv').value))}
