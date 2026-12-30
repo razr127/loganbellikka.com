@@ -1329,7 +1329,7 @@ const SUG={'Upper chest':[['Incline DB Press','h'],['Feet-Elevated Push-up','hg'
  'Triceps lateral head':[['Band Triceps Pushdown','hg'],['Close-Grip DB Floor Press','hg'],['Diamond Push-up','hg']],
  'Abs':[['Hanging Straight Leg Raise','hg'],['Strict Toes-to-Bar','hg'],['Hollow Hold','hg']],
  'Obliques':[['Side Plank','hg'],['Suitcase Carry','hg'],['Russian Twist','hg']],
- 'Quads':[['Bulgarian Split Squat','hg'],['Heels-Elevated Goblet Squat','hg'],['Back Squat','g']],
+ 'Quads':[['Back Squat','g'],['Bulgarian Split Squat','hg'],['Heels-Elevated Goblet Squat','hg']],
  'Adductors':[['Cossack Squat','hg'],['Copenhagen Plank','hg'],['Sumo Goblet Squat','hg']],
  'Glutes':[['Barbell Hip Thrust','hg'],['Single-Leg Glute Bridge','hg'],['Step-up','hg']],
  'Hamstrings':[['Barbell Romanian Deadlift','hg'],['Single-Leg RDL','hg'],['Nordic Curl','g']],
@@ -1618,7 +1618,7 @@ function load(){
 {const st=fromHash();view=st.v;preview=active?null:st.p;history.replaceState({v:view,p:preview},'',hashFor(view,preview));VIEWS.forEach(k=>$('v-'+k).hidden=k!==view);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'))}
 load();
 // Bump VER together with version.json on every publish; an open page reloads itself when they differ.
-const VER='2026-12-30a';
+const VER='2026-12-30b';
 function verCheck(){if(active||!$('sheet').hidden)return;fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VER)return;if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;let tried=null;try{tried=sessionStorage.getItem('lift_vtry')}catch(e){}if(tried===j.v)return;try{sessionStorage.setItem('lift_vtry',j.v)}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.v)+location.hash)}).catch(()=>{})}
 verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 }
