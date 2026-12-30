@@ -138,7 +138,7 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 .swr{position:relative;overflow:hidden;touch-action:pan-y}.swr>.swc{position:relative;z-index:1;background:var(--card);transition:transform .2s ease}.swr.drag>.swc{transition:none}.swr.open>.swc{transform:translateX(-96px)}
 .swr>.swx{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:15px}.swr[data-sw]{cursor:pointer}.ex.swr{padding:0}.ex.swr>.swc{padding:16px}
 
-:root{--due:light-dark(#1f63d8,#74a9ff)}.st.due{background:light-dark(#e3edff,#13233f);color:var(--due)}.st.rdy{background:light-dark(#eef3fc,#161c27);color:light-dark(#4c6aa3,#9db5de)}
+:root{--due:var(--ok)}.st.due{background:var(--okbg);color:var(--ok)}.st.rdy{background:var(--okbg);color:var(--ok)}
 .bmap.big figure{max-width:250px}.tdy .tgrid{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center}.tmap{background:none;border:0;padding:0;display:block}.tmap .bmap{gap:0}.tmap .bm{stroke-width:4}
 .tdy .lab{font-size:13px;font-weight:600;color:var(--red)}.tdy h2{font-size:26px;line-height:1.1;margin:2px 0 0}.tdy h2 .more{font-size:17px;color:var(--mut);font-weight:600;white-space:nowrap}.tdy a{color:var(--ink)}
 .daypick.lt button{background:var(--soft);color:var(--mut);border:1px solid var(--line)}.daypick.lt b{color:var(--ink)}.daypick.lt button.nx{border-color:var(--red)}
@@ -150,6 +150,7 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 .btn,.mini,.seg button,.chk,.step,nav button,.grow,.pr{transition:transform .08s ease,filter .08s ease,background-color .15s ease}.btn:active,.mini:active,.seg button:active,.chk:active,.step:active,nav button:active,.pr:active{transform:scale(.97);filter:brightness(.92)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lnk{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font:inherit}
+.pr.qw{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left}.pr.qw .rn{flex:1;min-width:0}.pr.qw small{display:block}
 .st.gold{background:light-dark(#fbf0d2,#33290f);color:var(--gold)}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.grow b{font-weight:600;font-size:15px}.grow .bar{margin:0;height:8px}.grow>span{font-size:13px;text-align:right;color:var(--mut);white-space:nowrap}.grow.sel b{color:var(--red)}
 .ggrp{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:14px 0 2px}.gdet{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
@@ -367,7 +368,7 @@ const EX=[
 {d:'C',n:'Incline DB Curl',s:4,lo:10,hi:12,st:20,u:'lb each',r:90,p:'C1',how:'The only curl this week. Lie back on the bench at about 45° with arms hanging straight down. Curl up without moving your elbows forward, lower slowly.'},
 {d:'C',n:'Overhead DB Triceps Ext',s:4,lo:10,hi:15,st:35,u:'lb, one DB',r:120,p:'C1',how:'Sit upright, hold one dumbbell overhead with both hands. Lower it behind your head, then straighten your arms.'},
 {d:'C',n:'Eccentric Wrist Curl',s:3,lo:15,hi:15,st:10,u:'lb, one DB',r:45,how:'Elbow rehab. Forearm on your knee, palm up, wrist hanging off. Use your other hand to lift the dumbbell up, then lower it slowly over 3–4 seconds with the sore arm. Light weight; mild discomfort is OK, sharp pain is not.'},
-{d:'C',n:'Light Lateral Raise',s:3,lo:15,hi:20,st:10,u:'lb each',r:60,how:'Same as Day A, lighter weight, more reps. Chase the burn.'},
+{d:'C',n:'Light Lateral Raise',s:3,lo:15,hi:20,st:10,u:'lb each',r:60,how:'Same as the regular lateral raise, lighter weight, more reps. Chase the burn.'},
 {d:'D',n:'Bulgarian Split Squat',s:3,lo:8,hi:10,st:35,u:'lb each',r:120,how:'Your heavy squat without a rack. Stand a big step in front of the bench with the top of your back foot resting on it. Drop straight down until the front thigh is about level, then drive up through the front heel. Do all reps on one leg, then the other. The reps you log are per leg. If gripping the dumbbells bothers your elbow, wear the vest and hold one dumbbell at your chest.'},
 {d:'D',n:'Barbell Romanian Deadlift',s:3,lo:10,hi:12,st:135,u:'lb',r:120,how:'Start standing with the bar. Push your hips back with a slight knee bend and slide the bar down your thighs to just below the knees, back flat. Take 3 seconds on the way down, feel the hamstrings stretch, then stand up by driving the hips forward. Light for you, so the slow lowering is what makes it work.'},
 {d:'D',n:'Heels-Elevated Goblet Squat',s:3,lo:12,hi:15,st:45,u:'lb, one DB',r:90,how:'Heels on a plate, one dumbbell held at your chest, vest on at 20 lb. Stay upright and squat as deep as you can, knees travelling forward over the toes. This puts the work on the quads. When 15 reps gets easy, add vest weight.'},
@@ -446,7 +447,7 @@ function trend(e,l){
   const low=l.r.filter(v=>v<e.lo*0.8).length;return low*2>=l.r.length?-1:0;
 }
 function lastOf(n,skipSession){const h=entriesFor(n).filter(x=>x.type!=='max'&&(!skipSession||x.s!==skipSession));return h[h.length-1]||null}
-const dayName=d=>DAYS[d]?'Day '+d+' · '+DAYS[d]:'Custom workout';
+const dayName=d=>DAYS[d]||'Custom workout';
 const wkStart=n=>n-((new Date(n*864e5).getUTCDay()+6)%7);
 function streak(){const wks=new Set(E.filter(x=>x.type==='cf'||isLift(x)&&x.type!=='max').map(x=>wkStart(dnum(x.d))));let w=wkStart(dnum(today())),c=0;if(!wks.has(w))w-=7;while(wks.has(w)){c++;w-=7}return c}
 function nextDay(){const done=S.filter(s=>s.end&&'ABC'.includes(s.day)).sort((a,b)=>(a.end||0)-(b.end||0));const l=done[done.length-1];return l?{A:'B',B:'C',C:'A'}[l.day]||'A':'A'}
@@ -504,11 +505,11 @@ function previewCard(e,role,other){
 }
 function renderPreview(day){
   const list=EX.filter(e=>e.d===day);
-  let html=`<div class="sessbar"><button class="btn ghost" data-back="1" style="flex:0 0 auto">‹ Back</button><button class="btn" data-start="${day}">Start Day ${day} workout</button></div>
-  <h2 class="sec" style="margin-top:8px">Day ${day} · ${esc(DAYS[day])}</h2><p class="small mut">${list.length} exercises · about 40 min. Nothing is logged until you tap Start.</p>
+  let html=`<div class="sessbar"><button class="btn ghost" data-back="1" style="flex:0 0 auto">‹ Back</button><button class="btn" data-start="${day}">Start workout</button></div>
+  <h2 class="sec" style="margin-top:8px">${esc(DAYS[day])}</h2><p class="small mut">${list.length} exercises · about 40 min. Nothing is logged until you tap Start.</p>
   <section class="card wu"><div class="top"><h3 style="margin:0;font-size:24px">Warm-up</h3><span class="tgt">5 min</span></div><ol>${WU[day].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
   for(let i=0;i<list.length;i++){const e=list[i];if(e.p&&list[i+1]&&list[i+1].p===e.p){html+=`<div class="pair"><p class="pairlab">Pair</p>${previewCard(e,'first',list[i+1].n)}${previewCard(list[i+1],'second',e.n)}</div>`;i++}else html+=previewCard(e)}
-  html+=`<div class="sessbar"><button class="btn wide" data-start="${day}">Start Day ${day} workout</button></div>`;
+  html+=`<div class="sessbar"><button class="btn wide" data-start="${day}">Start workout</button></div>`;
   $('v-train').innerHTML=html;
 }
 let preview=null;
@@ -532,8 +533,8 @@ function renderTrain(){
       <p class="small mut" style="margin:6px 0 0">${growing.length?'Still growing: '+esc(growing.slice(0,4).join(', ').toLowerCase())+(growing.length>4?' and '+(growing.length-4)+' more':''):'Nothing is still growing.'}</p></div></div>
       ${ses.length?`<button class="btn wide" style="margin-top:12px" data-gstart="1">Start suggested session</button><p class="small mut" style="margin:6px 0 0;text-align:center">${ses.length} movement${ses.length===1?'':'s'}, about ${mins} min · <a href="#load" data-golink="load">see or change it</a></p>`:`<button class="btn ghost wide" style="margin-top:12px" data-go="load">Open the muscle map</button>`}</section>
       ${presetCard()}
-      <section class="card"><div class="top"><h3 style="margin:0;font-size:20px">Your plan</h3><span class="small mut">Up next: Day ${nd}</span></div>
-      <div class="daypick lt">${Object.keys(DAYS).map(k=>`<button data-preview="${k}"${k===nd?' class="nx"':''}><b>Day ${k}</b><span>${DAYS[k]}</span></button>`).join('')}</div>${warn?`<p class="note">${esc(warn)}</p>`:''}</section>
+      <section class="card"><div class="top"><h3 style="margin:0;font-size:20px">Quick workouts</h3><span class="small mut">Built for the garage</span></div>
+      ${Object.keys(DAYS).map(k=>{const ex=EX.filter(e=>e.d===k),tg=new Set();ex.forEach(e=>{const sh=moveShares(e.n);for(const m in sh)if(sh[m]>=.8)tg.add(m)});const hot=[...tg].filter(m=>gst[m]&&gst[m].left>0&&!gst[m].est);return{k,ex,hot,min:Math.round((5+ex.reduce((a,e)=>a+e.s*(e.r+45)/60,0))/5)*5}}).sort((a,b)=>a.hot.length-b.hot.length).map(o=>`<button class="pr qw" data-preview="${o.k}"><span class="rn"><b>${esc(DAYS[o.k])}</b><small>${o.ex.length} movements · about ${o.min} min${o.hot.length?' · '+esc(rollUp(o.hot).slice(0,2).join(', ').toLowerCase())+' still recovering':''}</small></span><span class="st ${o.hot.length?'hi':'ok'}">${o.hot.length?'Wait':'Fresh'}</span></button>`).join('')}</section>
       <div class="tiles"><button data-go="history"><b>${sess}</b><span>session${sess===1?'':'s'} in the last 7 days</span></button><button data-go="history"><b>${stk}</b><span>week${stk===1?'':'s'} in a row</span></button><button data-go="weight"><b>${lt?fmt1(lt.t):'–'}</b><span>${lt?'lb trend'+(rate!=null?', '+(rate>0?'+':'')+fmt1(rate)+' a week':''):'no weigh-ins yet'}</span></button></div>
       <section class="card"><div class="top"><h3 style="margin:0 0 8px;font-size:20px">Weigh-in</h3><span class="small mut">${bwT?'Logged today':'Not logged today'}</span></div>
       <div class="bwrow"><input class="field" id="bwq" type="number" inputmode="decimal" step="0.1" aria-label="Today's weight in pounds" placeholder="${lt?fmt1(lt.w)+' lb last time':'Weight in lb'}" value="${bwT?esc(bwT.w):''}"><button class="btn" data-bwsave="q">${bwT?'Update':'Save'}</button></div></section>
@@ -723,7 +724,7 @@ function settingsSheet(){
   <li><b>Going up or down:</b> hit the top of the rep range on every set and the next workout adds 5 lb. If half or more of your sets fall well short of the range, it drops 5 lb. The weight box fills in for you either way.</li>
   <li><b>Effort:</b> stop each set 1–2 reps short of failure. The last set can go to failure.</li>
   <li><b>Pairs:</b> one set of the first, straight into one set of the second, then rest.</li>
-  <li><b>Spacing:</b> keep at least one day between Day B and Day C so your arms recover.</li>
+  <li><b>Spacing:</b> keep at least one day between Back & Biceps and Arms & Delts so your arms recover.</li>
   <li><b>Every 6th week:</b> same weights, half the sets.</li>
   <li><b>Elbow:</b> skip anything that brings back the inside-elbow pain.</li>
   <li><b>Quick log</b> is for one-off sets outside a workout. It counts toward history, progress and load, but doesn't move you to the next day.</li></ul></details>
@@ -1266,7 +1267,7 @@ function growthState(now){
     for(const k in acc[f]){const n=+k,a=acc[f][k];if(n>=t0-6)week+=a.v;if(a.v<1.5)continue;if(!last||n>last.n)last={n,v:a.v,t:a.t,top:a.top};const w=growHours(a.v),e=a.t+w*HR;if(e>end){end=e;W=w}if(a.v-a.c>=1.5&&e>endL)endL=e}
     // est: the growth call rests on a CrossFit estimate, with no logged lifting sets behind it
     const left=(end-now)/HR,days=last?t0-last.n:99,est=left>0&&!(endL>now);
-    const s=left>12?['ok',est?'Probably growing':'Growing',3]:left>0?['gold','Almost done',2]:days>=4?['due','Due',0]:['rdy','Ready',1];
+    const s=left>12?['hi',est?'Probably growing':'Growing',3]:left>0?['gold','Almost done',2]:days>=4?['due','Due',0]:['rdy','Ready',1];
     st[f]={left,W,end,days,last,week,est,st:s}}
   return st}
 // Movements that target each muscle. h = garage, g = CrossFit gym.
@@ -1330,8 +1331,8 @@ function gAddSheet(){
     if(rows)html+=`<div class="ggrp">${g}</div>${rows}`}
   openSheet(`<h2>Add or remove movements</h2><p class="small mut" style="margin:0">Movements you can do with ${gPlace==='g'?'CrossFit gym':'garage'} equipment.</p>${html}<button class="btn wide" style="margin-top:14px" data-close="1">Done</button>`);$('pane').scrollTop=keep}
 function rollUp(list){const s=new Set(list),out=[];for(const [g,ms] of FROLL)if(ms.every(m=>s.has(m))){out.push(g);ms.forEach(m=>s.delete(m))}return out.concat(FNAMES.filter(m=>s.has(m)).map(flab))}
-function bodySvg(side,st,pre){const B=window.BODYMAP;if(!B)return'';pre=(pre||'')+side[0];let out='',n=0,defs=['ok','gold'].map(c=>`<pattern id="gp${c}${pre}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="var(--${c})" fill-opacity=".22"/><rect width="7" height="16" fill="var(--${c})" fill-opacity=".85"/></pattern>`).join('');
-  const fill=m=>{const f=st[m],k=f.st[2];return k>=2&&f.est?`fill="url(#gp${k===3?'ok':'gold'}${pre})"`:k===3?`fill="var(--ok)" fill-opacity="${(.55+.45*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--due)"':'fill="var(--due)" fill-opacity=".3"'};
+function bodySvg(side,st,pre){const B=window.BODYMAP;if(!B)return'';pre=(pre||'')+side[0];let out='',n=0,defs=['red','gold'].map(c=>`<pattern id="gp${c}${pre}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="var(--${c})" fill-opacity=".22"/><rect width="7" height="16" fill="var(--${c})" fill-opacity=".85"/></pattern>`).join('');
+  const fill=m=>{const f=st[m],k=f.st[2];return k>=2&&f.est?`fill="url(#gp${k===3?'red':'gold'}${pre})"`:k===3?`fill="var(--red)" fill-opacity="${(.55+.45*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--due)"':'fill="var(--due)" fill-opacity=".38"'};
   for(const p of B.parts[side]){const m=p[0];let a='';if(p[2]){const id='bc'+pre+(n++);defs+=`<clipPath id="${id}"><rect x="${p[2][0]}" y="${p[2][1]}" width="${p[2][2]}" height="${p[2][3]}"/></clipPath>`;a=` clip-path="url(#${id})"`}
     out+=m&&st[m]?`<path d="${p[1]}"${a} ${fill(m)} data-mus="${esc(m)}" class="bm"><title>${esc(flab(m))}: ${st[m].st[1]}</title></path>`:`<path d="${p[1]}" class="bn"/>`}
   return `<svg viewBox="${side==='front'?'40 150 644 1215':'764 150 644 1215'}" role="img" aria-label="${side==='front'?'Front':'Back'} of the body, muscles colored by growth status"><defs>${defs}</defs><path d="${B.outline[side]}" class="bo"/>${out}</svg>`}
@@ -1343,7 +1344,7 @@ const gChip=f=>`<span class="st ${f.st[0]}">${f.st[1]}</span>`;
 function muscleSheet(m){
   const now=Date.now(),t0=dnum(today()),st=growthState(now),f=st[m];if(!f)return;const on=f.left>0,picks=picksFor(m,st,t0).slice(0,4),inS=new Set(sessionList(st,t0,true).map(x=>x.n));
   openSheet(`<h2 style="margin-bottom:4px">${esc(flab(m))}</h2><div>${gChip(f)}</div>
-  ${on?`<div class="bar" style="margin:12px 0 4px;height:10px"><div class="f" style="width:${Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1)}%;background:${f.est?`repeating-linear-gradient(135deg,var(--${f.st[2]===2?'gold':'ok'}) 0 4px,transparent 4px 8px)`:`var(--${f.st[2]===2?'gold':'ok'})`}"></div></div>`:''}
+  ${on?`<div class="bar" style="margin:12px 0 4px;height:10px"><div class="f" style="width:${Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1)}%;background:${f.est?`repeating-linear-gradient(135deg,var(--${f.st[2]===2?'gold':'red'}) 0 4px,transparent 4px 8px)`:`var(--${f.st[2]===2?'gold':'red'})`}"></div></div>`:''}
   <p style="margin:10px 0 6px;font-size:17px">${on?`${f.est?'Probably growing':'Growing'} for about ${gHrs(f.left)} more. Hit it again ${gWhen(f.end,now)}.`:f.days>=99?'No hard work logged for it yet. Hit it.':f.days>=4?`Not growing, and it has been ${f.days} days. Hit it.`:'Not growing right now. Good to hit.'}</p>
   ${on&&f.est?'<p class="small mut" style="margin:0 0 6px">This rests on a CrossFit estimate, not logged lifting sets, so treat it as a maybe.</p>':''}
   <div class="small mut">${f.last?`Last hard session: ${esc(nice(dstr(f.last.n)))}, about ${half(f.last.v)} hard sets, mostly from ${esc(f.last.top)}. `:''}Last 7 days: ${half(f.week)} hard sets.</div>
@@ -1354,7 +1355,7 @@ function renderLoad(){
   const names=k=>FNAMES.filter(m=>st[m].st[2]===k),due=names(0),ready=names(1),soon=names(2),grow=names(3);
   const all=sessionList(st,t0,true),ses=sessionList(st,t0),cut=all.length-ses.length,mins=Math.round(ses.reduce((a,x)=>a+movMin(x.n),0)/5)*5;
   const row=m=>{const f=st[m],on=f.left>0,k=f.st[2];
-    return `<div class="grow" data-mus="${esc(m)}" role="button" tabindex="0"><b>${esc(flab(m))}</b><div class="bar"><div class="f" style="width:${on?Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1):0}%;background:${f.est?`repeating-linear-gradient(135deg,var(--${k===2?'gold':'ok'}) 0 4px,transparent 4px 8px)`:`var(--${k===2?'gold':'ok'})`}"></div></div><span${k===0?' style="color:var(--due);font-weight:700"':k===1?'':' style="color:var(--ink)"'}>${on?gHrs(f.left)+' left':k===0?(f.days>=99?'Due':'Due · '+f.days+' d'):'Ready'}</span></div>`};
+    return `<div class="grow" data-mus="${esc(m)}" role="button" tabindex="0"><b>${esc(flab(m))}</b><div class="bar"><div class="f" style="width:${on?Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1):0}%;background:${f.est?`repeating-linear-gradient(135deg,var(--${k===2?'gold':'red'}) 0 4px,transparent 4px 8px)`:`var(--${k===2?'gold':'red'})`}"></div></div><span${k===0?' style="color:var(--due);font-weight:700"':k===1?'':' style="color:var(--ink)"'}>${on?gHrs(f.left)+' left':k===0?(f.days>=99?'Due':'Due · '+f.days+' d'):'Ready'}</span></div>`};
   const groups=[...new Set(FM.map(x=>x[1]))];
   const wrow=m=>{const tot=sum(cur[m]),s=tot<5?['low','Low']:tot<10?['mid','Under target']:tot<=20?['ok','On target']:['hi','Very high'];
     return `<div class="mrow" style="display:flex;justify-content:space-between;align-items:center"><b>${m}<span class="st ${s[0]}">${s[1]}</span></b><span class="small mut">${half(tot)} sets</span></div>`};
@@ -1371,7 +1372,7 @@ function renderLoad(){
   <div class="small mut">A hard session keeps a muscle growing for roughly 36 hours after 2 or 3 hard sets, 48 after 4 or more, and 60 after 7 or more. These are rules of thumb from research averages, not a measurement of your muscles. Logged lifting sets are the solid part; CrossFit is an estimate from the workout text. Times come from when you finished or logged the work; anything without a time is assumed to be 5 pm.</div>`;return}
   $('v-load').innerHTML=`${head}
   <section class="card"><div class="bmap big"><figure>${bodySvg('front',st,'m')}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',st,'m')}<figcaption>Back</figcaption></figure></div>
-  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--due);opacity:.35"></i> ready</span><span><i class="dot" style="background:var(--due)"></i> due</span><span>striped = CrossFit estimate</span></div>
+  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--red)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--ok);opacity:.4"></i> fresh</span><span><i class="dot" style="background:var(--ok)"></i> fresh and due</span><span>striped = CrossFit estimate</span></div>
   <p class="small mut" style="margin:8px 0 0;text-align:center">Tap a muscle for details.</p></section>
   <section class="card" style="background:var(--soft)">${line('Due:',due)||''}${line('Ready:',ready)}${line('Almost done growing:',soon)}${line('Growing, leave alone:',grow.filter(m=>!st[m].est))}${line('Probably growing (CrossFit estimate):',grow.filter(m=>st[m].est))}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3>
@@ -1464,7 +1465,7 @@ function go(v,p){history.pushState({v,p:p||null},'',hashFor(v,p));preview=p||nul
 function setView(v){go(v,null)}
 function showView(v){if(pPlay){clearInterval(pPlay);pPlay=null}view=v;VIEWS.forEach(k=>$('v-'+k).hidden=k!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v==='progress'&&b.dataset.v==='maxes')?'page':'false'));renderAll();window.scrollTo(0,0)}
 function renderAll(){
-  wake();$('clock').hidden=!active;$('wbar').hidden=!active;$('htitle').textContent=active?(DAYS[active.day]?'Day '+active.day:'Custom'):'Home Lifting';
+  wake();$('clock').hidden=!active;$('wbar').hidden=!active;$('htitle').textContent=active?(DAYS[active.day]||'Custom'):'Home Lifting';
   if(view==='train')renderTrain();else if(view==='maxes')renderMaxes();else if(view==='history')renderHistory();else if(view==='load')renderLoad();else if(view==='weight')renderWeight();else renderProgress();
 }
 function elapsed(a){return Date.now()-a.start-(a.pausedMs||0)-(a.pausedAt?Date.now()-a.pausedAt:0)}
