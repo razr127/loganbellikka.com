@@ -1112,16 +1112,16 @@ function cfSheet(x){
     api({action:'save',entry:wire(y)}).then(()=>toast('CrossFit logged')).catch(e=>{if(e.message!=='signin')toast('Not saved — check signal')})});
 }
 function renderLoad(){
-  const t0=dnum(today()),cur=loadFor(t0-6,t0),prev=loadFor(t0-13,t0-7),lh={},SC=24;
+  const t0=dnum(today()),cur=loadFor(t0-6,t0),prev=loadFor(t0-13,t0-7),rec=loadFor(t0-2,t0),lh={},SC=24;
   for(const x of E){const c=contrib(x);if(!c)continue;const n=dnum(x.d);for(const k in c)if(c[k]>=1&&(lh[k]==null||n>lh[k]))lh[k]=n}
-  const row=m=>{const o=cur[m],tot=o.l+o.c,p=prev[m].l+prev[m].c,st=tot<5?['low','Low']:tot<10?['mid','Maintaining']:tot<=20?['ok','Growth zone']:['hi','Very high'];
+  const row=m=>{const o=cur[m],tot=o.l+o.c,p=prev[m].l+prev[m].c,st=tot<5?['low','Low this week']:tot<10?['mid','Under weekly target']:tot<=20?['ok','On weekly target']:['hi','Very high'],grow=rec[m].l+rec[m].c>=2;
     const ago=lh[m]==null?'Not trained yet':t0-lh[m]<=0?'Trained today':t0-lh[m]===1?'Trained yesterday':'Last trained '+(t0-lh[m])+' days ago';
-    return `<div class="mrow"><div class="mtop"><b>${m}<span class="st ${st[0]}">${st[1]}</span></b><span>${half(tot)} sets</span></div>
+    return `<div class="mrow"><div class="mtop"><b>${m}<span class="st ${st[0]}">${st[1]}</span>${grow?'<span class="st ok">Growing now</span>':''}</b><span>${half(tot)} sets</span></div>
     <div class="bar"><div class="zone"></div><div class="f" style="width:${Math.min(100,tot/SC*100).toFixed(1)}%"><i class="l" style="flex:${o.l.toFixed(2)}"></i><i class="c" style="flex:${o.c.toFixed(2)}"></i></div></div>
     <div class="small mut">${ago} · ${half(o.l)} lifting + ${half(o.c)} CrossFit · week before ${half(p)}</div></div>`};
   const wks=[3,2,1,0].map(k=>{const o=loadFor(t0-7*k-6,t0-7*k);let l=0,c=0;MUS.forEach(m=>{l+=o[m].l;c+=o[m].c});return{k,l,c}}),mx=Math.max(1,...wks.map(w=>w.l+w.c));
   const cfs=E.filter(x=>x.type==='cf').sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
-  $('v-load').innerHTML=`<h2 class="sec">Training load</h2><p class="small mut">Hard sets per muscle over the last 7 days. Lifting counts every set you log. CrossFit is estimated from the workout you paste.</p>
+  $('v-load').innerHTML=`<h2 class="sec">Training load</h2><p class="small mut">Hard sets per muscle over the last 7 days. Lifting counts every set you log. CrossFit is estimated from the workout you paste. A muscle keeps building for about 2 days after a hard session, which is what Growing now means; the weekly target is about doing that often enough.</p>
   <button class="btn wide" data-cf="1">Log CrossFit</button>
   <section class="card">${MUS.slice(0,5).map(row).join('')}</section>
   <section class="card">${MUS.slice(5).map(row).join('')}</section>
