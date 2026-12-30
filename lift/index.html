@@ -400,7 +400,15 @@ function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)|
 const VIEWS=['train','load','weight','maxes','history','progress'];
 const isLift=x=>x.type!=='track'&&x.type!=='bw'&&x.type!=='cf'&&x.type!=='run'&&x.type!=='tape';
 // Body weight and CrossFit rows ride in the log as type "max" with Day BW / CF.
-function norm(x){if(x.type==='max'&&x.day==='BW')return Object.assign({},x,{type:'bw',s:''});if(x.type==='max'&&x.day==='CF')return Object.assign({},x,{type:'cf',text:x.s||'',s:''});if(x.type==='max'&&x.day==='RUN')return Object.assign({},x,{type:'run',s:''});if(x.type==='max'&&x.day==='TAPE')return Object.assign({},x,{type:'tape',s:''});return x}
+// One spelling per movement: "Db fly incline" and "Incline DB Fly" are the same thing.
+let KN=null;
+const nKey=n=>String(n).toLowerCase().replace(/dumbbells?/g,'db').replace(/kettlebells?/g,'kb').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).map(w=>w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w).sort().join(' ');
+const tidyName=n=>String(n).trim().replace(/\s+/g,' ').split(' ').map(w=>/^(db|kb|rdl|ghd|ohp|ttb)$/i.test(w)?w.toUpperCase():/^(to|the|of|and|a)$/i.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+function knownNames(){if(!KN){KN={};const add=x=>{const k=nKey(x);if(!KN[k])KN[k]=x};EX.forEach(e=>add(e.n));MOV.forEach(g=>g[1].forEach(add));Object.values(SUG).forEach(l=>l.forEach(q=>add(q[0])));['Incline DB Fly','Seated DB Curl','Standing DB Curl','Straight-Arm Cable Pulldown','Cable Triceps Pushdown','Single-Arm DB Row','Lat Pulldown','Machine Chest Press','Seated Cable Row','Leg Extension','Cable Curl','Chest-to-Bar Pull-up','Straight-Bar Dip'].forEach(add)}return KN}
+function canon(n){if(!n||typeof n!=='string')return n;return knownNames()[nKey(n)]||tidyName(n)}
+const tsId=(d,tm)=>{const a=String(d).split('-').map(Number),b=String(tm||'').split(':').map(Number),t=new Date(a[0],a[1]-1,a[2],b[0]>=0?b[0]:17,b[1]||0).getTime();return (isFinite(t)?t:Date.now()).toString(36)+(Math.random().toString(36)+'000000').slice(2,8)};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function norm(x){if(x.type==='max'&&x.day==='BW')return Object.assign({},x,{type:'bw',s:''});if(x.type==='max'&&x.day==='CF')return Object.assign({},x,{type:'cf',text:x.s||'',s:''});if(x.type==='max'&&x.day==='RUN')return Object.assign({},x,{type:'run',s:''});if(x.type==='max'&&x.day==='TAPE')return Object.assign({},x,{type:'tape',s:''});const c=canon(x.ex);return c===x.ex?x:Object.assign({},x,{ex:c})}
 function wire(x){if(x.type==='bw')return{id:x.id,d:x.d,day:'BW',ex:'Body Weight',w:x.w,r:[],s:'',type:'max'};if(x.type==='cf')return{id:x.id,d:x.d,day:'CF',ex:'CrossFit',w:null,r:x.r,s:x.text||'',type:'max'};if(x.type==='run')return{id:x.id,d:x.d,day:'RUN',ex:x.ex,w:null,r:x.r,s:'',type:'max'};if(x.type==='tape')return{id:x.id,d:x.d,day:'TAPE',ex:'Tape',w:x.w,r:x.r,s:'',type:'max'};return x}
 const dnum=d=>{const [y,m,dd]=String(d).split('-').map(Number);return Math.round(Date.UTC(y,m-1,dd)/864e5)};
 const dstr=n=>new Date(n*864e5).toISOString().slice(0,10);
@@ -609,6 +617,31 @@ function movSheet(n){
   :'<p class="mut">Nothing logged for this one yet.</p>'}
   ${def.how?`<details style="margin-top:12px"><summary>How to do it</summary><p>${esc(def.how)}</p></details>`:''}
   <button class="btn wide" style="margin-top:14px" data-close="1">Done</button>`)}
+// The week in review: sessions, sets per muscle group, bests, weight, and photos.
+function recapSheet(){
+  const t0=dnum(today()),cur=loadFor(t0-6,t0),prev=loadFor(t0-13,t0-7),sum=o=>o.l+o.c,inWk=x=>{const n=dnum(x.d);return n>=t0-6&&n<=t0},inPrev=x=>{const n=dnum(x.d);return n>=t0-13&&n<t0-6};
+  const days=f=>new Set(E.filter(x=>f(x)&&(x.type==='cf'||isLift(x)&&x.type!=='max')).map(x=>x.d+(x.type==='cf'?'c':'l'))).size,sc=days(inWk),sp=days(inPrev);
+  const tot=o=>MUS.reduce((a,m)=>a+sum(o[m]),0),tc=tot(cur),tp=tot(prev);
+  const prs=E.filter(x=>inWk(x)&&isLift(x)&&x.type!=='max'&&x.r.length).filter(x=>{const older=E.filter(y=>y.ex===x.ex&&isLift(y)&&y.type!=='max'&&y.r.length&&!!y.w===!!x.w&&dnum(y.d)<dnum(x.d));return older.length&&bestV(x)>Math.max(...older.map(bestV))});
+  const prBy={};prs.forEach(x=>{if(!prBy[x.ex]||bestV(x)>bestV(prBy[x.ex]))prBy[x.ex]=x});
+  const maxes=E.filter(x=>inWk(x)&&x.type==='max'&&isLift(x));
+  const tr=bwTrend(),lt=tr[tr.length-1],old=[...tr].reverse().find(p=>p.n<=t0-7),dw=lt&&old?lt.t-old.t:null;
+  const ph=(typeof P!=='undefined'?P:[]).slice().sort((a,b)=>a.d<b.d?-1:1),pNow=[...ph].reverse().find(p=>dnum(p.d)>=t0-6),pOld=pNow?[...ph].reverse().find(p=>p.pose===pNow.pose&&dnum(p.d)<t0-6):null;
+  const arrow=(a,b)=>a>b+.4?'<span style="color:var(--ok)">▲</span>':a<b-.4?'<span style="color:var(--mut)">▼</span>':'<span class="mut">=</span>';
+  openSheet(`<h2 style="margin-bottom:2px">Week recap</h2><p class="small mut" style="margin:0 0 10px">The last 7 days against the 7 before.</p>
+  <div class="tiles" style="margin-top:0"><div><b>${sc}</b><span>sessions ${arrow(sc,sp)} was ${sp}</span></div><div><b>${Math.round(tc)}</b><span>hard sets ${arrow(tc,tp)} was ${Math.round(tp)}</span></div><div><b>${dw==null?'–':(dw>0?'+':'')+fmt1(dw)}</b><span>${dw==null?'not enough weigh-ins':'lb, trend weight'}</span></div></div>
+  <h3 style="margin:14px 0 0;font-size:18px">Sets by muscle group</h3>${MUS.map(m=>{const a=sum(cur[m]),b=sum(prev[m]);return `<div class="grow" style="cursor:default"><b>${m}</b><div class="bar"><div class="f" style="width:${Math.min(100,a/20*100).toFixed(1)}%;background:var(--${a>=10?'ok':'gold'})"></div></div><span>${half(a)} ${arrow(a,b)} ${half(b)}</span></div>`}).join('')}
+  <p class="small mut" style="margin:6px 0 0">A full bar is 20 sets. Green means 10 or more, the range that builds muscle.</p>
+  <h3 style="margin:14px 0 0;font-size:18px">New bests</h3>${Object.keys(prBy).length||maxes.length?Object.values(prBy).map(x=>`<div class="hrow"><div class="t"><b>${esc(x.ex)}</b><span>${esc(entText(x))} · ${esc(nice(x.d))}</span></div><button class="mini" data-movinfo="${esc(x.ex)}">History</button></div>`).join('')+maxes.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.ex)}</b><span>Tested: ${esc(entText(x))} · ${esc(nice(x.d))}</span></div></div>`).join(''):'<p class="mut" style="margin:6px 0 0">None this week.</p>'}
+  ${pNow?`<h3 style="margin:14px 0 6px;font-size:18px">Photos</h3><div class="row2">${pOld?`<figure style="margin:0"><img src="${pOld.thumb}" alt="" style="width:100%;border-radius:10px;display:block"><figcaption class="small mut">${esc(nice(pOld.d))}</figcaption></figure>`:''}<figure style="margin:0"><img src="${pNow.thumb}" alt="" style="width:100%;border-radius:10px;display:block"><figcaption class="small mut">${esc(nice(pNow.d))}, this week</figcaption></figure></div>`:''}
+  <button class="btn wide" style="margin-top:14px" data-close="1">Done</button>`)}
+// Progress toward the strict bar muscle-up, read from what is already in the log.
+function muCard(){
+  const reps=re=>Math.max(0,...E.filter(x=>isLift(x)&&re.test(x.ex)&&!(x.w>0)&&x.day!=='Time').flatMap(x=>x.r)),wtd=Math.max(0,...E.filter(x=>isLift(x)&&/^(weighted )?pull.?up/i.test(x.ex)&&x.w>0&&x.r.some(r=>r>=1)).map(x=>x.w));
+  const rows=[['Strict pull-ups, max reps',reps(/^(strict )?pull.?up/i),15,'reps'],['Weighted pull-up',wtd,60,'lb added'],['Strict chest-to-bar pull-ups',reps(/chest.?to.?bar|c2b/i),8,'reps'],['Straight-bar dips',reps(/straight.?bar dip/i),10,'reps']];
+  return `<section class="card"><div class="top"><h3 style="margin:0;font-size:20px">Strict bar muscle-up</h3><span class="small mut">Target: summer 2027</span></div>
+  ${rows.map(r=>`<div class="grow" style="cursor:default;grid-template-columns:minmax(0,1fr) 84px 92px"><b>${r[0]}</b><div class="bar"><div class="f" style="width:${Math.min(100,r[1]/r[2]*100).toFixed(1)}%;background:var(--${r[1]>=r[2]?'ok':'gold'})"></div></div><span style="color:var(--ink)">${r[1]||'–'} of ${r[2]}${r[3]==='lb added'?' lb':''}</span></div>`).join('')}
+  <p class="small mut" style="margin:8px 0 0">Pulled from your log. Log a max for Chest-to-Bar Pull-up or Straight-Bar Dip to fill those in.</p></section>`}
 function customSheet(){
   const keep=$('sheet').hidden?0:$('pane').scrollTop,q=cq.toLowerCase(),ed=editing(),L=ed?active.list:cpick,done=new Set(ed?E.filter(x=>x.s===active.id).map(x=>x.ex):[]),chosen=new Set(L.map(x=>x.n));
   const groups=[['From your plan',[...new Set(EX.map(e=>e.n))]],['Your movements',tracked()]].concat(MOV.map(g=>[g[0],g[1]]));
@@ -619,7 +652,7 @@ function customSheet(){
   <section class="card" style="margin-top:0">${L.length?L.map((x,k)=>`<div class="hrow"><div class="t"><b>${k+1}. ${esc(x.n)}</b><span>${x.s} sets${done.has(x.n)?' · logged':''}</span></div><button class="mini" type="button" data-cset="${k}|-1">−</button><button class="mini" type="button" data-cset="${k}|1">+</button>${done.has(x.n)?'':`<button class="mini danger" type="button" data-cdel="${k}" aria-label="Remove ${esc(x.n)}">✕</button>`}</div>`).join(''):'<p class="mut" style="margin:0">Nothing picked yet. Add movements below.</p>'}</section>
   ${ed?'<button class="btn wide" type="button" data-close="1">Done</button>':`<button class="btn wide" type="button" data-cstart="1" ${cpick.length?'':'disabled'}>Start custom workout</button>`}
   <input class="field" id="cq" placeholder="Filter movements" value="${esc(cq)}" style="margin-top:12px">
-  <div class="inrow" style="margin-bottom:6px"><input class="field" id="cnew" placeholder="Or type any movement" style="flex:1;margin:0"><button class="btn ghost" type="button" data-cnew="1">Add</button></div>
+  <div class="inrow" style="margin-bottom:6px"><input class="field" id="cnew" list="movdl" placeholder="Or type any movement" style="flex:1;margin:0"><datalist id="movdl">${[...new Set(Object.values(knownNames()).concat(E.filter(isLift).map(x=>x.ex)))].sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn ghost" type="button" data-cnew="1">Add</button></div>
   ${lib}<button class="btn ghost wide" type="button" data-close="1">Close</button>`);
   $('pane').scrollTop=keep;
   const f=$('cq');f.addEventListener('input',()=>{cq=f.value;const p=f.selectionStart;customSheet();const g=$('cq');g.focus();g.setSelectionRange(p,p)});
@@ -691,7 +724,7 @@ function editor(mode,x){ // mode: quick | max | edit
   :`<div class="full"><label for="eex">Exercise</label><select class="field" id="eex" ${x?'disabled':''}>${opts}</select></div>
   <div><label for="ew">Weight</label><input class="field" id="ew" type="number" inputmode="decimal" value="${x&&x.w!=null?esc(x.w):''}"></div><div></div>
   ${Array.from({length:setsN},(_,k)=>`<div><label for="es${k}">Set ${k+1} reps</label><input class="field" id="es${k}" type="number" inputmode="numeric" value="${x&&x.r[k]!=null?esc(x.r[k]):''}"></div>`).join('')}`}
-  <div class="full"><label for="ed">Date</label><input class="field" id="ed" type="date" value="${esc(x?x.d:today())}"></div>
+  ${x?`<div class="full"><label for="ed">Date</label><input class="field" id="ed" type="date" value="${esc(x.d)}"></div>`:`<div><label for="ed">Date</label><input class="field" id="ed" type="date" value="${esc(today())}"></div><div><label for="et">Time</label><input class="field" id="et" type="time" value="${nowHM()}"></div>`}
   <p id="serr" class="full"></p>
   <button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button></form>`);
   const sync=()=>{if(!isMax)return;const k=$('ekind').value;$('ewrap').hidden=k==='Time';$('evwrap').hidden=k==='1RM';$('evlab').textContent=k==='Time'?'Seconds':'Reps';$('ew').previousElementSibling.textContent=k==='Reps'?'Added weight (lb, optional)':'Weight (lb)'};
@@ -701,10 +734,10 @@ function editor(mode,x){ // mode: quick | max | edit
     if(isMax){const n=$('emov').value,k=$('ekind').value,w=$('ew').value,v=$('ev').value;
       if(!n||n==='__add'){$('serr').textContent='Pick a movement.';return}
       if(k==='1RM'&&!w||k==='RM'&&(!w||!v)||(k==='Reps'||k==='Time')&&!v){$('serr').textContent='Fill in the numbers.';return}
-      y={id:x?x.id:'m-'+uid(),d,day:k,ex:n,w:k==='Time'||w===''?null:Number(w),r:k==='1RM'?[1]:[Number(v)],s:'',type:'max'};
+      y={id:x?x.id:'m-'+tsId(d,$('et').value),d,day:k,ex:n,w:k==='Time'||w===''?null:Number(w),r:k==='1RM'?[1]:[Number(v)],s:'',type:'max'};
     }else{const n=x?x.ex:$('eex').value,e=exByName(n),r=[];for(let k=0;k<setsN;k++){const v=$('es'+k).value;if(v!=='')r.push(Number(v))}
       if(!r.length){$('serr').textContent='Enter at least one set.';return}
-      const w=$('ew').value;y={id:x?x.id:'q-'+uid(),d,day:x?x.day:(e?e.d:''),ex:n,w:w===''?null:Number(w),r,s:x?x.s:'',type:x?x.type:'quick'}}
+      const w=$('ew').value;y={id:x?x.id:'q-'+tsId(d,$('et').value),d,day:x?x.day:(e?e.d:''),ex:n,w:w===''?null:Number(w),r,s:x?x.s:'',type:x?x.type:'quick'}}
     E=E.filter(z=>z.id!==y.id).concat(y);ls('lift_cache',{E,S});closeSheet();renderAll();
     try{await api({action:'save',entry:y});toast('Saved')}catch(err){if(err.message!=='signin')toast('Not saved — check signal')}
   });
@@ -777,7 +810,7 @@ function renderMaxes(){
   for(const n of[...names].sort()){const est=estRM(n),has=est||testedRM(n,1)||testedRM(n,3),kd=trackInfo(n).k;if(has||kd==='1RM'||kd==='RM')rows.push({n,est});else other.push(n)}
   const plan=new Set(EX.map(e=>e.n)),grp=n=>{const g=trackInfo(n).g;return g==='Other'&&plan.has(n)?'From your workouts':g},by={};rows.forEach(o=>(by[grp(o.n)]=by[grp(o.n)]||[]).push(o));
   let html=maxSeg()+`<p class="small mut" style="margin-top:10px">A tested max shows for 30 days. After that, or if you never tested it, you get a range worked out from your recent sets. It moves as you log.</p>
-  <div class="row2"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div>`;
+  <div class="row2"><button class="btn" data-newmax="1">Log a max</button><button class="btn ghost" data-addmov="1">Add movement</button></div>${muCard()}`;
   if(!rows.length&&!other.length)html+=`<p class="mut">Nothing to show yet. Log a workout or a max and your numbers appear here.</p>`;
   if(rows.length)html+=`<div class="rmh"><span></span><span>1-rep max</span><span>3-rep max</span></div>`;
   for(const g of GROUPS.concat(['From your workouts'])){if(!by[g])continue;
@@ -1109,16 +1142,20 @@ const XR=[[/^(?!.*(rear|reverse|delt)).*\bfl(y|ye|ies)\b/,{Chest:1,Shoulders:.25
 function ruleFor(name){const t=String(name).toLowerCase();for(const r of XR)if(r[0].test(t))return r;for(const r of MM)if(r[0].test(t))return r;return null}
 function musclesFor(name){const r=ruleFor(name);return r?r[1]:null}
 // Estimate "hard set" equivalents per muscle from pasted workout text.
+// "adj: Quads=0.5; Back=0" at the end of a workout scales what that muscle group gets credited.
+function cfAdj(text){const m=/^adj\s*:(.*)$/im.exec(String(text||'')),o={};if(m)m[1].split(';').forEach(p=>{const q=p.split('=');if(q.length===2&&MUS.includes(q[0].trim())&&isFinite(+q[1]))o[q[0].trim()]=+q[1]});return o}
+const cfBody=t=>String(t||'').split(/\n/).filter(l=>!/^\s*adj\s*:/i.test(l)).join('\n').trim();
+const cfAdjLine=a=>{const ks=Object.keys(a).filter(k=>a[k]!==1);return ks.length?'\nadj: '+ks.map(k=>k+'='+a[k]).join('; '):''};
 function parseWod(text,effort){
-  const eff=1,load={},found=[],missed=[],lines=[];let mult=1,scheme=0;
-  for(const raw of String(text||'').split(/\n+/)){let l=raw.trim().toLowerCase(),m;if(!l)continue;
+  const eff=1,load={},found=[],missed=[],lines=[],adj=cfAdj(text);let mult=1,scheme=0;
+  for(const raw of String(text||'').split(/\n+/)){let l=raw.trim().toLowerCase(),m;if(!l||/^adj\s*:/.test(l))continue;
     if(/^\d+(\s*[-–]\s*\d+)+$/.test(l)){scheme=l.split(/[-–]/).reduce((a,b)=>a+ +b,0);mult=1;continue}
     let hdr=1;if(m=/(\d+)\s*(rounds?|rft|sets)\b/.exec(l)){mult=Math.min(10,+m[1]);scheme=0;l=l.replace(m[0],' ')}
     else if(m=/amrap\D{0,10}(\d+)|(\d+)\D{0,6}amrap/.exec(l)){mult=Math.max(1,Math.round(+(m[1]||m[2])/5));scheme=0;l=l.replace(m[0],' ')}
     else if(m=/emom\D{0,10}(\d+)|(\d+)\D{0,8}e\d*mom/.exec(l)){mult=Math.max(1,Math.round(+(m[1]||m[2])/3));scheme=0;l=l.replace(m[0],' ')}
     else hdr=0;
     const rule=ruleFor(l);if(!rule){if(!hdr&&/[a-z]{4}/.test(l)&&/\d/.test(l)&&!/^\*|target|rest|score|time cap|minute|\bmin\b|buil[dt]|for time|notes?\b/.test(l))missed.push(raw.trim());continue}
-    const mm=rule[1];if(!Object.keys(mm).length){if(/under|jump rope/.test(l)){const rr=/(\d+)/.exec(l);lines.push({l,sets:Math.min(4,(scheme||(rr?+rr[1]:50))*mult/100),mm:{}})}continue}let sets;
+    let mm=rule[1];if(Object.keys(adj).length){const o={};for(const k in mm)o[k]=mm[k]*(adj[k]==null?1:adj[k]);mm=o}if(!Object.keys(mm).length){if(/under|jump rope/.test(l)){const rr=/(\d+)/.exec(l);lines.push({l,sets:Math.min(4,(scheme||(rr?+rr[1]:50))*mult/100),mm:{}})}continue}let sets;
     if(m=/(\d+)\s*x\s*(\d+)/.exec(l))sets=Math.min(8,+m[1]);
     else if(rule[3]){const E=RULES.erg||{cal:30,m:800};let amt=.5;
       if(m=/(\d+(?:\.\d+)?)\s*(cals?|calories?)\b/.exec(l))amt=+m[1]/E.cal;else if(m=/(\d+(?:\.\d+)?)\s*(mi|miles?)\b/.exec(l))amt=+m[1]*1609/E.m;else if(m=/(\d+(?:\.\d+)?)\s*km\b/.exec(l))amt=+m[1]*1000/E.m;else if(m=/(\d+)\s*(m|meters?)\b/.exec(l))amt=+m[1]/E.m;
@@ -1144,17 +1181,21 @@ function recoveryNote(day){
 function cfSummary(x){const p=parseWod(x.text,x.r[1]),top=Object.entries(p.load).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0]+' '+half(e[1]));return top.length?top.join(' · '):'No movements recognized'}
 function cfRow(x){return `<div class="hrow"><div class="t"><b>CrossFit<span class="tag">${esc(nice(x.d))}</span></b><span>${x.r[0]?esc(x.r[0])+' min · ':''}${esc(cfSummary(x))}</span></div><button class="mini" data-cfedit="${esc(x.id)}">Edit</button><button class="mini danger" data-del="${esc(x.id)}">Delete</button></div>`}
 function cfSheet(x){
-  openSheet(`<h2>${x?'Edit CrossFit':'Log CrossFit'}</h2><p class="small mut" style="margin-top:-6px">Paste the workout from the gym app. It works out which muscles got hit and adds it to your load.</p>
-  <form id="cff" class="fgrid"><div class="full"><label for="cft">Workout</label><textarea class="field" id="cft" placeholder="For Time:&#10;30 Box Step-Ups&#10;4 Wall Walks&#10;20 Deadlifts">${x?esc(x.text):''}</textarea></div>
+  const adj=x?cfAdj(x.text):{};
+  openSheet(`<h2>${x?'Edit CrossFit':'Log CrossFit'}</h2><p class="small mut" style="margin-top:-6px">Paste the workout from the gym app. It works out which muscles got hit.</p>
+  <form id="cff" class="fgrid"><div class="full"><label for="cft">Workout</label><textarea class="field" id="cft" placeholder="For Time:&#10;30 Box Step-Ups&#10;4 Wall Walks&#10;20 Deadlifts">${x?esc(cfBody(x.text)):''}</textarea></div>
   <div><label for="cfd">Date</label><input class="field" id="cfd" type="date" value="${esc(x?x.d:today())}"></div>
+  ${x?'':`<div><label for="cfh">Time you finished</label><input class="field" id="cfh" type="time" value="${nowHM()}"></div>`}
   <div><label for="cfm">Minutes (optional)</label><input class="field" id="cfm" type="number" inputmode="numeric" value="${x&&x.r[0]?esc(x.r[0]):''}"></div>
-  <input type="hidden" id="cfe" value="2">
-  <div class="full card" style="margin:0;background:var(--soft)"><div class="small mut">Estimated sets</div><div id="cfp" style="font-weight:600">Paste a workout to see the estimate</div></div>
+  <div class="full card" style="margin:0;background:var(--soft)"><div class="small mut">Estimated hard sets. Tap a muscle if it is off.</div><div id="cfp" style="margin-top:6px">Paste a workout to see the estimate</div></div>
   <p id="serr" class="full"></p><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-close="1">Cancel</button></form>`);
-  const prev=()=>{const t=$('cft').value;if(!t.trim()){$('cfp').textContent='Paste a workout to see the estimate';return}const ms=parseWod(t,+$('cfe').value).missed;$('cfp').innerHTML=esc(cfSummary({text:t,r:[0,+$('cfe').value]}))+(ms.length?`<div class="small" style="font-weight:400;color:var(--mut);margin-top:4px">Not counted: ${esc(ms.join('; '))}</div>`:'')};
-  $('cft').addEventListener('input',prev);$('cfe').addEventListener('change',prev);prev();
-  $('cff').addEventListener('submit',ev=>{ev.preventDefault();const text=$('cft').value.trim();if(!text){$('serr').textContent='Paste or type the workout.';return}
-    const y={id:x?x.id:'cf-'+uid(),d:$('cfd').value||today(),day:'CF',ex:'CrossFit',w:null,r:[Number($('cfm').value)||0,Number($('cfe').value)||2],s:'',text,type:'cf'};
+  const lab=v=>v===0?'none':v===.5?'half':v===1.5?'more':'';
+  const prev=()=>{const t=$('cft').value;if(!t.trim()){$('cfp').textContent='Paste a workout to see the estimate';return}const base=parseWod(t),ks=Object.keys(base.load).filter(k=>base.load[k]>0).sort((a,b)=>base.load[b]-base.load[a]);
+    $('cfp').innerHTML=(ks.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">${ks.map(k=>{const a=adj[k]==null?1:adj[k];return `<button type="button" class="mini" data-cfadj="${esc(k)}" style="${a!==1?'border-color:var(--red);':''}${a===0?'text-decoration:line-through;':''}">${esc(k)} <b>${half(base.load[k]*a)}</b>${a!==1?` <span class="mut">${lab(a)}</span>`:''}</button>`}).join('')}</div><div class="small mut" style="margin-top:6px">Each tap cycles: half, none, more, back to normal.</div>`:'No movements recognized')+(base.missed.length?`<div class="small mut" style="margin-top:4px">Not counted: ${esc(base.missed.join('; '))}</div>`:'')};
+  $('cft').addEventListener('input',prev);prev();
+  $('cfp').addEventListener('click',ev=>{const b=ev.target.closest('[data-cfadj]');if(!b)return;const k=b.dataset.cfadj,c=adj[k]==null?1:adj[k];adj[k]=c===1?.5:c===.5?0:c===0?1.5:1;if(adj[k]===1)delete adj[k];prev()});
+  $('cff').addEventListener('submit',ev=>{ev.preventDefault();const body=$('cft').value.trim();if(!body){$('serr').textContent='Paste or type the workout.';return}
+    const d=$('cfd').value||today(),text=cfBody(body)+cfAdjLine(adj),y={id:x?x.id:'cf-'+tsId(d,$('cfh').value),d,day:'CF',ex:'CrossFit',w:null,r:[Number($('cfm').value)||0,2],s:'',text,type:'cf'};
     E=E.filter(z=>z.id!==y.id).concat(y);ls('lift_cache',{E,S});closeSheet();renderAll();
     api({action:'save',entry:wire(y)}).then(()=>toast('CrossFit logged')).catch(e=>{if(e.message!=='signin')toast('Not saved — check signal')})});
 }
@@ -1435,12 +1476,13 @@ document.addEventListener('click',ev=>{
   else if(t.dataset.cadd){const n=t.dataset.cadd,L=cList(),k=L.findIndex(x=>x.n===n);if(k>=0)cRemove(k);else cAdd(n);cSaved()}
   else if(t.dataset.cset){const [k,dv]=t.dataset.cset.split('|').map(Number),L=cList();L[k].s=Math.max(1,Math.min(4,L[k].s+dv));cSaved()}
   else if(t.dataset.cdel){cRemove(Number(t.dataset.cdel));cSaved()}
-  else if(t.dataset.cnew){const n=$('cnew').value.trim();if(n&&!cList().some(x=>x.n.toLowerCase()===n.toLowerCase()))cAdd(n);cSaved()}
+  else if(t.dataset.cnew){const n=$('cnew').value.trim();if(n){const c=canon(n);if(!cList().some(x=>x.n.toLowerCase()===c.toLowerCase()))cAdd(c)}cSaved()}
   else if(t.dataset.cstart)startCustom();
   else if(t.dataset.gadd){const ed=gEdit(),n=t.dataset.gadd,st=growthState(Date.now()),inS=sessionList(st,dnum(today())).some(x=>x.n===n);if(inS){if(ed.add.includes(n))ed.add=ed.add.filter(x=>x!==n);else ed.skip.push(n)}else{ed.skip=ed.skip.filter(x=>x!==n);if(!sessionList(st,dnum(today())).some(x=>x.n===n))ed.add.push(n)}gSave();gAddSheet();if(view==='load')renderLoad()}
   else if(t.dataset.xdel){arm(t,'Confirm?',()=>{const k=active?active.list.findIndex(x=>String(x.k)===t.dataset.xdel):-1;if(k<0)return;if(E.some(x=>x.s===active.id&&x.ex===active.list[k].n)){toast('It has sets logged. Delete them in History first.');return}cRemove(k);ls('lift_active',active);renderTrain()})}
   else if(t.dataset.gstart)startSuggested();
   else if(t.dataset.logsheet)logSheet();
+  else if(t.dataset.recap)recapSheet();
   else if(t.dataset.movinfo)movSheet(t.dataset.movinfo);
   else if(t.dataset.cf)cfSheet();
   else if(t.dataset.cfedit){const x=E.find(y=>y.id===t.dataset.cfedit);if(x)cfSheet(x)}
