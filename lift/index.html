@@ -1112,27 +1112,47 @@ function cfSheet(x){
     api({action:'save',entry:wire(y)}).then(()=>toast('CrossFit logged')).catch(e=>{if(e.message!=='signin')toast('Not saved — check signal')})});
 }
 function renderLoad(){
-  const t0=dnum(today()),cur=loadFor(t0-6,t0),D=[0,1,2].map(k=>loadFor(t0-k,t0-k)),lh={};
+  const t0=dnum(today()),cur=loadFor(t0-6,t0),D=[0,1,2].map(k=>loadFor(t0-k,t0-k)),lh={},now=Date.now(),H=36e5;
   for(const x of E){const c=contrib(x);if(!c)continue;const n=dnum(x.d);for(const k in c)if(c[k]>=1&&(lh[k]==null||n>lh[k]))lh[k]=n}
   const sum=o=>o.l+o.c,info={};
-  MUS.forEach(m=>{const d=D.map(o=>sum(o[m])),score=d[0]+.7*d[1]+.3*d[2],days=lh[m]==null?99:t0-lh[m];
-    const st=d[0]>=2?['mid','Done today',4]:score>=4?['hi','Resting',3]:score>=2?['low','Light work only',2]:days>=4?['ok','Due',0]:['ok','Ready',1];
-    info[m]={d,score,days,st}});
-  const order=MUS.slice().sort((a,b)=>info[a].st[2]-info[b].st[2]||info[b].days-info[a].days);
+  // A session is assumed to end around 5 pm on its day (or now, if that is still ahead).
+  const tOf=n=>{const a=dstr(n).split('-').map(Number);return Math.min(new Date(a[0],a[1]-1,a[2],17).getTime(),now)};
+  const when=t=>{const d=new Date(t),n=new Date(now),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),h=d.getHours(),part=h<12?'morning':h<17?'afternoon':'evening';
+    return dd<=0?(part==='evening'?'tonight':'this '+part):dd===1?'tomorrow '+part:d.toLocaleDateString(undefined,{weekday:'long'})+' '+part};
+  MUS.forEach(m=>{let end=0,W=0;D.forEach((o,k)=>{const v=sum(o[m]);if(v<2)return;const w=v>=4?48:36,e=tOf(t0-k)+w*H;if(e>end){end=e;W=w}});
+    const left=(end-now)/H,days=lh[m]==null?99:t0-lh[m];
+    const st=left>12?['ok','Growing',3]:left>0?['low','Growing, almost done',2]:days>=4?['hi','Due',0]:['mid','Ready',1];
+    info[m]={left,W,end,days,st}});
+  const order=MUS.slice().sort((a,b)=>info[a].st[2]-info[b].st[2]||(info[a].st[2]>=2?info[a].left-info[b].left:info[b].days-info[a].days));
   const names=k=>order.filter(m=>info[m].st[2]===k);
-  const hit=names(0).concat(names(1)),skip=names(3).concat(names(4)),light=names(2);
-  const row=m=>{const f=info[m],tot=sum(cur[m]),r2=f.d[0]+f.d[1]+f.d[2];
+  const hit=names(0).concat(names(1)),soon=names(2),grow=names(3);
+  const row=m=>{const f=info[m],on=f.left>0;
     const ago=f.days>=99?'Not trained yet':f.days<=0?'Trained today':f.days===1?'Trained yesterday':'Last trained '+f.days+' days ago';
     return `<div class="mrow"><div class="mtop"><b>${m}<span class="st ${f.st[0]}">${f.st[1]}</span></b></div>
-    <div class="bar"><div class="f" style="width:${Math.min(100,f.score/6*100).toFixed(1)}%"><i class="l" style="flex:1"></i></div></div>
-    <div class="small mut">${ago} · ${half(r2)} hard sets in the last 3 days · ${half(tot)} in the last 7</div></div>`};
+    <div class="bar"><div class="f" style="width:${on?Math.max(3,Math.min(100,f.left/f.W*100)).toFixed(1):0}%;background:var(--ok)"></div></div>
+    <div class="small mut">${on?`About ${Math.max(1,Math.round(f.left))} more hours of growth · hit it again ${when(f.end)}`:`${ago} · not growing now, good to hit`}</div></div>`};
+  const wrow=m=>{const tot=sum(cur[m]),st=tot<5?['low','Low']:tot<10?['mid','Under target']:tot<=20?['ok','On target']:['hi','Very high'];
+    return `<div class="mrow" style="display:flex;justify-content:space-between;align-items:center"><b>${m}<span class="st ${st[0]}">${st[1]}</span></b><span class="small mut">${half(tot)} sets</span></div>`};
+  const fc=m=>{const f=info[m],k=f.st[2];return k===3?`fill="var(--ok)" fill-opacity="${(.5+.5*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--red)"':'fill="var(--line)"'};
+  const el=(m,cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${fc(m)}><title>${m}: ${info[m].st[1]}</title></ellipse>`;
+  const rc=(m,x,y,w,h,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${fc(m)}><title>${m}: ${info[m].st[1]}</title></rect>`;
+  const base=x=>`<g fill="var(--soft)" stroke="var(--line)" stroke-width="1.5"><circle cx="${x}" cy="20" r="13"/><rect x="${x-6}" y="31" width="12" height="12" rx="4"/><rect x="${x-44}" y="44" width="17" height="84" rx="8.5"/><rect x="${x+27}" y="44" width="17" height="84" rx="8.5"/><rect x="${x-27}" y="40" width="54" height="92" rx="16"/><rect x="${x-26}" y="124" width="24" height="118" rx="11"/><rect x="${x+2}" y="124" width="24" height="118" rx="11"/></g>`;
+  const G='Glutes & hams',fx=80,bx=240;
+  const body=`<svg viewBox="0 0 320 268" role="img" aria-label="Body map: ${esc(MUS.map(m=>m+' '+info[m].st[1]).join(', '))}" style="width:100%;max-width:420px;display:block;margin:0 auto">
+  ${base(fx)}${base(bx)}
+  ${el('Shoulders',fx-33,54,10,10)}${el('Shoulders',fx+33,54,10,10)}${el('Chest',fx-12,62,11,10)}${el('Chest',fx+12,62,11,10)}${el('Biceps',fx-35.5,82,6.5,14)}${el('Biceps',fx+35.5,82,6.5,14)}${rc('Core',fx-13,78,26,44,8)}${el('Quads',fx-14,164,9.5,32)}${el('Quads',fx+14,164,9.5,32)}
+  ${el('Shoulders',bx-33,54,10,10)}${el('Shoulders',bx+33,54,10,10)}${rc('Back',bx-20,46,40,58,12)}${el('Triceps',bx-35.5,82,6.5,14)}${el('Triceps',bx+35.5,82,6.5,14)}${el(G,bx-13,132,11,10)}${el(G,bx+13,132,11,10)}${el(G,bx-14,176,9.5,28)}${el(G,bx+14,176,9.5,28)}
+  <g fill="var(--mut)" font-size="12" text-anchor="middle"><text x="${fx}" y="262">Front</text><text x="${bx}" y="262">Back</text></g></svg>
+  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:6px"><span><i class="dot" style="background:var(--ok)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--line)"></i> ready</span><span><i class="dot" style="background:var(--red)"></i> due</span></div>`;
   const wks=[3,2,1,0].map(k=>{const o=loadFor(t0-7*k-6,t0-7*k);let l=0,c=0;MUS.forEach(m=>{l+=o[m].l;c+=o[m].c});return{k,l,c}}),mx=Math.max(1,...wks.map(w=>w.l+w.c));
   const cfs=E.filter(x=>x.type==='cf').sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
-  $('v-load').innerHTML=`<h2 class="sec">What to train</h2><p class="small mut">Based on what you did today and the last two days. A muscle needs about two days after a hard session before it is worth hitting hard again.</p>
-  <section class="card" style="background:var(--soft)"><div><b>Hit today:</b> ${hit.length?esc(hit.join(', ')):'nothing is fully fresh'}</div>${light.length?`<div class="small" style="margin-top:4px"><b>Light only:</b> ${esc(light.join(', '))}</div>`:''}${skip.length?`<div class="small" style="margin-top:4px"><b>Leave alone:</b> ${esc(skip.join(', '))}</div>`:''}</section>
+  $('v-load').innerHTML=`<h2 class="sec">What's growing</h2><p class="small mut">A hard session keeps a muscle growing for about a day and a half to two days. The bar drains as that window runs out. When it is empty, the muscle is ready to be hit again.</p>
+  <section class="card" style="background:var(--soft)"><div><b>Hit today:</b> ${hit.length?esc(hit.join(', ')):'nothing, everything is still growing'}</div>${soon.length?`<div class="small" style="margin-top:4px"><b>Almost done growing:</b> ${esc(soon.join(', '))}</div>`:''}${grow.length?`<div class="small" style="margin-top:4px"><b>Still growing, leave alone:</b> ${esc(grow.join(', '))}</div>`:''}</section>
+  <section class="card">${body}</section>
   <button class="btn wide" data-cf="1">Log CrossFit</button>
   <section class="card">${order.map(row).join('')}</section>
-  <div class="small mut">The bar shows how much recent work a muscle is still recovering from. Due means it has gone four or more days without a hard session.</div>
+  <div class="small mut">Times assume you trained around 5 pm. Due means four or more days without a hard session.</div>
+  <section class="card"><h3 style="margin:0;font-size:20px">Last 7 days</h3><div class="small mut">Hard sets per muscle. 10 to 20 a week is the range that builds muscle.</div>${MUS.map(wrow).join('')}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Last 4 weeks</h3><div class="small mut">Total sets across all muscles</div><div class="wk4">${wks.map(w=>`<div><b>${Math.round(w.l+w.c)}</b><i class="c" style="height:${(w.c/mx*70).toFixed(1)}px"></i><i style="height:${(w.l/mx*70).toFixed(1)}px"></i>${w.k?w.k+' wk ago':'This week'}</div>`).join('')}</div></section>
   <section class="card"><h3 style="margin:0;font-size:20px">Recent CrossFit</h3>${cfs.length?cfs.map(cfRow).join(''):'<p class="mut" style="margin:6px 0 0">Nothing logged yet. Paste a workout and it shows up here and in the bars above.</p>'}</section>`;
 }
