@@ -132,6 +132,12 @@ textarea.field{height:auto;min-height:170px;padding:10px 12px;resize:vertical;li
 .bar .zone{position:absolute;top:0;bottom:0;left:41.67%;width:41.67%;background:var(--okbg)}
 .bar .f{position:absolute;top:0;bottom:0;left:0;display:flex}.bar .f i{display:block;height:100%}.bar .f .l{background:var(--red)}.bar .f .c{background:var(--cf)}
 .st{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+
+.bmap{display:flex;gap:4px;justify-content:center}.bmap figure{margin:0;flex:1;max-width:220px;text-align:center}.bmap svg{width:100%;height:auto;display:block}.bmap figcaption{font-size:12px;color:var(--mut)}
+.bm{stroke:var(--card);stroke-width:2.5;cursor:pointer}.bm.sel{stroke:var(--ink);stroke-width:7}.bn{fill:var(--line);stroke:var(--card);stroke-width:2}.bo{fill:none;stroke:var(--line);stroke-width:3}
+.st.gold{background:light-dark(#fbf0d2,#33290f);color:var(--gold)}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) 84px 78px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}.grow b{font-weight:600;font-size:15px}.grow .bar{margin:0;height:8px}.grow>span{font-size:13px;text-align:right;color:var(--mut);white-space:nowrap}.grow.sel b{color:var(--red)}
+.ggrp{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:14px 0 2px}.gdet{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .st.low{background:light-dark(#fdebd3,#3a2a12);color:light-dark(#9a5a00,#f0a35e)}.st.ok{background:var(--okbg);color:var(--ok)}.st.hi{background:light-dark(#fbe0de,#3a1513);color:var(--red)}.st.mid{background:var(--soft);color:var(--mut)}
 .wk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;height:120px;margin-top:8px}
 .wk4 div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:12px;color:var(--mut)}
@@ -327,6 +333,7 @@ h3.sub{font-size:20px;margin:22px 0 8px;color:var(--mut)}
 <input type="file" id="pfile" accept="image/*" multiple hidden>
 <div id="toast" role="status"></div>
 
+<script src="body.js"></script>
 <script>
 {
 const API='https://script.google.com/macros/s/AKfycbzb3P_5yMOAQ5SNAdDkxQvwyRbZf1BqIR5eWuCxZkxym7pvlB5CLdasOAeYikCmiTj7/exec';
@@ -1059,11 +1066,12 @@ let RULES=RULES0,MM=[];
 function useRules(R){const mm=R.move.map(r=>[new RegExp(r[0]),r[1]||{},r[2]||15,r[3]==='erg']);if(!mm.length)throw new Error('empty');MM=mm;RULES=R}
 try{const c=ls('lift_rules');useRules(c&&c.v>=RULES0.v?c:RULES0)}catch(e){useRules(RULES0)}
 function loadRules(){fetch('cf-rules.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(R=>{if(!R||!(R.v>=RULES0.v)||R.v===RULES.v&&R.updated===RULES.updated)return;useRules(R);ls('lift_rules',R);renderAll()}).catch(()=>{})}
-function ruleFor(name){const t=String(name).toLowerCase();for(const r of MM)if(r[0].test(t))return r;return null}
+const XR=[[/^(?!.*(rear|reverse|delt)).*\bfl(y|ye|ies)\b/,{Chest:1,Shoulders:.25},12],[/good morning/,{Back:1,'Glutes & hams':1},10],[/suitcase/,{Core:1,Back:.5},15],[/glute bridge|single.?leg.*bridge/,{'Glutes & hams':1},12],[/diamond|close.?grip push/,{Triceps:1,Chest:.5,Shoulders:.25},15],[/pull.?apart/,{Shoulders:1,Back:.5},15],[/straight.?arm|pullover/,{Back:1,Triceps:.25},12],[/shrug/,{Back:1},12],[/back ext|hyperext|superman/,{Back:1,'Glutes & hams':.5},12],[/nordic|leg curl|ham(string)? curl/,{'Glutes & hams':1},8],[/twist|woodchop|windshield/,{Core:1},20],[/copenhagen/,{Core:.5},20]];
+function ruleFor(name){const t=String(name).toLowerCase();for(const r of XR)if(r[0].test(t))return r;for(const r of MM)if(r[0].test(t))return r;return null}
 function musclesFor(name){const r=ruleFor(name);return r?r[1]:null}
 // Estimate "hard set" equivalents per muscle from pasted workout text.
 function parseWod(text,effort){
-  const eff=1,load={},found=[],missed=[];let mult=1,scheme=0;
+  const eff=1,load={},found=[],missed=[],lines=[];let mult=1,scheme=0;
   for(const raw of String(text||'').split(/\n+/)){let l=raw.trim().toLowerCase(),m;if(!l)continue;
     if(/^\d+(\s*[-–]\s*\d+)+$/.test(l)){scheme=l.split(/[-–]/).reduce((a,b)=>a+ +b,0);mult=1;continue}
     let hdr=1;if(m=/(\d+)\s*(rounds?|rft|sets)\b/.exec(l)){mult=Math.min(10,+m[1]);scheme=0;l=l.replace(m[0],' ')}
@@ -1071,7 +1079,7 @@ function parseWod(text,effort){
     else if(m=/emom\D{0,10}(\d+)|(\d+)\D{0,8}e\d*mom/.exec(l)){mult=Math.max(1,Math.round(+(m[1]||m[2])/3));scheme=0;l=l.replace(m[0],' ')}
     else hdr=0;
     const rule=ruleFor(l);if(!rule){if(!hdr&&/[a-z]{4}/.test(l)&&/\d/.test(l)&&!/^\*|target|rest|score|time cap|minute|\bmin\b|buil[dt]|for time|notes?\b/.test(l))missed.push(raw.trim());continue}
-    const mm=rule[1];if(!Object.keys(mm).length)continue;let sets;
+    const mm=rule[1];if(!Object.keys(mm).length){if(/under|jump rope/.test(l)){const rr=/(\d+)/.exec(l);lines.push({l,sets:Math.min(4,(scheme||(rr?+rr[1]:50))*mult/100),mm:{}})}continue}let sets;
     if(m=/(\d+)\s*x\s*(\d+)/.exec(l))sets=Math.min(8,+m[1]);
     else if(rule[3]){const E=RULES.erg||{cal:30,m:800};let amt=.5;
       if(m=/(\d+(?:\.\d+)?)\s*(cals?|calories?)\b/.exec(l))amt=+m[1]/E.cal;else if(m=/(\d+(?:\.\d+)?)\s*(mi|miles?)\b/.exec(l))amt=+m[1]*1609/E.m;else if(m=/(\d+(?:\.\d+)?)\s*km\b/.exec(l))amt=+m[1]*1000/E.m;else if(m=/(\d+)\s*(m|meters?)\b/.exec(l))amt=+m[1]/E.m;
@@ -1080,8 +1088,8 @@ function parseWod(text,effort){
       if(rule[2]>=20&&/\d\s*(lb|lbs|#|kg)\b|@/.test(l))rps*=RULES.loaded||1;
       const rm=/(\d+)\s+(?!(?:m|meters?|ft|lb|lbs|kg|cals?|min|sec|inch|in)\b)[a-z]/.exec(l);
       sets=Math.min(6,Math.max(.25,(scheme||(rm?+rm[1]:10))*mult/rps))}
-    sets*=eff;for(const k in mm)load[k]=(load[k]||0)+mm[k]*sets;found.push(raw.trim())}
-  return{load,found,missed};
+    sets*=eff;for(const k in mm)load[k]=(load[k]||0)+mm[k]*sets;lines.push({l,sets,mm});found.push(raw.trim())}
+  return{load,found,missed,lines};
 }
 
 function contrib(x){
@@ -1111,51 +1119,133 @@ function cfSheet(x){
     E=E.filter(z=>z.id!==y.id).concat(y);ls('lift_cache',{E,S});closeSheet();renderAll();
     api({action:'save',entry:wire(y)}).then(()=>toast('CrossFit logged')).catch(e=>{if(e.message!=='signin')toast('Not saved — check signal')})});
 }
+/* ---------- muscle-level growth tracking ---------- */
+const FM=[['Upper chest','Chest'],['Lower chest','Chest'],['Front delts','Shoulders'],['Side delts','Shoulders'],['Rear delts','Shoulders'],['Lats','Back'],['Upper back','Back'],['Traps','Back'],['Lower back','Back'],['Biceps long head','Arms'],['Biceps short head','Arms'],['Forearms','Arms'],['Triceps long head','Arms'],['Triceps lateral head','Arms'],['Abs','Core'],['Obliques','Core'],['Quads','Legs'],['Adductors','Legs'],['Glutes','Legs'],['Hamstrings','Legs'],['Calves','Legs']];
+const FNAMES=FM.map(x=>x[0]),FLABEL={'Forearms':'Forearms and brachialis'};
+const flab=m=>FLABEL[m]||m;
+const FROLL=[['Chest',['Upper chest','Lower chest']],['Shoulders',['Front delts','Side delts','Rear delts']],['Back',['Lats','Upper back','Traps','Lower back']],['Biceps',['Biceps long head','Biceps short head']],['Triceps',['Triceps long head','Triceps lateral head']],['Core',['Abs','Obliques']]];
+// How a movement's share of a muscle group divides between the specific muscles. First match wins; the last row is the default.
+const FSPLIT={
+ Chest:[[/incline|low.?to.?high|feet.?elevated|decline push|pike/,{'Upper chest':1,'Lower chest':.5}],[/\bdips?\b|decline|high.?to.?low/,{'Lower chest':1,'Upper chest':.3}],[null,{'Lower chest':1,'Upper chest':.6}]],
+ Shoulders:[[/lateral raise|lat raise|side raise|upright row/,{'Side delts':1,'Front delts':.2}],[/rear delt|face pull|reverse fly|pull.?apart/,{'Rear delts':1}],[/front raise/,{'Front delts':1}],[/bench|floor press|incline|chest press|push.?up|\bdips?\b|\bfly|burpee|close.?grip|man.?maker/,{'Front delts':1}],[/muscle.?up/,{'Front delts':.6,'Rear delts':.6}],[null,{'Front delts':1,'Side delts':.5}]],
+ Back:[[/straight.?arm|pullover/,{'Lats':1}],[/pull.?up|chin.?up|chest.?to.?bar|c2b|lat pull|muscle.?up|rope climb|legless|dead ?hang/,{'Lats':1,'Upper back':.5}],[/face pull|rear delt|reverse fly|pull.?apart/,{'Upper back':1,'Traps':.4}],[/back ext|hyperext|superman|good morning/,{'Lower back':1}],[/hip thrust|glute|bridge/,{'Lower back':.4}],[/deadlift|\brdl|romanian|clean|snatch|swing|hip thrust|glute|hamstring/,{'Lower back':1,'Traps':.5}],[/shrug|carry|farmer|sandbag/,{'Traps':1,'Upper back':.3}],[/\brow|rower/,{'Upper back':1,'Lats':.7,'Traps':.3}],[null,{'Lats':.7,'Upper back':.7}]],
+ Biceps:[[/incline.*curl|curl.*incline|drag curl|behind/,{'Biceps long head':1,'Biceps short head':.6,'Forearms':.2}],[/hammer|reverse curl|rope climb|legless/,{'Forearms':1,'Biceps long head':.6,'Biceps short head':.3}],[/preacher|spider|concentration|wide/,{'Biceps short head':1,'Biceps long head':.5,'Forearms':.2}],[/chin.?up/,{'Biceps short head':1,'Biceps long head':.9,'Forearms':.4}],[/pull.?up|\brow|lat pull|muscle.?up|chest.?to.?bar|c2b/,{'Biceps long head':.7,'Biceps short head':.7,'Forearms':.5}],[null,{'Biceps short head':1,'Biceps long head':.8,'Forearms':.3}]],
+ Triceps:[[/overhead.*(tri|ext)|(tri|ext).*overhead|skull|french|kickback/,{'Triceps long head':1,'Triceps lateral head':.6}],[/push.?down/,{'Triceps lateral head':1,'Triceps long head':.5}],[null,{'Triceps lateral head':1,'Triceps long head':.5}]],
+ Core:[[/side plank|twist|woodchop|suitcase|carry|farmer|oblique|windshield|copenhagen/,{'Obliques':1,'Abs':.4}],[null,{'Abs':1,'Obliques':.3}]],
+ Quads:[[null,{'Quads':1}]],
+ [GH]:[[/hip thrust|glute|bridge|step.?up|lunge|split squat|squat|pistol|thruster|wall.?ball|box jump|sled|man.?maker/,{'Glutes':1,'Hamstrings':.4}],[/\brdl|romanian|good morning|hamstring|leg curl|nordic|ghd|back ext/,{'Hamstrings':1,'Glutes':.5}],[/deadlift|swing|clean|snatch/,{'Hamstrings':1,'Glutes':.8}],[/run|jog|bike|row|ski|sprint/,{'Glutes':.6,'Hamstrings':.6}],[null,{'Glutes':.8,'Hamstrings':.8}]]};
+// Muscles the group rules do not cover. Every matching row adds, per set.
+const FEXTRA=[[/double.?under|single.?under|jump rope|calf raise/,{'Calves':1}],[/\brun|\bjog|sprint|shuttle/,{'Calves':.5}],[/box jump|burpee|jumping/,{'Calves':.3}],
+ [/wrist|farmer|carry|dead ?hang|rope climb|legless/,{'Forearms':1}],[/deadlift|toes?.?(to|2).?bar|kettlebell|\bkb\b|swing/,{'Forearms':.3}],[/pull.?up|chin.?up/,{'Forearms':.2}],
+ [/\brows?\b|ring row|pull.?up|chin.?up|chest.?to.?bar|lat pull|rower/,{'Rear delts':.4}],
+ [/copenhagen|cossack|sumo|adductor/,{'Adductors':1}],[/pistol|lunge|split squat|wall sit|squat/,{'Adductors':.35}]];
+function fineShares(t,mm){const o={};for(const g in mm){const tb=FSPLIT[g];if(!tb)continue;let sp=tb[tb.length-1][1];for(const r of tb)if(r[0]&&r[0].test(t)){sp=r[1];break}for(const f in sp)o[f]=(o[f]||0)+mm[g]*sp[f]}
+ for(const r of FEXTRA)if(r[0].test(t))for(const f in r[1])o[f]=(o[f]||0)+r[1][f];return o}
+const moveShares=n=>{const r=ruleFor(n);return fineShares(String(n).toLowerCase(),r?r[1]:{})};
+function fineContrib(x){
+  if(x.type==='cf'){const o={};for(const ln of parseWod(x.text).lines){const sh=fineShares(ln.l,ln.mm);for(const f in sh)o[f]=(o[f]||0)+sh[f]*ln.sets}return o}
+  if(!isLift(x))return null;const sh=moveShares(x.ex),n=x.type==='max'?1:x.r.length,o={};for(const f in sh)o[f]=sh[f]*n;return o}
+// When a logged entry was done. Uses the session's finish time or the time stamped into the id; otherwise assumes 5 pm.
+function whenDone(x,now){const d=String(x.d).split('-').map(Number),day0=new Date(d[0],d[1]-1,d[2]).getTime(),HR=36e5,ok=t=>t>=day0-2*HR&&t<day0+30*HR&&t<=now+HR;
+  const ses=x.type!=='cf'&&x.s?S.find(s=>s.id===x.s):null;if(ses&&ses.end&&ok(ses.end))return ses.end;
+  const m=/(?:^|-)([0-9a-z]{8})[0-9a-z]{6}(?:-\d+)?$/.exec(String(x.id||''));if(m){const t=parseInt(m[1],36);if(ok(t))return t}
+  return Math.min(day0+17*HR,now)}
+const growHours=v=>v>=7?60:v>=3.5?48:36;
+function growthState(now){
+  const HR=36e5,t0=dnum(today()),acc={};FNAMES.forEach(f=>acc[f]={});
+  for(const x of E){const n=dnum(x.d);if(!(n>=t0-45&&n<=t0))continue;const c=fineContrib(x);if(!c)continue;const t=whenDone(x,now);
+    for(const f in c){if(!acc[f]||!(c[f]>0))continue;const a=acc[f][n]||(acc[f][n]={v:0,t:0,top:'',tv:0});a.v+=c[f];if(t>a.t)a.t=t;if(c[f]>a.tv){a.tv=c[f];a.top=x.type==='cf'?'CrossFit':x.ex}}}
+  const st={};
+  for(const f of FNAMES){let end=0,W=0,last=null,week=0;
+    for(const k in acc[f]){const n=+k,a=acc[f][k];if(n>=t0-6)week+=a.v;if(a.v<1.5)continue;if(!last||n>last.n)last={n,v:a.v,t:a.t,top:a.top};const w=growHours(a.v),e=a.t+w*HR;if(e>end){end=e;W=w}}
+    const left=(end-now)/HR,days=last?t0-last.n:99;
+    const s=left>12?['ok','Growing',3]:left>0?['gold','Almost done',2]:days>=4?['hi','Due',0]:['mid','Ready',1];
+    st[f]={left,W,end,days,last,week,st:s}}
+  return st}
+// Movements that target each muscle. h = garage, g = CrossFit gym.
+const SUG={'Upper chest':[['Incline DB Press','h'],['Feet-Elevated Push-up','hg'],['Low-to-High Band Fly','hg']],
+ 'Lower chest':[['DB Bench Press','hg'],['Weighted Push-up','hg'],['DB Fly','hg'],['Bench Press','g']],
+ 'Front delts':[['Seated DB Shoulder Press','hg'],['Strict Press','hg'],['Pike Push-up','hg']],
+ 'Side delts':[['DB Lateral Raise','hg'],['Lean-Away Lateral Raise','hg'],['Band Lateral Raise','hg']],
+ 'Rear delts':[['DB Rear Delt Fly','hg'],['Band Face Pull','hg'],['Band Pull-Apart','hg']],
+ 'Lats':[['Pull-up','hg'],['Straight-Arm Band Pulldown','hg'],['Chin-up','hg']],
+ 'Upper back':[['Chest-Supported DB Row','h'],['Ring Row','hg'],['Single-Arm DB Row','hg'],['Barbell Row','hg']],
+ 'Traps':[['DB Shrug','hg'],['Farmer Carry','hg'],['Barbell Shrug','hg']],
+ 'Lower back':[['Back Extension','g'],['Good Morning','hg'],['Superman Hold','hg']],
+ 'Biceps long head':[['Incline DB Curl','h'],['Drag Curl','hg'],['Behind-the-Body Band Curl','hg']],
+ 'Biceps short head':[['Spider Curl','h'],['Concentration Curl','hg'],['Wide-Grip Barbell Curl','hg']],
+ 'Forearms':[['Hammer Curl','hg'],['Reverse Curl','hg'],['Eccentric Wrist Curl','hg'],['Farmer Carry','hg']],
+ 'Triceps long head':[['Overhead DB Triceps Ext','hg'],['Band Overhead Triceps Ext','hg']],
+ 'Triceps lateral head':[['Band Triceps Pushdown','hg'],['Close-Grip DB Floor Press','hg'],['Diamond Push-up','hg']],
+ 'Abs':[['Hanging Straight Leg Raise','hg'],['Strict Toes-to-Bar','hg'],['Hollow Hold','hg']],
+ 'Obliques':[['Side Plank','hg'],['Suitcase Carry','hg'],['Russian Twist','hg']],
+ 'Quads':[['Bulgarian Split Squat','hg'],['Heels-Elevated Goblet Squat','hg'],['Back Squat','g']],
+ 'Adductors':[['Cossack Squat','hg'],['Copenhagen Plank','hg'],['Sumo Goblet Squat','hg']],
+ 'Glutes':[['Barbell Hip Thrust','hg'],['Single-Leg Glute Bridge','hg'],['Step-up','hg']],
+ 'Hamstrings':[['Barbell Romanian Deadlift','hg'],['Single-Leg RDL','hg'],['Nordic Curl','g']],
+ 'Calves':[['Single-Leg Calf Raise','hg'],['Jump Rope','hg']]};
+let gSel=null,gPlace=ls('lift_place')==='g'?'g':'h';
+const lastDoneN=n=>{const k=String(n).toLowerCase();let b=null;for(const x of E)if(isLift(x)&&String(x.ex).toLowerCase()===k){const v=dnum(x.d);if(b==null||v>b)b=v}return b};
+// Ranked movement picks for one muscle: right equipment, and anything that would hit a still-growing muscle drops to the bottom.
+function picksFor(f,st,t0){return (SUG[f]||[]).filter(s=>s[1].includes(gPlace)).map((s,i)=>{const sh=moveShares(s[0]),hits=Object.keys(sh).filter(m=>m!==f&&sh[m]>=.8&&st[m]&&st[m].st[2]===3),ld=lastDoneN(s[0]),ago=ld==null?99:t0-ld;
+  return{n:s[0],i,hits,ago,sh,score:(hits.length?10:0)+i}}).sort((a,b)=>a.score-b.score)}
+// Order muscles get picked for a session: the big upper-body movers first, small helpers last.
+const GPRI=['Upper chest','Lats','Side delts','Upper back','Biceps long head','Triceps long head','Lower chest','Rear delts','Abs','Biceps short head','Triceps lateral head','Front delts','Quads','Hamstrings','Glutes','Obliques','Forearms','Traps','Lower back','Calves','Adductors'];
+function suggestSession(st,t0){
+  const pr=f=>GPRI.indexOf(f)-(st[f].st[2]===0?3:0),want=FNAMES.filter(f=>st[f].st[2]<=1).sort((a,b)=>pr(a)-pr(b)),cover=new Set(),out=[];
+  for(const f of want){if(out.length>=6)break;if(cover.has(f))continue;const p=picksFor(f,st,t0).find(p=>!p.hits.length&&!out.some(o=>o.n===p.n));if(!p)continue;
+    out.push({n:p.n,f,ago:p.ago});for(const m in p.sh)if(p.sh[m]>=.8)cover.add(m)}
+  return out}
+function startSuggested(){
+  if(active)return;const st=growthState(Date.now()),L=suggestSession(st,dnum(today()));if(!L.length)return;
+  preview=null;history.replaceState({v:'train',p:null},'','#train');view='train';
+  active={id:uid(),day:'X',start:Date.now(),d:today(),list:L.map(x=>movDef(x.n)).map((m,k)=>Object.assign(m,{s:3,p:undefined,k}))};
+  ls('lift_active',active);showView('train');
+  api({action:'saveSession',session:{id:active.id,d:active.d,day:'X',start:active.start}}).catch(()=>{});
+}
+function rollUp(list){const s=new Set(list),out=[];for(const [g,ms] of FROLL)if(ms.every(m=>s.has(m))){out.push(g);ms.forEach(m=>s.delete(m))}return out.concat(FNAMES.filter(m=>s.has(m)).map(flab))}
+function bodySvg(side,st){const B=window.BODYMAP;if(!B)return'';let defs='',out='',n=0;
+  const fill=m=>{const f=st[m],k=f.st[2];return k===3?`fill="var(--ok)" fill-opacity="${(.55+.45*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--red)"':'fill="var(--mut)" fill-opacity=".38"'};
+  for(const p of B.parts[side]){const m=p[0];let a='';if(p[2]){const id='bc'+side[0]+(n++);defs+=`<clipPath id="${id}"><rect x="${p[2][0]}" y="${p[2][1]}" width="${p[2][2]}" height="${p[2][3]}"/></clipPath>`;a=` clip-path="url(#${id})"`}
+    out+=m&&st[m]?`<path d="${p[1]}"${a} ${fill(m)} data-mus="${esc(m)}" class="bm${gSel===m?' sel':''}"><title>${esc(flab(m))}: ${st[m].st[1]}</title></path>`:`<path d="${p[1]}" class="bn"/>`}
+  return `<svg viewBox="${side==='front'?'40 150 644 1215':'764 150 644 1215'}" role="img" aria-label="${side==='front'?'Front':'Back'} of the body, muscles colored by growth status"><defs>${defs}</defs><path d="${B.outline[side]}" class="bo"/>${out}</svg>`}
 function renderLoad(){
-  const t0=dnum(today()),cur=loadFor(t0-6,t0),D=[0,1,2].map(k=>loadFor(t0-k,t0-k)),lh={},now=Date.now(),H=36e5;
-  for(const x of E){const c=contrib(x);if(!c)continue;const n=dnum(x.d);for(const k in c)if(c[k]>=1&&(lh[k]==null||n>lh[k]))lh[k]=n}
-  const sum=o=>o.l+o.c,info={};
-  // A session is assumed to end around 5 pm on its day (or now, if that is still ahead).
-  const tOf=n=>{const a=dstr(n).split('-').map(Number);return Math.min(new Date(a[0],a[1]-1,a[2],17).getTime(),now)};
+  const now=Date.now(),t0=dnum(today()),st=growthState(now),cur=loadFor(t0-6,t0),sum=o=>o.l+o.c;
   const when=t=>{const d=new Date(t),n=new Date(now),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),h=d.getHours(),part=h<12?'morning':h<17?'afternoon':'evening';
     return dd<=0?(part==='evening'?'tonight':'this '+part):dd===1?'tomorrow '+part:d.toLocaleDateString(undefined,{weekday:'long'})+' '+part};
-  MUS.forEach(m=>{let end=0,W=0;D.forEach((o,k)=>{const v=sum(o[m]);if(v<2)return;const w=v>=4?48:36,e=tOf(t0-k)+w*H;if(e>end){end=e;W=w}});
-    const left=(end-now)/H,days=lh[m]==null?99:t0-lh[m];
-    const st=left>12?['ok','Growing',3]:left>0?['low','Growing, almost done',2]:days>=4?['hi','Due',0]:['mid','Ready',1];
-    info[m]={left,W,end,days,st}});
-  const order=MUS.slice().sort((a,b)=>info[a].st[2]-info[b].st[2]||(info[a].st[2]>=2?info[a].left-info[b].left:info[b].days-info[a].days));
-  const names=k=>order.filter(m=>info[m].st[2]===k);
-  const hit=names(0).concat(names(1)),soon=names(2),grow=names(3);
-  const row=m=>{const f=info[m],on=f.left>0;
-    const ago=f.days>=99?'Not trained yet':f.days<=0?'Trained today':f.days===1?'Trained yesterday':'Last trained '+f.days+' days ago';
-    return `<div class="mrow"><div class="mtop"><b>${m}<span class="st ${f.st[0]}">${f.st[1]}</span></b></div>
-    <div class="bar"><div class="f" style="width:${on?Math.max(3,Math.min(100,f.left/f.W*100)).toFixed(1):0}%;background:var(--ok)"></div></div>
-    <div class="small mut">${on?`About ${Math.max(1,Math.round(f.left))} more hours of growth · hit it again ${when(f.end)}`:`${ago} · not growing now, good to hit`}</div></div>`};
-  const wrow=m=>{const tot=sum(cur[m]),st=tot<5?['low','Low']:tot<10?['mid','Under target']:tot<=20?['ok','On target']:['hi','Very high'];
-    return `<div class="mrow" style="display:flex;justify-content:space-between;align-items:center"><b>${m}<span class="st ${st[0]}">${st[1]}</span></b><span class="small mut">${half(tot)} sets</span></div>`};
-  const fc=m=>{const f=info[m],k=f.st[2];return k===3?`fill="var(--ok)" fill-opacity="${(.5+.5*Math.min(1,f.left/f.W)).toFixed(2)}"`:k===2?'fill="var(--gold)"':k===0?'fill="var(--red)"':'fill="var(--line)"'};
-  const el=(m,cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${fc(m)}><title>${m}: ${info[m].st[1]}</title></ellipse>`;
-  const rc=(m,x,y,w,h,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${fc(m)}><title>${m}: ${info[m].st[1]}</title></rect>`;
-  const base=x=>`<g fill="var(--soft)" stroke="var(--line)" stroke-width="1.5"><circle cx="${x}" cy="20" r="13"/><rect x="${x-6}" y="31" width="12" height="12" rx="4"/><rect x="${x-44}" y="44" width="17" height="84" rx="8.5"/><rect x="${x+27}" y="44" width="17" height="84" rx="8.5"/><rect x="${x-27}" y="40" width="54" height="92" rx="16"/><rect x="${x-26}" y="124" width="24" height="118" rx="11"/><rect x="${x+2}" y="124" width="24" height="118" rx="11"/></g>`;
-  const G='Glutes & hams',fx=80,bx=240;
-  const body=`<svg viewBox="0 0 320 268" role="img" aria-label="Body map: ${esc(MUS.map(m=>m+' '+info[m].st[1]).join(', '))}" style="width:100%;max-width:420px;display:block;margin:0 auto">
-  ${base(fx)}${base(bx)}
-  ${el('Shoulders',fx-33,54,10,10)}${el('Shoulders',fx+33,54,10,10)}${el('Chest',fx-12,62,11,10)}${el('Chest',fx+12,62,11,10)}${el('Biceps',fx-35.5,82,6.5,14)}${el('Biceps',fx+35.5,82,6.5,14)}${rc('Core',fx-13,78,26,44,8)}${el('Quads',fx-14,164,9.5,32)}${el('Quads',fx+14,164,9.5,32)}
-  ${el('Shoulders',bx-33,54,10,10)}${el('Shoulders',bx+33,54,10,10)}${rc('Back',bx-20,46,40,58,12)}${el('Triceps',bx-35.5,82,6.5,14)}${el('Triceps',bx+35.5,82,6.5,14)}${el(G,bx-13,132,11,10)}${el(G,bx+13,132,11,10)}${el(G,bx-14,176,9.5,28)}${el(G,bx+14,176,9.5,28)}
-  <g fill="var(--mut)" font-size="12" text-anchor="middle"><text x="${fx}" y="262">Front</text><text x="${bx}" y="262">Back</text></g></svg>
-  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:6px"><span><i class="dot" style="background:var(--ok)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--line)"></i> ready</span><span><i class="dot" style="background:var(--red)"></i> due</span></div>`;
+  const hrs=h=>h>=10?Math.round(h)+' h':h>=1?half(h)+' h':'under 1 h';
+  const names=k=>FNAMES.filter(m=>st[m].st[2]===k),due=names(0),ready=names(1),soon=names(2),grow=names(3);
+  const chip=f=>`<span class="st ${f.st[0]}">${f.st[1]}</span>`;
+  const ses=suggestSession(st,t0);
+  let det='<p class="small mut" style="margin:10px 0 0;text-align:center">Tap a muscle to see when to hit it again and what to do for it.</p>';
+  if(gSel&&st[gSel]){const f=st[gSel],on=f.left>0,picks=picksFor(gSel,st,t0).slice(0,3);
+    det=`<div class="gdet"><div class="mtop"><b>${esc(flab(gSel))}${chip(f)}</b></div>
+    <p style="margin:6px 0">${on?`Growing for about ${hrs(f.left)} more. Hit it again ${when(f.end)}.`:f.days>=99?'No hard work logged for it yet. Hit it.':f.days>=4?`Not growing, and it has been ${f.days} days. Hit it.`:'Not growing right now. Good to hit.'}</p>
+    <div class="small mut">${f.last?`Last hard session: ${esc(nice(dstr(f.last.n)))}, about ${half(f.last.v)} hard sets, mostly from ${esc(f.last.top)}. `:''}Last 7 days: ${half(f.week)} hard sets.</div>
+    ${picks.length?`<div style="margin-top:8px"><b>Best moves for it</b>${picks.map(p=>`<div class="hrow"><div class="t"><b>${esc(p.n)}</b><span>${p.hits.length?'Also works '+esc(p.hits.map(flab).join(', ').toLowerCase())+', still growing':p.ago<=0?'Done today':p.ago===1?'Done yesterday':p.ago<99?'Last done '+p.ago+' days ago':'Not logged yet'}</span></div></div>`).join('')}</div>`:''}</div>`}
+  const row=m=>{const f=st[m],on=f.left>0,k=f.st[2];
+    return `<div class="grow${gSel===m?' sel':''}" data-mus="${esc(m)}" role="button" tabindex="0"><b>${esc(flab(m))}</b><div class="bar"><div class="f" style="width:${on?Math.max(4,Math.min(100,f.left/f.W*100)).toFixed(1):0}%;background:var(--${k===2?'gold':'ok'})"></div></div><span${k===0?' style="color:var(--red);font-weight:700"':k===1?'':' style="color:var(--ink)"'}>${on?hrs(f.left)+' left':k===0?(f.days>=99?'Due':'Due · '+f.days+' d'):'Ready'}</span></div>`};
+  const groups=[...new Set(FM.map(x=>x[1]))];
+  const wrow=m=>{const tot=sum(cur[m]),s=tot<5?['low','Low']:tot<10?['mid','Under target']:tot<=20?['ok','On target']:['hi','Very high'];
+    return `<div class="mrow" style="display:flex;justify-content:space-between;align-items:center"><b>${m}<span class="st ${s[0]}">${s[1]}</span></b><span class="small mut">${half(tot)} sets</span></div>`};
+  const line=(lab,list)=>list.length?`<div style="margin-top:4px"><b>${lab}</b> ${esc(rollUp(list).join(', '))}</div>`:'';
   const wks=[3,2,1,0].map(k=>{const o=loadFor(t0-7*k-6,t0-7*k);let l=0,c=0;MUS.forEach(m=>{l+=o[m].l;c+=o[m].c});return{k,l,c}}),mx=Math.max(1,...wks.map(w=>w.l+w.c));
   const cfs=E.filter(x=>x.type==='cf').sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
-  $('v-load').innerHTML=`<h2 class="sec">What's growing</h2><p class="small mut">A hard session keeps a muscle growing for about a day and a half to two days. The bar drains as that window runs out. When it is empty, the muscle is ready to be hit again.</p>
-  <section class="card" style="background:var(--soft)"><div><b>Hit today:</b> ${hit.length?esc(hit.join(', ')):'nothing, everything is still growing'}</div>${soon.length?`<div class="small" style="margin-top:4px"><b>Almost done growing:</b> ${esc(soon.join(', '))}</div>`:''}${grow.length?`<div class="small" style="margin-top:4px"><b>Still growing, leave alone:</b> ${esc(grow.join(', '))}</div>`:''}</section>
-  <section class="card">${body}</section>
-  <button class="btn wide" data-cf="1">Log CrossFit</button>
-  <section class="card">${order.map(row).join('')}</section>
-  <div class="small mut">Times assume you trained around 5 pm. Due means four or more days without a hard session.</div>
-  <section class="card"><h3 style="margin:0;font-size:20px">Last 7 days</h3><div class="small mut">Hard sets per muscle. 10 to 20 a week is the range that builds muscle.</div>${MUS.map(wrow).join('')}</section>
+  $('v-load').innerHTML=`<h2 class="sec">What's growing</h2>
+  <div class="seg" style="margin-top:4px">${[['h','Garage'],['g','CrossFit gym']].map(o=>`<button data-place="${o[0]}" aria-pressed="${gPlace===o[0]}">${o[1]}</button>`).join('')}</div>
+  <section class="card"><div class="bmap"><figure>${bodySvg('front',st)}<figcaption>Front</figcaption></figure><figure>${bodySvg('back',st)}<figcaption>Back</figcaption></figure></div>
+  <div class="small mut" style="display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-top:8px"><span><i class="dot" style="background:var(--ok)"></i> growing</span><span><i class="dot" style="background:var(--gold)"></i> almost done</span><span><i class="dot" style="background:var(--mut);opacity:.5"></i> ready</span><span><i class="dot" style="background:var(--red)"></i> due</span></div>${det}</section>
+  <section class="card" style="background:var(--soft)">${line('Due:',due)||''}${line('Ready:',ready)}${line('Almost done growing:',soon)}${line('Growing, leave alone:',grow)}</section>
+  <section class="card"><h3 style="margin:0;font-size:20px">Suggested session</h3>${ses.length?`<div class="small mut">Built from what is due or ready, with ${gPlace==='g'?'CrossFit gym':'garage'} equipment. It skips anything that would hit a muscle that is still growing.</div>${ses.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.n)}</b><span>For ${esc(flab(x.f).toLowerCase())}${x.ago<99?' · last done '+(x.ago<=0?'today':x.ago===1?'yesterday':x.ago+' days ago'):''}</span></div><span class="tgt">3 sets</span></div>`).join('')}<button class="btn wide" style="margin-top:12px" data-gstart="1" ${active?'disabled':''}>${active?'Finish your current workout first':'Start this session'}</button>`:'<p class="mut" style="margin:6px 0 0">Everything is still growing. Rest today, or keep it to easy conditioning.</p>'}</section>
+  <section class="card"><h3 style="margin:0;font-size:20px">Every muscle</h3><div class="small mut">The bar drains as the growth window runs out.</div>${groups.map(g=>`<div class="ggrp">${g}</div>${FM.filter(x=>x[1]===g).map(x=>row(x[0])).join('')}`).join('')}</section>
+  <div class="small mut">A hard session keeps a muscle growing for roughly 36 hours after 2 or 3 hard sets, 48 after 4 or more, and 60 after 7 or more. These are rules of thumb. Times come from when you finished the workout in the app; anything logged without a time is assumed to be 5 pm.</div>
+  <button class="btn wide" style="margin-top:12px" data-cf="1">Log CrossFit</button>
+  <section class="card"><h3 style="margin:0;font-size:20px">Last 7 days</h3><div class="small mut">Hard sets per muscle group. 10 to 20 a week is the range that builds muscle.</div>${MUS.map(wrow).join('')}</section>
   <section class="card"><h3 style="margin:0;font-size:20px">Last 4 weeks</h3><div class="small mut">Total sets across all muscles</div><div class="wk4">${wks.map(w=>`<div><b>${Math.round(w.l+w.c)}</b><i class="c" style="height:${(w.c/mx*70).toFixed(1)}px"></i><i style="height:${(w.l/mx*70).toFixed(1)}px"></i>${w.k?w.k+' wk ago':'This week'}</div>`).join('')}</div></section>
   <section class="card"><h3 style="margin:0;font-size:20px">Recent CrossFit</h3>${cfs.length?cfs.map(cfRow).join(''):'<p class="mut" style="margin:6px 0 0">Nothing logged yet. Paste a workout and it shows up here and in the bars above.</p>'}</section>`;
 }
+
+$('v-load').addEventListener('click',ev=>{const b=ev.target.closest('[data-place],[data-gstart],[data-mus]');if(!b)return;if(b.dataset.place){gPlace=b.dataset.place;ls('lift_place',gPlace);renderLoad()}else if(b.dataset.gstart)startSuggested();else{const y=window.scrollY;gSel=gSel===b.dataset.mus?null:b.dataset.mus;renderLoad();if(gSel&&!b.closest('.bmap')){const m=document.querySelector('#v-load .bmap');if(m)m.scrollIntoView({block:'start',behavior:'smooth'})}else window.scrollTo(0,y)}});
 
 /* ---------- HISTORY ---------- */
 let hm=0,hsel=null;
