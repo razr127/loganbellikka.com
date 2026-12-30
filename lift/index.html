@@ -1112,20 +1112,27 @@ function cfSheet(x){
     api({action:'save',entry:wire(y)}).then(()=>toast('CrossFit logged')).catch(e=>{if(e.message!=='signin')toast('Not saved — check signal')})});
 }
 function renderLoad(){
-  const t0=dnum(today()),cur=loadFor(t0-6,t0),prev=loadFor(t0-13,t0-7),rec=loadFor(t0-2,t0),lh={},SC=24;
+  const t0=dnum(today()),cur=loadFor(t0-6,t0),D=[0,1,2].map(k=>loadFor(t0-k,t0-k)),lh={};
   for(const x of E){const c=contrib(x);if(!c)continue;const n=dnum(x.d);for(const k in c)if(c[k]>=1&&(lh[k]==null||n>lh[k]))lh[k]=n}
-  const row=m=>{const o=cur[m],tot=o.l+o.c,p=prev[m].l+prev[m].c,st=tot<5?['low','Low this week']:tot<10?['mid','Under weekly target']:tot<=20?['ok','On weekly target']:['hi','Very high'],grow=rec[m].l+rec[m].c>=2;
-    const ago=lh[m]==null?'Not trained yet':t0-lh[m]<=0?'Trained today':t0-lh[m]===1?'Trained yesterday':'Last trained '+(t0-lh[m])+' days ago';
-    return `<div class="mrow"><div class="mtop"><b>${m}<span class="st ${st[0]}">${st[1]}</span>${grow?'<span class="st ok">Growing now</span>':''}</b><span>${half(tot)} sets</span></div>
-    <div class="bar"><div class="zone"></div><div class="f" style="width:${Math.min(100,tot/SC*100).toFixed(1)}%"><i class="l" style="flex:${o.l.toFixed(2)}"></i><i class="c" style="flex:${o.c.toFixed(2)}"></i></div></div>
-    <div class="small mut">${ago} · ${half(o.l)} lifting + ${half(o.c)} CrossFit · week before ${half(p)}</div></div>`};
+  const sum=o=>o.l+o.c,info={};
+  MUS.forEach(m=>{const d=D.map(o=>sum(o[m])),score=d[0]+.7*d[1]+.3*d[2],days=lh[m]==null?99:t0-lh[m];
+    const st=d[0]>=2?['mid','Done today',4]:score>=4?['hi','Resting',3]:score>=2?['low','Light work only',2]:days>=4?['ok','Due',0]:['ok','Ready',1];
+    info[m]={d,score,days,st}});
+  const order=MUS.slice().sort((a,b)=>info[a].st[2]-info[b].st[2]||info[b].days-info[a].days);
+  const names=k=>order.filter(m=>info[m].st[2]===k);
+  const hit=names(0).concat(names(1)),skip=names(3).concat(names(4)),light=names(2);
+  const row=m=>{const f=info[m],tot=sum(cur[m]),r2=f.d[0]+f.d[1]+f.d[2];
+    const ago=f.days>=99?'Not trained yet':f.days<=0?'Trained today':f.days===1?'Trained yesterday':'Last trained '+f.days+' days ago';
+    return `<div class="mrow"><div class="mtop"><b>${m}<span class="st ${f.st[0]}">${f.st[1]}</span></b></div>
+    <div class="bar"><div class="f" style="width:${Math.min(100,f.score/6*100).toFixed(1)}%"><i class="l" style="flex:1"></i></div></div>
+    <div class="small mut">${ago} · ${half(r2)} hard sets in the last 3 days · ${half(tot)} in the last 7</div></div>`};
   const wks=[3,2,1,0].map(k=>{const o=loadFor(t0-7*k-6,t0-7*k);let l=0,c=0;MUS.forEach(m=>{l+=o[m].l;c+=o[m].c});return{k,l,c}}),mx=Math.max(1,...wks.map(w=>w.l+w.c));
   const cfs=E.filter(x=>x.type==='cf').sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
-  $('v-load').innerHTML=`<h2 class="sec">Training load</h2><p class="small mut">Hard sets per muscle over the last 7 days. Lifting counts every set you log. CrossFit is estimated from the workout you paste. A muscle keeps building for about 2 days after a hard session, which is what Growing now means; the weekly target is about doing that often enough.</p>
+  $('v-load').innerHTML=`<h2 class="sec">What to train</h2><p class="small mut">Based on what you did today and the last two days. A muscle needs about two days after a hard session before it is worth hitting hard again.</p>
+  <section class="card" style="background:var(--soft)"><div><b>Hit today:</b> ${hit.length?esc(hit.join(', ')):'nothing is fully fresh'}</div>${light.length?`<div class="small" style="margin-top:4px"><b>Light only:</b> ${esc(light.join(', '))}</div>`:''}${skip.length?`<div class="small" style="margin-top:4px"><b>Leave alone:</b> ${esc(skip.join(', '))}</div>`:''}</section>
   <button class="btn wide" data-cf="1">Log CrossFit</button>
-  <section class="card">${MUS.slice(0,5).map(row).join('')}</section>
-  <section class="card">${MUS.slice(5).map(row).join('')}</section>
-  <div class="small mut"><i class="dot l"></i> lifting &nbsp; <i class="dot c"></i> CrossFit &nbsp; <span style="background:var(--okbg);padding:0 6px;border-radius:4px">shaded</span> = 10–20 sets, the range that builds muscle. Your focus is upper body, so keep the top five in the shaded zone.</div>
+  <section class="card">${order.map(row).join('')}</section>
+  <div class="small mut">The bar shows how much recent work a muscle is still recovering from. Due means it has gone four or more days without a hard session.</div>
   <section class="card"><h3 style="margin:0;font-size:20px">Last 4 weeks</h3><div class="small mut">Total sets across all muscles</div><div class="wk4">${wks.map(w=>`<div><b>${Math.round(w.l+w.c)}</b><i class="c" style="height:${(w.c/mx*70).toFixed(1)}px"></i><i style="height:${(w.l/mx*70).toFixed(1)}px"></i>${w.k?w.k+' wk ago':'This week'}</div>`).join('')}</div></section>
   <section class="card"><h3 style="margin:0;font-size:20px">Recent CrossFit</h3>${cfs.length?cfs.map(cfRow).join(''):'<p class="mut" style="margin:6px 0 0">Nothing logged yet. Paste a workout and it shows up here and in the bars above.</p>'}</section>`;
 }
