@@ -1,17 +1,17 @@
 {
- "id": "2027-01-02-dumbbells",
+ "id": "2027-01-02-dumbbells-b",
  "title": "Dumbbell day: legs, chest and triceps",
- "note": "About 40 minutes with the 40, the 30s and the 20s. No pulling, shrugging or overhead work, so your trap and last night's biceps get a rest. The weights are light for you, so the slow lowering is what makes it work.",
+ "note": "About 35 minutes with the 40, the 30s and the 20s. No pulling, shrugging or overhead work, so your trap and biceps get a rest. The weights are light for you, so the slow lowering is what makes it work.",
  "list": [
   {
-   "n": "Bulgarian Split Squat",
+   "n": "Goblet Squat",
    "s": 3,
-   "lo": 8,
-   "hi": 12,
+   "lo": 15,
+   "hi": 20,
    "w": 40,
    "r": 90,
    "u": "lb",
-   "how": "Back foot on the bench, hold the 40 at your chest with both hands. Drop the back knee straight down, 3 seconds on the way down. Do all reps on one leg, then the other; that is one set."
+   "how": "Hold the 40 against your chest, elbows under it. Heels down, sit between your hips to below parallel, 3 seconds on the way down and a 1 second pause at the bottom. The 40 is light for your legs, so the slow lowering and the pause are what make it hard. Stop 1 or 2 reps short of failure."
   },
   {
    "n": "Incline DB Press",
@@ -34,6 +34,16 @@
    "how": "The 30s at your sides, soft knees. Push your hips back and slide the dumbbells down your legs to mid-shin with a flat back, 3 seconds down, then stand by squeezing your glutes. Let your arms hang; do not shrug. Stop if the trap pulls."
   },
   {
+   "n": "DB Lateral Raise",
+   "s": 3,
+   "lo": 12,
+   "hi": 20,
+   "w": 10,
+   "r": 60,
+   "u": "lb each",
+   "how": "Light dumbbells, 10s or 12s. Raise to just below shoulder height, no higher, and do not shrug. Skip this one if your trap feels it at all."
+  },
+  {
    "n": "Push-up",
    "s": 3,
    "lo": 12,
@@ -52,26 +62,6 @@
    "r": 60,
    "u": "lb each",
    "how": "Flat on the bench with the 20s, palms facing each other, arms straight up. Bend only the elbows to lower the dumbbells beside your ears, then straighten. Drop to lighter dumbbells if the inside of your elbow complains."
-  },
-  {
-   "n": "DB Lateral Raise",
-   "s": 3,
-   "lo": 12,
-   "hi": 20,
-   "w": 10,
-   "r": 60,
-   "u": "lb each",
-   "how": "Light dumbbells, 10s or 12s. Raise to just below shoulder height, no higher, and do not shrug. Skip this one if your trap feels it at all."
-  },
-  {
-   "n": "Sit-up",
-   "s": 3,
-   "lo": 15,
-   "hi": 25,
-   "w": null,
-   "r": 45,
-   "u": "",
-   "how": "Knees bent, feet flat, arms crossed on your chest. All the way up, lower with control."
   }
  ]
 }
