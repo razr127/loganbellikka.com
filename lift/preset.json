@@ -1,47 +1,77 @@
 {
- "id": "2026-12-29-chest",
- "title": "Chest day and bench test",
- "note": "About 30 minutes, best done before class while you're fresh. Ask the coach or someone in class to spot the bench. No dips.",
+ "id": "2027-01-02-dumbbells",
+ "title": "Dumbbell day: legs, chest and triceps",
+ "note": "About 40 minutes with the 40, the 30s and the 20s. No pulling, shrugging or overhead work, so your trap and last night's biceps get a rest. The weights are light for you, so the slow lowering is what makes it work.",
  "list": [
   {
-   "n": "Bench Press",
-   "s": 3,
-   "lo": 1,
-   "hi": 3,
-   "w": 155,
-   "r": 180,
-   "u": "lb",
-   "how": "Warm up first: bar x 10, 95 x 5, 115 x 3, 135 x 2, 145 x 1. With a spotter: three heavy singles at 155, then 165 if that moved well, then 170 or 175; stop at the first slow grind. No spotter: leave the clips off and do not go for a true max. Work up to one hard set of 3 instead (try 150 or 155) and stop with a rep in the tank; I'll estimate your max from it. Full grip with thumbs around the bar. Feet planted, shoulder blades pinched back, bar to the lower chest, press up and slightly back. Log the weight and reps you actually did."
-  },
-  {
-   "n": "DB Bench Press",
+   "n": "Bulgarian Split Squat",
    "s": 3,
    "lo": 8,
-   "hi": 10,
-   "w": 55,
-   "r": 120,
-   "u": "lb each",
-   "how": "Flat bench. 55s; the 45s for 12 were too light. Go to 60s if the first set hits 10 easily."
+   "hi": 12,
+   "w": 40,
+   "r": 90,
+   "u": "lb",
+   "how": "Back foot on the bench, hold the 40 at your chest with both hands. Drop the back knee straight down, 3 seconds on the way down. Do all reps on one leg, then the other; that is one set."
   },
   {
-   "n": "DB Fly",
+   "n": "Incline DB Press",
+   "s": 3,
+   "lo": 12,
+   "hi": 20,
+   "w": 30,
+   "r": 90,
+   "u": "lb each",
+   "how": "Bench at about 30 degrees, the 30s. They are light for you, so lower for 3 seconds, pause 1 second on the chest, and stop 1 or 2 reps short of failure. Keep your shoulders down, away from your ears."
+  },
+  {
+   "n": "DB Romanian Deadlift",
    "s": 3,
    "lo": 12,
    "hi": 15,
-   "w": 20,
+   "w": 30,
    "r": 75,
    "u": "lb each",
-   "how": "Flat bench, slight bend in the elbows that doesn't change. Lower until you feel a stretch across the chest, then squeeze back up. Light and slow; this is not a strength lift."
+   "how": "The 30s at your sides, soft knees. Push your hips back and slide the dumbbells down your legs to mid-shin with a flat back, 3 seconds down, then stand by squeezing your glutes. Let your arms hang; do not shrug. Stop if the trap pulls."
+  },
+  {
+   "n": "Push-up",
+   "s": 3,
+   "lo": 12,
+   "hi": 25,
+   "w": null,
+   "r": 75,
+   "u": "",
+   "how": "Chest to the floor, body straight, eyes on the floor. Stop 1 or 2 reps short of failure. Shoulders down, not shrugged."
+  },
+  {
+   "n": "Lying DB Triceps Extension",
+   "s": 3,
+   "lo": 10,
+   "hi": 15,
+   "w": 20,
+   "r": 60,
+   "u": "lb each",
+   "how": "Flat on the bench with the 20s, palms facing each other, arms straight up. Bend only the elbows to lower the dumbbells beside your ears, then straighten. Drop to lighter dumbbells if the inside of your elbow complains."
   },
   {
    "n": "DB Lateral Raise",
    "s": 3,
    "lo": 12,
-   "hi": 15,
-   "w": 12,
+   "hi": 20,
+   "w": 10,
    "r": 60,
    "u": "lb each",
-   "how": "12s if the gym has them, otherwise 10s for 15 to 20."
+   "how": "Light dumbbells, 10s or 12s. Raise to just below shoulder height, no higher, and do not shrug. Skip this one if your trap feels it at all."
+  },
+  {
+   "n": "Sit-up",
+   "s": 3,
+   "lo": 15,
+   "hi": 25,
+   "w": null,
+   "r": 45,
+   "u": "",
+   "how": "Knees bent, feet flat, arms crossed on your chest. All the way up, lower with control."
   }
  ]
 }
